@@ -32,6 +32,10 @@ const MARK_CRIT_BONUS: float = 0.1
 const MARK_DAMAGE_MULT: float = 1.25
 const GUARDIAN_RAGE_MULT: float = 1.5
 const ENEMY_FLASH: float = 0.08
+const EXP_BY_KIND: Dictionary = {
+	"sombra": 6, "murci": 5, "espinero": 9, "guardian": 16, "jaguar": 120, "lazo": 3
+}
+const ELITE_EXP_MULT: float = 1.6
 const KNOCK_MULT: Dictionary = {"jaguar": 0.15, "espinero": 0.0, "guardian": 0.4}
 const DOT_EVERY: float = 0.5
 const POISON_SECONDS: float = 3.0
@@ -226,12 +230,14 @@ func _dot_hit(e: Enemy, d: float, col: Color, run: RunState) -> void:
 		kill(e, run)
 
 
-## killE(): la experiencia la suma quien escucha enemy_killed (progresión).
+## killE(): emite la EXP del enemigo; la progresión la suma al escuchar "exp".
 func kill(e: Enemy, run: RunState) -> void:
 	if e.dead:
 		return
 	e.dead = true
 	run.kills += 1
+	var xp: float = (EXP_BY_KIND.get(e.kind, 0) as int) * (ELITE_EXP_MULT if e.elite else 1.0)
+	_ev.emit_event("exp", [GameRng.js_round(xp)])
 	_ev.burst(14, Color("#1a1024"), e.pos - Vector2(0, 6), 90.0)
 	_ev.burst(6, Color("#8a5ad0"), e.pos - Vector2(0, 6), 120.0)
 	_ev.emit_event("noise", [0.2, 400.0, 2.0, 0.04])

@@ -46,7 +46,7 @@ static func make(k: String, p: Vector2, stage_index: int, reg: int, rng: GameRng
 	e.pos = p
 	var late: bool = stage_index == 8 or stage_index == 9
 	var elite_chance: float = 0.3 if stage_index == 9 else 0.2
-	e.elite = late and k != "jaguar" and k != "lazo" and rng.randf() < elite_chance
+	e.elite = late and rng.randf() < elite_chance and k != "jaguar" and k != "lazo"
 	var m: float = (1.45 if reg != 0 else 1.0) * (1.6 if e.elite else 1.0)
 	m *= 0.45 if stage_index == TUTORIAL_STAGE else 1.0
 	m *= 1.2 if late else 1.0
