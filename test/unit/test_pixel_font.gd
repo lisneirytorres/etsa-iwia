@@ -15,8 +15,8 @@ func _assert_text_image(key: String, color: Color) -> void:
 	var ref: Dictionary = _gfx["text"][key]
 	var parts: PackedStringArray = key.split("|")
 	var img: Image = PixelFont.render(parts[0], color, int(parts[1]))
-	assert_int(img.get_width()).is_equal(int(ref["w"]))
-	assert_int(img.get_height()).is_equal(int(ref["h"]))
+	assert_int(img.get_width()).is_equal(int(ref["w"] as float))
+	assert_int(img.get_height()).is_equal(int(ref["h"] as float))
 	var mismatches: int = 0
 	var rows: Array = ref["rows"]
 	for y: int in rows.size():
@@ -47,7 +47,9 @@ func test_req_tec_011_widths_match_prototype() -> void:
 	var widths: Dictionary = _gfx["widths"]
 	for key: String in widths:
 		var parts: PackedStringArray = key.split("|")
-		assert_int(PixelFont.text_width(parts[0], int(parts[1]))).is_equal(int(widths[key]))
+		assert_int(PixelFont.text_width(parts[0], int(parts[1]))).is_equal(
+			int(widths[key] as float)
+		)
 
 
 func test_req_tec_011_title_etsa_4x_with_shadow() -> void:

@@ -12,8 +12,8 @@ func before() -> void:
 
 func _assert_sprite(img: Image, key: String) -> void:
 	var ref: Dictionary = _gfx["sprites"][key]
-	assert_int(img.get_width()).is_equal(int(ref["w"]))
-	assert_int(img.get_height()).is_equal(int(ref["h"]))
+	assert_int(img.get_width()).is_equal(int(ref["w"] as float))
+	assert_int(img.get_height()).is_equal(int(ref["h"] as float))
 	var mismatches: int = 0
 	var rows: Array = ref["rows"]
 	for y: int in rows.size():
