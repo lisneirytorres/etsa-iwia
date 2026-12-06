@@ -69,7 +69,8 @@ func test_click_on_play_starts_the_game() -> void:
 	var game: Node = runner.scene()
 	var flow: GameFlow = game.get("flow")
 	# La raíz ocupa toda la ventana: si consumiera el mouse, el clic no llegaría al juego
-	# (pasaba en la web, donde los eventos sí recorren la GUI).
+	# (pasaba en la web). En headless la GUI no recorre los eventos, así que la guardia es
+	# esta aserción; se comprobó con un clic real en ventana (Input.parse_input_event).
 	assert_int((game as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 	await runner.simulate_frames(5, 20)
 	var touch: TouchControls = game.get("touch")
