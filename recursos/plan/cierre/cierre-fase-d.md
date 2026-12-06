@@ -7,6 +7,7 @@
 - **Pruebas:** 420 casos GdUnit4 (411 pasan y 9 se omiten por Pendientes de Luis). Corren en cada commit
   (hook `commit-msg`) y en la CI de GitHub.
 - **Matriz con resultados por fila:** `matriz-14-resultados.md` (generada por `tools/matriz_resultados.py`).
+- **Prueba funcional del desarrollador (2026-12-06):** `prueba-funcional/informe.md`, con capturas.
 
 > La firma de cada parte y de la entrega le corresponde al desarrollador (P-DOD-01). Este documento deja
 > la evidencia automática y lista lo que falta hacer a mano. No firma nada.
