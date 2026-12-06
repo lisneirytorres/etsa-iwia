@@ -47,6 +47,13 @@ func _make(k: String, at: Vector2) -> Enemy:
 	return Enemy.make(k, at, _w.stage_index, _w.reg, _w.rng)
 
 
+## Crea un enemigo y lo agrega a la lista (emboscada, ayudas de otras etapas).
+func spawn(k: String, at: Vector2) -> Enemy:
+	var e: Enemy = _make(k, at)
+	list.append(e)
+	return e
+
+
 func _pick_mix() -> String:
 	var mix: Array = _lc["mix"]
 	return mix[_w.rng.pick_index(mix.size())]

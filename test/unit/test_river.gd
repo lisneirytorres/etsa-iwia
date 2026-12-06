@@ -36,7 +36,9 @@ func test_req_rio_006_current_wraps() -> void:
 	var lg: Dictionary = _river.logs[0]
 	lg["y"] = 207.0
 	lg["vy"] = 10.0
-	_steps(4)
+	_steps(2)
+	assert_float(lg["y"]).is_equal(208.0)
+	_steps(1)
 	assert_float(lg["y"]).is_equal(-6.0)
 
 
@@ -59,9 +61,9 @@ func test_req_rio_008_p_rio_03_fall_into_river() -> void:
 	_steps(1)
 	var safe: Vector2 = _p.pos
 	_p.pos = Vector2(20 * 16 + 8, 100)
-	_steps(6)
+	_steps(5)
 	assert_float(_run.hp).is_equal(100.0)
-	_steps(1)
+	_steps(2)
 	assert_float(_run.hp).is_equal(94.0)
 	assert_vector(_p.pos).is_equal(safe)
 	assert_float(_p.inv).is_greater_equal(1.0)

@@ -67,10 +67,13 @@ func test_req_rio_014_closes_and_schedules() -> void:
 	)
 	assert_int(_w.ev.count("telegraph")).is_equal(2)
 	assert_int(_en.list.size()).is_equal(0)
-	for i: int in 17:
+	for i: int in 16:
+		_amb.step(0.05)
+	assert_int(_en.list.size()).is_equal(0)
+	for i: int in 3:
 		_amb.step(0.05)
 	assert_int(_en.list.size()).is_equal(1)
-	for i: int in 7:
+	for i: int in 6:
 		_amb.step(0.05)
 	assert_int(_en.list.size()).is_equal(2)
 	var expect := _lay.arena_pos + Vector2(cos(0.4) * 28.8, sin(0.4) * 28.8 * 0.8)
