@@ -188,3 +188,17 @@ func test_exp_events_feed_progression() -> void:
 	_ev.emit_event("exp", [60])
 	assert_int(_flow.run.level).is_equal(2)
 	assert_int(_flow.progression.pending).is_equal(1)
+
+
+func test_cinematic_runs_inside_the_flow() -> void:
+	_press("enter")
+	assert_object(_flow.cinematic).is_not_null()
+	_press("skip")
+	assert_int(_flow.stage_index).is_equal(1)
+	assert_str(_flow.scene).is_equal("top")
+	assert_object(_flow.cinematic).is_null()
+	assert_int(_ev.count("guard")).is_equal(1)
+	_flow.go_stage(2)
+	_press("skip")
+	assert_bool(_flow.run.has_amulet()).is_true()
+	assert_int(_flow.stage_index).is_equal(3)

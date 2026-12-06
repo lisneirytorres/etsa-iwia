@@ -33,6 +33,7 @@ var stage_index: int = 0
 var progression: Progression
 var camp: Camp
 var player: Player
+var cinematic: Cinematic
 var codex_q: Array[String] = []
 var codex_later: Array[String] = []
 var codex_k: String = ""
@@ -127,6 +128,7 @@ func start_stage(i: int) -> void:
 		codex_q.append_array(codex_later)
 		codex_later.clear()
 	scene = "cine" if st["k"] == "cine" else "top"
+	cinematic = Cinematic.new(st["id"] as String, run, _ev) if scene == "cine" else null
 	stage_started.emit(i)
 
 
@@ -172,6 +174,12 @@ func update(dt: float, f: InputFrame) -> bool:
 		"credits":
 			if f.enter or f.escape or (f.click and s_t > CREDITS_CLICK_DELAY):
 				_to_title(0)
+		"cine":
+			cinematic.step(dt, f)
+			if cinematic.finished:
+				# endCine(): guarda de 0,25 s para que Enter no se filtre al juego.
+				_ev.emit_event("guard", [])
+				complete_stage()
 		"camp":
 			var pick: int = f.digit - 1 if f.digit in [1, 2] else f.button
 			var nav: int = -1 if f.menu_up else (1 if f.menu_down else 0)

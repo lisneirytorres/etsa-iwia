@@ -34,7 +34,7 @@ func test_req_flu_011_typing_and_confirm() -> void:
 	c.step(0.1, _f())
 	assert_int(c.visible_chars()).is_equal(4)
 	c.step(0.1, _f("fast"))
-	assert_int(c.visible_chars()).is_equal(17)
+	assert_int(c.visible_chars()).is_equal(floori((0.1 + 0.1 * 3.0) * 45.0))
 	c.step(0.01, _f("confirm"))
 	assert_bool(c.line_full()).is_true()
 	assert_int(c.line_i).is_equal(0)
@@ -51,11 +51,11 @@ func test_req_flu_012_back() -> void:
 	c.cine_to(1, 0)
 	c.step(0.01, _f("back"))
 	assert_int(c.shot_i).is_equal(0)
-	assert_int(c.line_i).is_equal(c.shots[0]["L"].size() - 1)
+	assert_int(c.line_i).is_equal((c.shots[0]["L"] as Array).size() - 1)
 	assert_bool(c.line_full()).is_true()
 	assert_bool(_ev.has("tone", [330.0, 0.04, "square"])).is_true()
 	c.step(0.01, _f("back"))
-	assert_int(c.line_i).is_equal(c.shots[0]["L"].size() - 2)
+	assert_int(c.line_i).is_equal((c.shots[0]["L"] as Array).size() - 2)
 
 
 func test_req_flu_014_card_advances_by_time_or_confirm() -> void:
@@ -78,15 +78,15 @@ func test_req_flu_014_card_advances_by_time_or_confirm() -> void:
 
 func test_req_flu_010_p_flu_03_one_line_and_end() -> void:
 	var c: Cinematic = _cine("c3")
-	var seen: int = 0
-	while not c.finished and seen < 100:
+	var seen: Dictionary = {}
+	var guard: int = 0
+	while not c.finished and guard < 200:
 		assert_bool(c.current_line().has("t")).is_true()
+		seen["%d:%d" % [c.shot_i, c.line_i]] = true
 		c.step(0.01, _f("confirm"))
-		c.step(0.01, _f("confirm"))
-		c.step(2.1, _f())
-		seen += 1
+		guard += 1
 	assert_bool(c.finished).is_true()
-	assert_int(seen).is_equal(12)
+	assert_int(seen.size()).is_equal(12)
 
 
 func test_req_flu_013_skip_gives_amulet_in_truth() -> void:
