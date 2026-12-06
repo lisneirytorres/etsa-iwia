@@ -9,7 +9,7 @@ Yápankam que Iwia mató a sus padres y se come a las aves. Desde entonces empie
 > TODO: completar con el texto de "Leyenda e invención" y aclarar qué partes se inventaron para el juego.
 
 ## Jugar
-- Web (GitHub Pages): https://m-loor.github.io/TestDog01/
+- Web (GitHub Pages): https://lisneirytorres.github.io/etsa-iwia/
 - Windows: archivo .zip en la release `v1.0-pyweekend` (por publicar).
 
 ## Integrantes — Equipo Pluma viva
