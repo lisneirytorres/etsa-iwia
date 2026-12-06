@@ -8,10 +8,13 @@ signal event(kind: String, args: Array)
 
 ## Cada entrada: [kind, args].
 var log: Array = []
+## Guarda el registro (pruebas). El juego lo apaga para no acumular memoria.
+var record: bool = true
 
 
 func emit_event(kind: String, args: Array) -> void:
-	log.append([kind, args])
+	if record:
+		log.append([kind, args])
 	event.emit(kind, args)
 
 

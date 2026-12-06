@@ -1,0 +1,260 @@
+extends Control
+## Escena principal (createGame L258, frame L3833, update L3565, render L3602): une la
+## entrada, el flujo, el mundo de la etapa, el dibujo a 320 x 180, el audio y el táctil.
+## El juego se pinta en un SubViewport que se escala (entero en escritorio, fraccional en
+## táctil); los controles táctiles van fuera, en pantalla (REQ-TEC-003/004, CTL-017).
+
+const W: int = Gfx.W
+const H: int = Gfx.H
+
+var ev: GameEvents
+var rng: GameRng
+var flow: GameFlow
+var router: InputRouter
+var clock: GameClock
+var world: StageWorld
+var top_view: TopView
+var hud: HudView
+var synth: Synth
+var touch: TouchControls
+
+var _viewport: SubViewport
+var _screen: LayeredCanvas
+var _display: TextureRect
+var _btns: Array[Dictionary] = []
+var _mouse_game: Vector2 = Vector2(160, 90)
+var _mouse_used: float = 0.0
+
+
+func _ready() -> void:
+	ev = GameEvents.new()
+	ev.record = false
+	rng = GameRng.new()
+	rng.set_seed(int(Time.get_ticks_usec() & 0x7FFFFFFF))
+	router = InputRouter.new()
+	clock = GameClock.new()
+	flow = GameFlow.new(ev, rng, not OS.is_debug_build())
+	flow.stage_started.connect(_on_stage_started)
+	ev.event.connect(_on_event)
+	hud = HudView.new()
+	_build_nodes()
+	synth = Synth.new()
+	add_child(synth)
+	synth.attach(ev)
+	touch = TouchControls.new()
+	touch.router = router
+	add_child(touch)
+
+
+func _build_nodes() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	_viewport = SubViewport.new()
+	_viewport.size = Vector2i(W, H)
+	_viewport.disable_3d = true
+	_viewport.canvas_item_default_texture_filter = (
+		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_viewport)
+	_screen = LayeredCanvas.new()
+	_screen.painter = _paint
+	_viewport.add_child(_screen)
+	_display = TextureRect.new()
+	_display.texture = _viewport.get_texture()
+	_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_display.stretch_mode = TextureRect.STRETCH_SCALE
+	_display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_display)
+
+
+func _on_stage_started(i: int) -> void:
+	_drop_world()
+	if flow.scene != "top":
+		return
+	world = StageWorld.create(i, flow.run, ev, rng, touch.is_touch_on())
+	flow.player = world.player
+	world.completed.connect(flow.complete_stage)
+	top_view = TopView.new(world)
+
+
+func _drop_world() -> void:
+	if world != null:
+		world.dispose()
+	if top_view != null:
+		top_view.dispose()
+	world = null
+	top_view = null
+
+
+func _on_event(kind: String, args: Array) -> void:
+	match kind:
+		"hit_stop":
+			clock.request_hit_stop(args[0] as float)
+		"guard":
+			router.start_guard()
+		"fullscreen":
+			var full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(
+				DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN
+			)
+
+
+# ---------------------------------------------------------------- entrada
+func _unhandled_input(event: InputEvent) -> void:
+	synth.unlock()
+	if event is InputEventMouse:
+		var r: Rect2 = touch.game_rect()
+		var pos: Vector2 = (event as InputEventMouse).position
+		var game_pos: Vector2 = (pos - r.position) * Vector2(W, H) / r.size if r.size.x > 0 else pos
+		if event is InputEventMouseMotion:
+			router.mouse_motion(game_pos)
+			return
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			router.mouse_motion(game_pos)
+	KeyCodes.feed(router, event)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		router.focus_lost()
+
+
+# ---------------------------------------------------------------- cuadro
+func _process(delta: float) -> void:
+	var raw: float = minf(0.05, maxf(0.0, delta))
+	var tut_step: int = -1
+	if world != null and world.tutorial != null:
+		tut_step = world.tutorial.step_i
+	var sid: String = Stages.LIST[flow.stage_index]["id"]
+	touch.sync(
+		flow.scene,
+		flow.overlay,
+		sid,
+		flow.run.has_bird("ermitano"),
+		flow.run.has_amulet(),
+		Combat.manual_reload(sid)
+	)
+	touch.tut_step = tut_step
+	touch.step(raw)
+	if touch.is_touch_on() and world != null:
+		world.touch = true
+	_place_display()
+	if not touch.is_vertical():
+		var dt: float = clock.consume(raw)
+		if dt > 0.0 or not clock.is_frozen():
+			_update(dt)
+	synth.set_muted(flow.muted)
+	var reg: int = world.reg if world != null else 0
+	synth.music(raw, flow.scene, reg, flow.run.revived, flow.run.birds)
+	router.end_frame()
+	_screen.refresh(_saturation())
+
+
+func _update(dt: float) -> void:
+	var f: InputFrame = router.build_frame(dt)
+	_mouse_game = f.mouse_pos
+	_mouse_used = f.mouse_used
+	if f.click:
+		f.button = _button_at(f.mouse_pos)
+	if world != null and flow.scene == "top":
+		world.step_fx(dt)
+		if world.combat.reload_hold and touch.is_touch_on():
+			touch.hl("rel", 0.3)
+	var step_world: bool = flow.update(dt, f)
+	if step_world and world != null and not world.done:
+		world.step(dt, f)
+
+
+func _button_at(p: Vector2) -> int:
+	var found: int = -1
+	for b: Dictionary in _btns:
+		var r := Rect2(b["x"] as float, b["y"] as float, b["w"] as float, b["h"] as float)
+		if r.has_point(p):
+			found = b["id"]
+	return found
+
+
+func _place_display() -> void:
+	var r: Rect2 = touch.game_rect()
+	if r.size.x <= 0:
+		var win: Vector2 = get_viewport_rect().size
+		var k: float = maxf(1.0, floorf(minf(win.x / W, win.y / H)))
+		r = Rect2((win - Vector2(W, H) * k) / 2.0, Vector2(W, H) * k)
+	_display.position = r.position
+	_display.size = r.size
+
+
+func _saturation() -> float:
+	match flow.scene:
+		"title", "credits":
+			return MenuView.saturation(flow)
+		"camp":
+			return CampView.saturation()
+		"cine":
+			return CineView.saturation(flow.cinematic) if flow.cinematic != null else 1.0
+	return 1.0
+
+
+# ---------------------------------------------------------------- dibujo
+func _paint(g: Gfx, layer: int) -> void:
+	var on: bool = touch.is_touch_on()
+	var got: Array[Dictionary] = []
+	match flow.scene:
+		"title":
+			got = MenuView.draw_title(g, layer, flow, on)
+		"select":
+			if layer == 1:
+				got = MenuView.draw_select(g, flow, on, GameFlow.SELECTABLE_STAGES - 1)
+		"info":
+			if layer == 1:
+				MenuView.draw_info(g, flow, on)
+		"credits":
+			MenuView.draw_credits(g, layer, flow, on)
+		"cine":
+			if flow.cinematic != null:
+				CineView.draw(g, layer, flow.cinematic, flow.run, flow.s_t, on)
+		"camp":
+			CampView.draw(g, layer, flow, on)
+		"top":
+			if layer == 1:
+				_paint_top(g, on)
+	if layer == 1:
+		for b: Dictionary in got:
+			g.button(
+				b["x"] as float, b["y"] as float, b["w"] as float, b["h"] as float, b["id"] as int
+			)
+		_btns.clear()
+		for b: Dictionary in g.btns:
+			var r: Rect2 = b["rect"]
+			_btns.append(
+				{"x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y, "id": b["id"]}
+			)
+
+
+func _paint_top(g: Gfx, on: bool) -> void:
+	if world == null or top_view == null:
+		g.clear(Color.BLACK)
+		return
+	Sprites.top_scene = true
+	Sprites.amu_worn = flow.run.has_amulet()
+	Sprites.amu_flash = 0.0
+	Sprites.dove_collar = not flow.run.has_amulet()
+	var open: bool = flow.overlay != ""
+	top_view.touch = on
+	top_view.overlay_open = open
+	top_view.draw(g)
+	hud.touch = on
+	hud.overlay_open = open
+	hud.muted = flow.muted
+	hud.mouse_pos = _mouse_game
+	hud.mouse_used = _mouse_used
+	hud.draw(g, world, top_view.painter)
+	OverlayView.draw(g, flow, on)
+	var sid: String = world.stage_id
+	if Combat.manual_reload(sid) and world.combat.reload_hold and open:
+		g.tx("Recargar" if on else "C: recargar", 50, 4, Color("#ffd21a"), 8, 0)

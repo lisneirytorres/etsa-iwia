@@ -250,7 +250,7 @@ func _update_play(f: InputFrame) -> bool:
 		s_t = 0.0
 		_ev.tone(110.0, 1.0, "sawtooth", 0.06, -60.0)
 		return false
-	if f.pause or f.button == PAUSE_BUTTON:
+	if f.pause or f.focus_lost or f.button == PAUSE_BUTTON:
 		overlay = "pause"
 		menu_sel = 0
 		return false

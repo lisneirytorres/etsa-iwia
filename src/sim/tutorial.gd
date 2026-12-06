@@ -172,7 +172,7 @@ func _begin_eat_step() -> void:
 		):
 			m.set_tile(s.x, s.y, PALM_TILE)
 			_mech.tut_palm_id = s.y * m.width + s.x
-			_ev.emit_event("repaint", [[s]])
+			_ev.emit_event("repaint", [PackedInt32Array([_mech.tut_palm_id])])
 			return
 
 

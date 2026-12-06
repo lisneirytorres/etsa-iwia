@@ -151,3 +151,10 @@ func _down(code: String) -> bool:
 
 func _hit(code: String) -> bool:
 	return _hits.get(code, false)
+
+
+## Toque normal como clic en un píxel del juego (tPress() L3708, REQ-CTL-023): no marca
+## el mouse como usado, igual que toNative() + mClick en el prototipo.
+func touch_click(pos: Vector2) -> void:
+	_mouse_pos = pos
+	_mouse_click = true

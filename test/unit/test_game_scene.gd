@@ -1,0 +1,64 @@
+extends GdUnitTestSuite
+## Recorrido de la escena real (iteración 16): título, Pesadilla, tutorial, La verdad,
+## 4.1 y campamento, con teclas simuladas y dibujo en el SubViewport.
+
+const MAIN: String = "res://src/scenes/main.tscn"
+
+
+func _key(runner: GdUnitSceneRunner, k: Key) -> void:
+	runner.simulate_key_pressed(k)
+	await runner.simulate_frames(3, 20)
+
+
+func test_walkthrough_to_the_camp() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN)
+	var game: Node = runner.scene()
+	await runner.simulate_frames(5, 20)
+	var flow: GameFlow = game.get("flow")
+	assert_str(flow.scene).is_equal("title")
+	await _key(runner, KEY_ENTER)
+	assert_str(flow.scene).is_equal("cine")
+	await _key(runner, KEY_TAB)
+	assert_int(flow.stage_index).is_equal(1)
+	assert_str(flow.scene).is_equal("top")
+	assert_object(game.get("world")).is_not_null()
+	await runner.simulate_frames(10, 20)
+	await _key(runner, KEY_TAB)
+	assert_int(flow.stage_index).is_equal(2)
+	assert_str(flow.scene).is_equal("cine")
+	await runner.simulate_frames(20, 20)
+	await _key(runner, KEY_TAB)
+	assert_int(flow.stage_index).is_equal(3)
+	assert_bool(flow.run.has_amulet()).is_true()
+	for i: int in 8:
+		if flow.overlay == "":
+			break
+		await _key(runner, KEY_ENTER)
+	assert_str(flow.overlay).is_equal("")
+	var w: StageWorld = game.get("world")
+	for f: Dictionary in w.birds.feathers:
+		w.birds.revive(f, w.player, w.run)
+	w.player.pos = w.lay.exit_pos
+	await runner.simulate_frames(10, 20)
+	for i: int in 12:
+		if flow.scene != "top":
+			break
+		await _key(runner, KEY_1 if flow.overlay == "lvlup" else KEY_ENTER)
+		w.player.pos = w.lay.exit_pos
+		await runner.simulate_frames(5, 20)
+	assert_str(flow.scene).is_equal("camp")
+	assert_bool(flow.run.has_bird("guacamayo")).is_true()
+
+
+func test_pause_from_the_menu_key() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN)
+	var game: Node = runner.scene()
+	var flow: GameFlow = game.get("flow")
+	await runner.simulate_frames(3, 20)
+	await _key(runner, KEY_ENTER)
+	await _key(runner, KEY_TAB)
+	await runner.simulate_frames(5, 20)
+	await _key(runner, KEY_ESCAPE)
+	assert_str(flow.overlay).is_equal("pause")
+	await _key(runner, KEY_ESCAPE)
+	assert_str(flow.overlay).is_equal("")
