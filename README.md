@@ -105,23 +105,42 @@ El detalle está en [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cier
 
 | Herramienta | Versión | Para qué |
 |---|---|---|
-| [Godot Engine](https://godotengine.org/download/archive/) | 4.7.2 estable (estándar, no .NET) | Abrir, correr y exportar el juego |
+| [Godot Engine](https://godotengine.org/download/archive/) | 4.7.2 estable (estándar, no .NET) | Abrir, correr y exportar el juego. **Es lo único necesario para jugar.** |
 | Plantillas de exportación de Godot | 4.7.2 | Solo para exportar |
-| Python | 3.12 | Herramientas de verificación y documentación |
-| [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) | 4.x | Formato (`gdformat`) y lint (`gdlint`) |
-
-```powershell
-py -m pip install --user "gdtoolkit==4.*"
-$env:GODOT = "C:\ruta\a\Godot_v4.7.2-stable_win64_console.exe"
-```
+| Python | 3.12 | Solo para desarrollar: herramientas de verificación y documentación |
+| [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) | 4.x | Solo para desarrollar: formato (`gdformat`) y lint (`gdlint`) |
 
 ### Correr el juego
 
-1. Clona el repositorio: `git clone https://github.com/lisneirytorres/etsa-iwia.git`
-2. Abre `project.godot` con Godot 4.7.2 y pulsa **F5**, o córrelo desde la consola:
+1. Clona el repositorio y entra en la carpeta:
+
+   ```powershell
+   git clone https://github.com/lisneirytorres/etsa-iwia.git
+   cd etsa-iwia
+   ```
+
+2. **Opción A, con el editor:** abre Godot 4.7.2, elige **Importar**, selecciona `project.godot` y pulsa **F5**.
+   El editor importa el proyecto solo la primera vez.
+
+3. **Opción B, desde la consola:** la primera vez hay que importar el proyecto, porque la carpeta `.godot/` no
+   está en el repositorio. Sin este paso aparecen errores como `Identifier "Gfx" not declared`.
+
+   ```powershell
+   $env:GODOT = "C:\ruta\a\Godot_v4.7.2-stable_win64_console.exe"
+   & $env:GODOT --headless --path . --import   # solo la primera vez
+   & $env:GODOT --path .
+   ```
+
+   En Linux o macOS es igual, usando el ejecutable de Godot de esa plataforma (`godot --headless --path . --import`
+   y luego `godot --path .`).
+
+### Preparar el entorno de desarrollo
+
+Solo si vas a modificar el código:
 
 ```powershell
-& $env:GODOT --path .
+py -m pip install --user "gdtoolkit==4.*"
+git config core.hooksPath .githooks   # activa el hook commit-msg que corre tools/check.ps1
 ```
 
 Cuando se corre desde el editor (build de depuración), el título agrega **«Elegir sección»** para saltar a
