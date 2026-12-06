@@ -67,7 +67,7 @@ build. Para cerrar una parte faltan las columnas de casos manuales, la firma y l
 
 ## Qué queda para cerrar la entrega (hacerlo a mano)
 
-1. Prueba jugable de punta a punta con una persona que no hizo el desarrollo, con la hoja de
+1. Prueba jugable de punta a punta con una persona que no hizo el desarrollo, con `hoja-pruebas-manuales.md` (96 casos: 86 manuales y 10 que esperan un PEND) y la hoja de
    15-definicion-de-terminado.md: en escritorio, en la web y en un celular táctil real.
 2. Probar la página de Pages en Edge y en incógnito: que no quede negra y que suene después de «Jugar».
 3. Que Luis responda PEND-05 a PEND-11 (y el aviso de 3,4 s) y apruebe los desvíos D-01 a D-13.
