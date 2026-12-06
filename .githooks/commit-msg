@@ -1,0 +1,11 @@
+#!/bin/sh
+# Verificación antes de cada commit. Activar con: git config core.hooksPath .githooks
+# Los commits "test:" del ciclo TDD (pruebas en rojo) pasan formato, lint y scripts,
+# pero no exigen pruebas en verde. Todo otro commit exige la verificación completa.
+root="$(git rev-parse --show-toplevel)"
+subject="$(head -n 1 "$1")"
+case "$subject" in
+  test:*|test\(*) extra="-SkipTests" ;;
+  *) extra="" ;;
+esac
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/tools/check.ps1" $extra
