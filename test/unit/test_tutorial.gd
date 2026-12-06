@@ -34,7 +34,7 @@ func before_test() -> void:
 	_mech = Mechanisms.new(_lay, _ev, rng)
 	_birds = BirdSystem.new(_lay, _ev, rng)
 	_tut = Tutorial.new(_lay, _ev, _en, _birds, _mech, _w.combat)
-	_tut.begin(_p)
+	_tut.begin(_p, _run)
 
 
 func _run_for(seconds: float) -> void:
@@ -98,7 +98,7 @@ func test_req_tut_007_step3_needs_nanki() -> void:
 	_tut.go_step(2)
 	assert_vector(_en.list[0].pos).is_equal(_p.pos + Vector2(50, 0))
 	_w.combat.kill(_en.list[0], _run)
-	_run_for(6.1)
+	_run_for(6.6)
 	assert_int(_tut.pending).is_equal(-1)
 	assert_bool(_ev.has("say", ["Primero cambia al Nanki", 1.5])).is_true()
 	assert_int(_alive()).is_equal(1)
