@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_BIN: ${{ github.workspace }}/.ci/godot
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar gdtoolkit
+        run: pip install "gdtoolkit==4.*"
+
+      - name: Formato (gdformat --check)
+        run: gdformat --check $(ls -d src debug test 2>/dev/null)
+
+      - name: Lint (gdlint)
+        run: gdlint $(ls -d src debug test 2>/dev/null)
+
+      - name: Caché de Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            .ci
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux
+
+      - name: Descargar Godot y plantillas
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p .ci
+          curl -sSL -o .ci/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q .ci/godot.zip -d .ci
+          mv ".ci/Godot_v${GODOT_VERSION}-stable_linux.x86_64" .ci/godot
+          curl -sSL -o .ci/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q .ci/templates.tpz -d .ci/tpl
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          mv .ci/tpl/templates/* "$dest/"
+          rm -rf .ci/godot.zip .ci/templates.tpz .ci/tpl
+
+      - name: Importar proyecto y analizar scripts
+        run: |
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --path . --import 2>&1 | tee import.log
+          ! grep -E "SCRIPT ERROR|Parse Error" import.log
+          for f in $(find src debug -name '*.gd' 2>/dev/null); do
+            out=$("$GODOT_BIN" --headless --path . --check-only --script "res://$f" 2>&1) || { echo "$out"; exit 1; }
+            if echo "$out" | grep -E "SCRIPT ERROR|Parse Error"; then echo "Falla: $f"; exit 1; fi
+          done
+
+      - name: Pruebas (GdUnit4)
+        run: |
+          "$GODOT_BIN" --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://test --ignoreHeadlessMode -c
+
+      - name: Exportar Web-Release y Web-Debug
+        run: |
+          mkdir -p build/release-check build/web-debug
+          "$GODOT_BIN" --headless --path . --export-release "Web-Release" build/release-check/index.html
+          "$GODOT_BIN" --headless --path . --export-debug "Web-Debug" build/web-debug/index.html
+          test -s build/release-check/index.pck
+          test -s build/web-debug/index.pck
+
+      - name: Humo — el release no trae ganchos de depuración
+        run: |
+          grep -q "GODOT_THREADS_ENABLED = false" build/release-check/index.html
+          if grep -a -q -E "debug/debug_hooks|debug/section_select|debug/web_bridge" build/release-check/index.pck; then
+            echo "El .pck de release contiene res://debug/"; exit 1
+          fi
+          if grep -a -q -E "addons/gdUnit4/(src|bin)/|res://test/|res://reports/" build/release-check/index.pck; then
+            echo "El .pck de release contiene pruebas o GdUnit4"; exit 1
+          fi
+
+      - name: Reportes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-gdunit4
+          path: reports/
+          if-no-files-found: ignore

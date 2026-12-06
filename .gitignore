@@ -26,3 +26,6 @@ mono_crash.*.json
 
 # Builds locales (no publicados)
 build/
+
+# Reportes de GdUnit4
+reports/

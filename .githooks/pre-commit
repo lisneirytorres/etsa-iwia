@@ -1,0 +1,3 @@
+#!/bin/sh
+# Activar con: git config core.hooksPath .githooks
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tools/check.ps1"
