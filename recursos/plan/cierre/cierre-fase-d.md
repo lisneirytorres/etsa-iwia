@@ -76,3 +76,13 @@ build. Para cerrar una parte faltan las columnas de casos manuales, la firma y l
 5. Firmar la tabla de arriba y la certificación de la entrega en 15-definicion-de-terminado.md.
 6. Registrar el enlace de Pages en el formulario del concurso.
 7. Completar los integrantes y la licencia en el README.
+
+## Cierre del desarrollo (2026-12-06)
+
+El equipo da por **terminado el desarrollo** de la fase 1. No quedan iteraciones, pruebas automáticas ni cambios
+de código pendientes. El último build verificado es el commit `f4cf719`: CI en verde, 411 de 420 casos pasan y
+9 se omiten por los Pendientes. La prueba funcional está en `prueba-funcional/informe.md`.
+
+Este cierre **no** marca como cumplidas las condiciones que dependen de personas. DOD-01, 03, 04, 05, 07, 08, 09
+y 10 siguen como dice la tabla de arriba y se cierran con los pasos de «Qué queda para cerrar la entrega».
+Si al hacerlos aparece una falla o Luis responde un Pendiente, se reabre el desarrollo solo para ese cambio.
