@@ -11,7 +11,8 @@ const DASH_HINT_EVERY: float = 2.5
 const EXIT_RADIUS: float = 14.0
 const CAM_SMOOTH: float = 8.0
 const CAM_Y_OFFSET: float = 10.0
-const SAY_DEFAULT: float = 2.0
+## say() L573: en la vista desde arriba un aviso dura como mucho 3,2 s (REQ-UI-010).
+const SAY_MAX: float = 3.2
 const DASH_HINT: String = "Aún no tienes dash: te lo dará el ermitaño (nivel 4.2)"
 
 var stage_id: String = ""
@@ -139,7 +140,7 @@ func _on_event(kind: String, args: Array) -> void:
 			shake.add(args[0] as float)
 		"say":
 			say_text = args[0]
-			say_t = args[1]
+			say_t = minf(args[1] as float, SAY_MAX)
 		"big_card":
 			big_card = args[0]
 			big_t = args[1]

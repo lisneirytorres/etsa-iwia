@@ -91,7 +91,7 @@ func map() -> Dictionary:
 		"npcs": w.mech.npcs.map(_npc_row),
 		"logs": _plain(w.river.logs),
 		"chs":
-		w.mech.npcs.filter(func(n: Dictionary) -> bool: return n["k"] == "chest").map(_npc_row),
+		w.mech.npcs.filter(func(n: Dictionary) -> bool: return n["k"] == "cofre").map(_npc_row),
 		"eye": [lay.eye_pos.x, lay.eye_pos.y] if lay.eye_index >= 0 else [],
 		"ls": [w.river.last_safe.x, w.river.last_safe.y],
 		"arena":

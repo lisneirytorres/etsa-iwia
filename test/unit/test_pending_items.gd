@@ -2,6 +2,10 @@
 extends GdUnitTestSuite
 ## Pendientes de Luis (plan §1.3 C8): quedan como skipped con su ID hasta que se respondan.
 ## do_skip y skip_reason los lee GdUnit4 (por eso se desactiva unused-argument).
+## Requisitos que dependen de cada pendiente (00-indice.md), para la matriz 14:
+## PEND-05: REQ-FLU-003. PEND-06: REQ-FLU-025. PEND-07: REQ-UI-016 y 023, P-UI-04.
+## PEND-08: REQ-OBJ-010. PEND-09: REQ-CTL-003 y 004. PEND-10: REQ-TUT-016 y 017.
+## PEND-11: REQ-FLU-009.
 
 
 func test_pend_05_locked_stage_grey(

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Recorrido de la escena real (iteración 16): título, Pesadilla, tutorial, La verdad,
 ## 4.1 y campamento, con teclas simuladas y dibujo en el SubViewport.
+## REQ-ALC-008 (parte automática: escritorio; web y celular son manuales) y REQ-RIO-018.
 
 const MAIN: String = "res://src/scenes/main.tscn"
 
