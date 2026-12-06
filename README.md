@@ -74,7 +74,6 @@ pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
 | Pruebas automáticas | 420 casos: 411 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
 | Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
-| Certificación de la entrega | Faltan las pruebas manuales hechas por una persona ajena al desarrollo, las decisiones sobre PEND-05 a PEND-11 y los desvíos D-01 a D-13, y las firmas. |
 
 El detalle está en [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md).
 
