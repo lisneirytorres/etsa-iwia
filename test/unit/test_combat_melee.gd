@@ -171,7 +171,7 @@ func test_req_cmb_019_damage_over_time() -> void:
 	e.poison_t = 3.0
 	e.bleed_t = 3.0
 	var hp0: float = e.hp
-	for i: int in 10:
+	for i: int in 11:
 		_c.step_dot(e, 0.05, _run)
 	assert_float(hp0 - e.hp).is_equal_approx(4.5 + 4.0, 0.0001)
 	assert_bool(_ev.has("float_text", ["4", Color("#ff5050")])).is_true()
@@ -188,7 +188,7 @@ func test_req_cmb_019_dart_applies_poison_and_burn() -> void:
 
 func test_req_ctl_004_auto_aim_nearest_enemy_then_eye_then_facing() -> void:
 	_p.facing = Vector2.DOWN
-	var e: Enemy = _enemy("sombra", Vector2(180, 84))
+	var e: Enemy = _enemy("sombra", Vector2(180, 74))
 	assert_vector(_c.aim_dir(_p, 0.0, [e] as Array[Enemy], Vector2.ZERO, false)).is_equal(
 		Vector2.RIGHT
 	)

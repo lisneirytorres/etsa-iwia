@@ -43,6 +43,17 @@ var dash: float = 0.0
 var speed_timer: float = 0.0
 var anim: float = 0.0
 var hurt_flash: float = 0.0
+## Armas: 0 cerbatana, 1 Nanki. ammo_timer arranca en -0,3 tras cada disparo (L1094).
+var weapon: int = 0
+var ammo: int = RunState.AMMO_MAX_START
+var ammo_timer: float = 0.0
+var cd: float = 0.0
+var slash: float = 0.0
+var slash_angle: float = 0.0
+## Momento (tiempo de sesión) del último aviso "sin dardos".
+var dry: float = -99.0
+## Tiempo que lleva levantado el Tantar (P.shT): ventana de parada.
+var shield_time: float = 0.0
 
 
 static func speed_mult(run: RunState) -> float:
@@ -52,6 +63,8 @@ static func speed_mult(run: RunState) -> float:
 ## Un paso de la vista desde arriba (movimiento, orientación, Tantar, temporizadores).
 func step(frame: InputFrame, dt: float, map: TileMapData, run: RunState, cam: Vector2) -> void:
 	inv -= dt
+	cd -= dt
+	slash -= dt
 	speed_timer -= dt
 	hurt_flash -= dt
 	anim += dt
@@ -136,7 +149,11 @@ func _update_facing(frame: InputFrame, cam: Vector2) -> void:
 
 
 func _update_shield(frame: InputFrame, dt: float, run: RunState) -> void:
+	var was_up: bool = shield_up
 	shield_up = frame.shield and stamina > STAMINA_MIN_TO_RAISE and dash <= 0.0
+	if shield_up and not was_up:
+		shield_time = 0.0
+	shield_time += dt
 	if shield_up:
 		stamina = maxf(0.0, stamina - STAMINA_DRAIN * dt / run.shield)
 	else:

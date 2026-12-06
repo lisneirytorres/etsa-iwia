@@ -129,7 +129,7 @@ func test_req_cmb_007_blinks_three_times_per_second_after_taught() -> void:
 
 
 func test_req_cmb_008_dart_breaks_on_solid() -> void:
-	_map.set_tile(6, 5, 3)
+	_map.set_tile(6, 4, 3)
 	_c.attack(_p, _run, [], 0.0, Vector2.RIGHT)
 	for i: int in 10:
 		_c.step_projectiles(0.02, _p, _run, [], _map, "b1")

@@ -3,6 +3,7 @@ extends RefCounted
 ## Datos de la partida (Run del prototipo, newRun() L509). snapshot() es la copia profunda
 ## que se guarda al entrar a cada etapa y se restaura al reintentar (REQ-JUG-014, P-JUG-05).
 
+const AMMO_MAX_START: int = 8
 const FIELDS: Array[String] = [
 	"level",
 	"exp",
@@ -44,7 +45,7 @@ var pierce: int = 0
 var poison: int = 0
 var bleed: int = 0
 var burn: int = 0
-var ammo_max: int = 8
+var ammo_max: int = AMMO_MAX_START
 var dash_mul: float = 1.0
 var shield: float = 1.0
 var bird_dmg: float = 1.0
