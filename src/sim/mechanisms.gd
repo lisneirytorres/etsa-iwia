@@ -171,10 +171,10 @@ func talk_npc(n: Dictionary, run: RunState, touch: bool) -> void:
 		_ev.emit_event("npc", [k])
 
 
-## eat() (L1110): tecla R o botón Comer.
-func eat(p: Player, run: RunState, touch: bool) -> void:
+## eat() (L1110): tecla R o botón Comer. Devuelve true si Etsa comió.
+func eat(p: Player, run: RunState, touch: bool) -> bool:
 	if eat_cd > 0:
-		return
+		return false
 	if run.cht <= 0:
 		_ev.say(
 			TextVariant.pick(
@@ -184,15 +184,16 @@ func eat(p: Player, run: RunState, touch: bool) -> void:
 			),
 			2.4
 		)
-		return
+		return false
 	if run.hp >= run.max_hp:
 		_ev.say("Ya tienes la vida llena", 1.4)
-		return
+		return false
 	run.cht -= 1
 	cht_show = SHOW_AFTER_PICK
 	eat_cd = EAT_COOLDOWN
 	p.heal(EAT_HEAL, run, _ev)
 	_ev.tone(660.0, 0.1, "sine", 0.04, 200.0)
+	return true
 
 
 ## hitSw(): el dardo entró en la casilla del ojo de piedra.

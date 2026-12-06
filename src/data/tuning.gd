@@ -42,6 +42,8 @@ const PEND_09_MOUSE_REST_SECONDS: float = -1.0
 ## TODO(PEND-10): texto nuevo del paso 6 del tutorial y vida al acabarse el tiempo.
 ## Hoy se usan TUT[5] / TUTT[5] tal cual.
 const PEND_10_STEP6_USES_PROTOTYPE_TEXT: bool = true
+## TODO(PEND-10): si el paso 6 llega a su máximo sin comer, hoy (prototipo) la vida se llena.
+const PEND_10_TIMEOUT_FILLS_HP: bool = true
 
 ## TODO(PEND-11): cuándo se ofrece una subida pendiente al cambiar de etapa. Hoy: al
 ## empezar la siguiente etapa jugable.
