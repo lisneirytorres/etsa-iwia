@@ -1,11 +1,43 @@
 # Etsa y el demonio Iwia
 
-Juego de acción y aventura 2D en pixel art, hecho en **Godot 4.7.2** con GDScript para el **PyWeekend 19 (ESPOL)**.
-Esta entrega (fase 1) va del título al campamento posterior a la etapa **4.1 Baja: Río crecido**.
+[![CI](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml/badge.svg)](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml)
+![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)
+![GDScript tipado](https://img.shields.io/badge/GDScript-tipado-355570)
+![Pruebas: 420](https://img.shields.io/badge/pruebas-420%20GdUnit4-2e7d32)
 
-**Jugar en la web:** https://lisneirytorres.github.io/etsa-iwia/
+**Etsa y el demonio Iwia** es un juego de acción y aventura 2D en pixel art, vista desde arriba, basado en una
+leyenda shuar. Lo hizo el **Equipo Pluma viva** para el **PyWeekend 19 (ESPOL)** con **Godot 4.7.2** y GDScript.
 
-## La leyenda y lo que se inventó
+### ▶ [Jugar en el navegador](https://lisneirytorres.github.io/etsa-iwia/)
+
+Funciona con teclado y mouse, o con pantalla táctil (en horizontal). No hay que instalar nada.
+
+| Título | Cinemática | Nivel 4.1: Río crecido |
+|---|---|---|
+| ![Pantalla de título](recursos/plan/cierre/prueba-funcional/00.jpg) | ![Cinemática La verdad](recursos/plan/cierre/prueba-funcional/10.jpg) | ![Nivel 4.1](recursos/plan/cierre/prueba-funcional/13.jpg) |
+
+---
+
+## Contenido
+
+1. [Sobre el juego](#sobre-el-juego)
+2. [Estado del proyecto](#estado-del-proyecto)
+3. [Controles](#controles)
+4. [Ejecutar desde el código](#ejecutar-desde-el-código)
+5. [Arquitectura](#arquitectura)
+6. [Estructura del repositorio](#estructura-del-repositorio)
+7. [Calidad y pruebas](#calidad-y-pruebas)
+8. [Integración continua y publicación](#integración-continua-y-publicación)
+9. [Metodología de trabajo](#metodología-de-trabajo)
+10. [Documentación](#documentación)
+11. [Equipo](#equipo)
+12. [Créditos y licencias](#créditos-y-licencias)
+
+---
+
+## Sobre el juego
+
+### La leyenda y lo que inventamos
 
 **De la tradición shuar:** Iwia mató a los padres de Etsa y lo crio como suyo; se comía a las aves que Etsa
 cazaba. La paloma Yápankam le contó la verdad. Etsa revivió a las aves soplando sus plumas y venció a Iwia.
@@ -15,26 +47,48 @@ el espíritu, el Soplo del Sol, el amuleto, la ayuda de Yápankam y los dones de
 especies reales (guiapuyo.com). Los textos sobre el Tantar, el Nanki, los dardos, la chonta y la tzantza son
 del equipo.
 
-(Es el mismo texto de la pantalla «Leyenda e invención» del juego.)
+Es el mismo texto de la pantalla «Leyenda e invención» del juego.
 
-## Qué tiene esta entrega
+### Qué incluye esta entrega (fase 1)
 
-1. **Pesadilla** (cinemática).
-2. **Tutorial**: siete pasos guiados por la paloma blanca.
-3. **La verdad** (cinemática): Yápankam entrega el amuleto.
-4. **4.1 Baja: Río crecido**: troncos, puente y palanca, cofre sellado por espinas con su ojo de piedra,
-   emboscada, dos plumas que revivir y las llamadas a Yápankam.
-5. **Campamento**: aves rescatadas, mejoras con chontaduros y «Continuar ▸ 4.2 Baja: La cueva».
+Va desde la pantalla de título hasta el campamento que sigue a la etapa **4.1 Baja: Río crecido**.
+
+| # | Parte | Qué hay |
+|---|---|---|
+| 1 | **Pesadilla** | Cinemática de apertura: la aldea en llamas e Iwia. |
+| 2 | **Tutorial** | Siete pasos guiados por la paloma blanca: moverse, disparar, el Nanki, el Tantar, soplar plumas, el chontaduro y hablar. |
+| 3 | **La verdad** | Cinemática: Yápankam le cuenta la verdad a Etsa y le da el amuleto. |
+| 4 | **4.1 Baja: Río crecido** | Troncos que flotan en el río, puente y palanca, un cofre sellado por espinas con su ojo de piedra, una emboscada, dos plumas para revivir aves y las llamadas a Yápankam. |
+| 5 | **Campamento** | Las aves rescatadas, las mejoras que se compran con chontaduros y «Continuar ▸ 4.2 Baja: La cueva». |
+
+Además tiene un códice, que explica cada objeto y cada personaje la primera vez que aparecen; pausa, sonido y
+pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
+
+---
+
+## Estado del proyecto
+
+| Aspecto | Estado |
+|---|---|
+| Desarrollo de la fase 1 | **Terminado.** Se hicieron las 18 iteraciones y la revisión de cierre. |
+| Pruebas automáticas | 420 casos: 411 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
+| Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
+| Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
+| Certificación de la entrega | Faltan las pruebas manuales hechas por una persona ajena al desarrollo, las decisiones sobre PEND-05 a PEND-11 y los desvíos D-01 a D-13, y las firmas. |
+
+El detalle está en [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md).
+
+---
 
 ## Controles
 
 | Acción | Teclado y mouse | Pantalla táctil |
 |---|---|---|
 | Moverse | WASD o flechas | Joystick abajo a la izquierda |
-| Apuntar | Mouse | Automático (al enemigo cercano) |
+| Apuntar | Mouse | Automático, al enemigo más cercano |
 | Atacar | Clic izquierdo o J | Atacar |
-| Cambiar de arma (cerbatana / Nanki) | Q o rueda del mouse | Arma |
-| Levantar el Tantar (a tiempo = parada) | Clic derecho, F o K | Tantar |
+| Cambiar de arma (cerbatana o Nanki) | Q o rueda del mouse | Arma |
+| Levantar el Tantar (a tiempo, devuelve las espinas) | Clic derecho, F o K | Tantar |
 | Soplar una pluma (mantener), hablar, cosechar | E | Soplar / Hablar |
 | Comer un chontaduro | R | Chontaduro |
 | Recargar (solo en la 4.1) | C | Recargar |
@@ -43,71 +97,203 @@ del equipo.
 | Pausa | P o Esc | Menú |
 | Sonido | M | En la pausa |
 
-En celular se juega en horizontal.
+---
 
-## Integrantes — Equipo Pluma viva
+## Ejecutar desde el código
 
-- TODO: nombre — rol
-- TODO: nombre — rol
+### Requisitos
 
-## Créditos y licencias
+| Herramienta | Versión | Para qué |
+|---|---|---|
+| [Godot Engine](https://godotengine.org/download/archive/) | 4.7.2 estable (estándar, no .NET) | Abrir, correr y exportar el juego |
+| Plantillas de exportación de Godot | 4.7.2 | Solo para exportar |
+| Python | 3.12 | Herramientas de verificación y documentación |
+| [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) | 4.x | Formato (`gdformat`) y lint (`gdlint`) |
 
-- Arte, sonido y música generados por código, 100 % originales (sin recursos de terceros).
-- Motor: [Godot Engine](https://godotengine.org) 4.7.2 (licencia MIT).
-- Pruebas: [GdUnit4](https://github.com/MikeSchulze/gdUnit4) (licencia MIT), solo en desarrollo; no va en los builds.
-- Basado en la leyenda shuar «Etsa y el demonio Iwia».
-- TODO: licencia del proyecto y créditos de ESPOL y del PyWeekend.
+```powershell
+py -m pip install --user "gdtoolkit==4.*"
+$env:GODOT = "C:\ruta\a\Godot_v4.7.2-stable_win64_console.exe"
+```
 
-## Desarrollo
+### Correr el juego
 
-### Estructura
+1. Clona el repositorio: `git clone https://github.com/lisneirytorres/etsa-iwia.git`
+2. Abre `project.godot` con Godot 4.7.2 y pulsa **F5**, o córrelo desde la consola:
 
-| Carpeta | Contenido |
+```powershell
+& $env:GODOT --path .
+```
+
+Cuando se corre desde el editor (build de depuración), el título agrega **«Elegir sección»** para saltar a
+cualquier parte. Además se cargan los ganchos de prueba de `debug/`. El build de release no trae ninguna de las
+dos cosas.
+
+---
+
+## Arquitectura
+
+El juego es un port fiel del prototipo de referencia (`recursos/prototipo/fuente/etsa_iwia.tsx`). Separa la
+**simulación**, que no usa nodos y es determinista con semilla, del **dibujo** y de la **plataforma**: entrada,
+audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
+
+```text
+             ┌──────────────────────── src/scenes/game/game.gd ────────────────────────┐
+ Entrada  ─► │ InputRouter ─► InputFrame ─► GameFlow (escenas y capas) ─► StageWorld   │
+ (teclado,   │                                   │                          (sim)       │
+  mouse,     │                                   ▼                            │         │
+  táctil)    │  Synth (audio) ◄── GameEvents ◄───┴────────────────────────────┘         │
+             │                                   │                                      │
+             │  Vistas (render/) ─► Gfx ─► SubViewport 320×180 ─► escalado en pixel art  │
+             └──────────────────────────────────────────────────────────────────────────┘
+```
+
+| Capa | Carpeta | Responsabilidad |
+|---|---|---|
+| Núcleo | `src/core/` | Reloj con pausas de impacto, azar con semilla, temblor de cámara y pools de partículas y de textos flotantes. |
+| Datos | `src/data/` | Etapas, aves, mejoras, tienda, textos y ajustes. Se extraen del prototipo con `tools/extract_data.py`, para que ningún texto ni valor se copie a mano. |
+| Entrada | `src/input/` | Teclas, mouse, flancos de pulsación y una guarda de 0,25 s entre pantallas. Cada cuadro produce un `InputFrame` inmutable. |
+| Flujo | `src/flow/` | `GameFlow`: título, cinemáticas, etapas, campamento y capas (pausa, diálogo, códice, subida de nivel, derrota). |
+| Simulación | `src/sim/` | Etsa, combate, proyectiles, enemigos, aves, río, emboscada, mecanismos, tutorial, cinemáticas, campamento y progresión. Todo sin nodos de Godot. |
+| Dibujo | `src/gfx/`, `src/render/` | `Gfx` reproduce el lienzo del prototipo sobre Godot. Las vistas dibujan menús, cinemáticas, el mundo, el HUD, las capas y el campamento. |
+| Plataforma | `src/audio/`, `src/ui/` | Sonido y música sintetizados por código, y controles táctiles. |
+
+**Decisiones técnicas:**
+
+- **Resolución interna de 320 × 180.** En escritorio se escala por un factor entero y en táctil por uno fraccional, siempre sin suavizado.
+- **Sin recursos externos.** Los sprites, la fuente, el sonido y la música se generan por código a partir de los datos del prototipo.
+- **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
+- **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
+
+---
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
 |---|---|
-| `src/core/` | Reloj de juego, azar con semilla, pausas de impacto, temblor y pools de partículas y textos |
-| `src/data/` | Etapas, aves, mejoras, tienda, textos y ajustes (los datos se extraen del prototipo con `tools/extract_data.py`) |
-| `src/gfx/` | Lienzo del prototipo sobre Godot (`Gfx`), fuente de píxeles y sprites |
-| `src/input/` | Entrada: teclas, mouse, flancos y guarda de 0,25 s |
-| `src/sim/` | Simulación sin nodos: Etsa, combate, enemigos, aves, río, emboscada, mecanismos, tutorial, cinemáticas, campamento y el mundo de la etapa |
-| `src/flow/` | Flujo de escenas y capas (`GameFlow`) |
-| `src/render/` | Vistas: menús, cinemáticas, vista desde arriba, HUD, capas y campamento |
-| `src/ui/` | Controles táctiles |
-| `src/audio/` | Sonido sintetizado y música |
-| `src/scenes/` | Escena principal |
-| `debug/` | Ganchos de prueba (`window.__etsa` en la web); solo en builds de depuración |
-| `test/` | Pruebas GdUnit4: `unit/` y `e2e/` (bots de la 4.1, cinemáticas y corrida aleatoria larga) |
-| `tools/` | Verificación local, extracción de datos, capturas y matriz de resultados |
-| `docs/` | Exportación web de release que publica GitHub Pages |
-| `recursos/` | Specs de la fase 1, plan, desvíos y cierre, y el prototipo de referencia |
+| `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
+| `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
+| `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
+| `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |
+| `test/support/` | Dobles de prueba: un `Gfx` que graba lo que se dibuja y el bot de la 4.1. |
+| `tools/` | Verificación local (`check.ps1`), extracción de datos, capturas, matriz de resultados y hoja de pruebas manuales. |
+| `addons/gdUnit4/` | Framework de pruebas. Solo se usa en desarrollo y no va en los builds. |
+| `docs/` | Exportación web de release que publica GitHub Pages. |
+| `recursos/` | Specs de la fase 1, plan, desvíos, documentos de cierre, el prototipo de referencia y las bases del concurso. |
+| `.github/workflows/ci.yml` | Integración continua. |
 
-### Verificar
+---
 
-Necesitas Godot 4.7.2 (variable `GODOT` con la ruta al `*_console.exe`) y `gdtoolkit` (`py -m pip install --user "gdtoolkit==4.*"`).
+## Calidad y pruebas
+
+### Verificación local
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/check.ps1
 ```
 
-`tools/check.ps1` revisa el formato (`gdformat`), el lint (`gdlint`), el análisis de cada script de Godot y corre todas
-las pruebas. También corre como hook `commit-msg`; en los commits `test:` (pruebas en rojo) omite las pruebas.
-La CI de GitHub hace lo mismo y además exporta los builds web de release y de depuración. Así comprueba que el
-release no trae `debug/`, `tools/` ni pruebas, y que el de depuración sí trae los ganchos.
+| Paso | Herramienta | Qué revisa |
+|---|---|---|
+| 1 | `gdformat --check` | Formato uniforme de todo el GDScript. |
+| 2 | `gdlint` | Reglas de estilo, por ejemplo nombres y como máximo 20 métodos públicos por clase. |
+| 3 | Godot `--import` | Que todos los scripts compilen, con tipado estricto. |
+| 4 | GdUnit4 | Todas las pruebas, en una ventana real para que también se prueben los eventos de entrada. |
+
+`check.ps1` también corre como hook `commit-msg`, así que un commit con algún paso en rojo se rechaza. La única
+excepción son los commits `test:`, que registran pruebas en rojo antes de implementar (TDD): en ellos se omiten
+las pruebas.
+
+### Qué se prueba
+
+| Tipo | Ejemplos |
+|---|---|
+| Unitarias | Combate, enemigos, aves, río, mecanismos, tutorial, progresión, HUD, menús y entrada. |
+| Fidelidad al prototipo | `test_data_strings.gd` compara cada texto del juego con el código fuente del prototipo. Los sprites, la fuente y el mapa se comparan con datos de referencia (golden) sacados del prototipo. |
+| Propiedades | 59 de las 63 propiedades de la spec (invariantes, por ejemplo que la vida nunca supere su máximo). |
+| Punta a punta | `test_game_scene.gd` recorre del título al campamento. Hay bots «decent» y «mediocre» que deben ganar la 4.1 en tiempos parecidos a los del prototipo. |
+| Robustez | `test_long_random_run.gd`: 10 minutos de teclas al azar sin errores y sin romper invariantes. |
+| Trazabilidad | Cada prueba cita los requisitos que cubre (`REQ-…`, `P-…`). `tools/matriz_resultados.py` arma la matriz de resultados. |
+
+Para correr una sola suite:
+
+```powershell
+& $env:GODOT --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://test/unit/test_combat_melee.gd --ignoreHeadlessMode -c
+```
+
+### Pruebas manuales
+
+[`recursos/plan/cierre/hoja-pruebas-manuales.md`](recursos/plan/cierre/hoja-pruebas-manuales.md) tiene los
+96 casos que se comprueban a mano. Cada uno trae su criterio Gherkin y casillas para escritorio, web y celular.
+La última prueba funcional del equipo de desarrollo está en
+[`recursos/plan/cierre/prueba-funcional/informe.md`](recursos/plan/cierre/prueba-funcional/informe.md).
+
+---
+
+## Integración continua y publicación
+
+En cada push a `main` y en cada pull request, la [CI de GitHub](.github/workflows/ci.yml) hace lo siguiente:
+
+1. Revisa el formato y el lint.
+2. Descarga Godot 4.7.2, importa el proyecto y analiza los scripts.
+3. Corre todas las pruebas GdUnit4 y guarda los reportes como artefacto.
+4. Exporta `Web-Release` y `Web-Debug`.
+5. Hace una prueba de humo: el release no puede traer `debug/`, `tools/` ni pruebas, y el de depuración sí tiene que traer los ganchos.
 
 ### Exportar
 
 ```powershell
-& $env:GODOT --headless --path . --export-release "Web-Release" docs/index.html   # Pages
-& $env:GODOT --headless --path . --export-debug "Web-Debug" build/web-debug/index.html
+& $env:GODOT --headless --path . --export-release "Web-Release" docs/index.html          # GitHub Pages
+& $env:GODOT --headless --path . --export-debug   "Web-Debug"   build/web-debug/index.html
 & $env:GODOT --headless --path . --export-release "Windows-Release" build/windows/etsa.exe
 ```
 
-La versión web es de un solo hilo, así que no necesita SharedArrayBuffer ni cabeceras especiales.
-El build de depuración agrega «Elegir sección» y los ganchos de prueba.
+GitHub Pages publica la carpeta `docs/` de `main`. Después de publicar, recarga sin caché (Ctrl+Shift+R): Pages
+guarda el `.pck` en caché unos 10 minutos.
 
-### Documentos del proyecto
+---
 
-- Specs de la fase 1: `recursos/specs-etsa/fase-1/`.
-- Desvíos respecto del prototipo: `recursos/plan/desvios.md`.
-- Matriz 14 con resultados: `recursos/plan/cierre/matriz-14-resultados.md`. Se regenera con
-  `py -3.12 -I tools/matriz_resultados.py .` después de correr las pruebas.
-- Cierre de la fase 1 y certificaciones: `recursos/plan/cierre/cierre-fase-d.md`.
+## Metodología de trabajo
+
+- **Specs primero.** Cada comportamiento tiene un requisito con criterio de aceptación en `recursos/specs-etsa/fase-1/`.
+- **TDD.** Cada iteración tiene un commit `test:` con las pruebas en rojo y otro `feat:` que las pone en verde.
+- **Fidelidad.** La referencia es el prototipo. Cada diferencia se registra como desvío en [`recursos/plan/desvios.md`](recursos/plan/desvios.md) y la aprueba el responsable del diseño.
+- **Decisiones abiertas.** Las preguntas sin respuesta (`PEND-xx`) quedan como constantes `TODO(PEND-xx)` en `src/data/tuning.gd`, con el valor del prototipo, y sus pruebas quedan omitidas. No se inventan valores.
+- **Commits convencionales** (`feat:`, `fix:`, `test:`, `docs:`, `chore:`), en español.
+
+---
+
+## Documentación
+
+| Documento | Para qué sirve |
+|---|---|
+| [`recursos/specs-etsa/fase-1/00-indice.md`](recursos/specs-etsa/fase-1/00-indice.md) | Índice de las specs, glosario y pendientes (PEND). |
+| `recursos/specs-etsa/fase-1/01` a `13` | Requisitos por área: alcance, presentación técnica, controles, jugador, combate, objetos, aves, enemigos, UI, flujo, tutorial, nivel 4.1 y campamento. |
+| [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
+| [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
+| [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-13). |
+| [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
+| [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
+| [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |
+
+---
+
+## Equipo
+
+**Equipo Pluma viva** (ESPOL)
+
+| Integrante | Rol |
+|---|---|
+| TODO: nombre | TODO: rol |
+| TODO: nombre | TODO: rol |
+
+---
+
+## Créditos y licencias
+
+- **Arte, sonido y música:** generados por código, 100 % originales y sin recursos de terceros.
+- **Motor:** [Godot Engine](https://godotengine.org) 4.7.2, con licencia MIT.
+- **Pruebas:** [GdUnit4](https://github.com/MikeSchulze/gdUnit4), con licencia MIT. Solo se usa en desarrollo y no va en los builds.
+- **Inspiración:** la leyenda shuar «Etsa y el demonio Iwia».
+- **Aves:** especies reales de la Amazonía ecuatoriana, identificadas con guiapuyo.com.
+- **Evento:** PyWeekend 19, ESPOL.
+- **Licencia del proyecto:** TODO. El equipo todavía no la ha definido.
