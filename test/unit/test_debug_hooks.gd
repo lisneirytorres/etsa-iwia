@@ -161,6 +161,9 @@ func test_touch_hooks() -> void:
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
 	h.call("set_touch", true)
+	# Con una capa abierta (los avisos de la paloma y las aves) no hay botones de juego.
+	(_game.get("flow") as GameFlow).codex_q.clear()
+	h.call("clear_ov")
 	await _runner.simulate_frames(2, 20)
 	var ids: Array = h.call("touch")
 	assert_array(ids).contains(["atk"])

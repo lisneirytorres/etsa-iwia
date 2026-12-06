@@ -81,9 +81,11 @@ jobs:
           if grep -a -q -E "debug/debug_hooks|debug/section_select|debug/web_bridge" build/release-check/index.pck; then
             echo "El .pck de release contiene res://debug/"; exit 1
           fi
-          if grep -a -q -E "addons/gdUnit4/(src|bin)/|res://test/|res://reports/" build/release-check/index.pck; then
-            echo "El .pck de release contiene pruebas o GdUnit4"; exit 1
+          if grep -a -q -E "addons/gdUnit4/(src|bin)/|res://test/|res://reports/|res://tools/" build/release-check/index.pck; then
+            echo "El .pck de release contiene pruebas, herramientas o GdUnit4"; exit 1
           fi
+          # REQ-ALC-009: el build de depuración sí trae los ganchos.
+          grep -a -q "debug/debug_hooks" build/web-debug/index.pck || { echo "El .pck de depuración no trae los ganchos"; exit 1; }
 
       - name: Reportes de pruebas
         if: always()

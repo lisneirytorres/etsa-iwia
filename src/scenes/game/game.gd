@@ -6,6 +6,8 @@ extends Control
 
 const W: int = Gfx.W
 const H: int = Gfx.H
+## Ganchos de prueba: solo existen en depuración; el release excluye res://debug/.
+const DEBUG_HOOKS: String = "res://debug/debug_hooks.gd"
 
 var ev: GameEvents
 var rng: GameRng
@@ -46,6 +48,15 @@ func _ready() -> void:
 	touch = TouchControls.new()
 	touch.router = router
 	add_child(touch)
+	_attach_debug_hooks()
+
+
+func _attach_debug_hooks() -> void:
+	if not OS.is_debug_build() or not ResourceLoader.exists(DEBUG_HOOKS):
+		return
+	var hooks: Node = (load(DEBUG_HOOKS) as GDScript).new()
+	hooks.set("game", self)
+	add_child(hooks)
 
 
 func _build_nodes() -> void:
