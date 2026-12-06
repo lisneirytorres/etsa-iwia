@@ -28,6 +28,17 @@ var skip: bool = false
 var menu_up: bool = false
 var menu_down: bool = false
 var mute: bool = false
+## Teclas sueltas para menús y capas (cada pantalla del prototipo mira teclas distintas).
+var enter: bool = false
+var escape: bool = false
+var space: bool = false
+var menu_left: bool = false
+var menu_right: bool = false
+## 1, 2 o 3 (fila superior o teclado numérico); 0 si ninguna.
+var digit: int = 0
+## Botón de pantalla tocado o clicado (id del botón de la capa), o -1. Lo fija la
+## presentación tras su prueba de impacto.
+var button: int = -1
 var click: bool = false
 var focus_lost: bool = false
 
