@@ -214,6 +214,23 @@ FILES = {
         "Aves: orden (SPL), nombres, nombres científicos y dones (AB) y colores (BC).",
         [("SPL", "SPL", "Array"), ("AB", "AB", "Dictionary"), ("BC", "BC", "Dictionary")],
     ),
+    "glyph_data.gd": (
+        "GlyphData",
+        "Glifos de la fuente de píxeles (GLY): [desplazamiento de fila, filas con '#'].",
+        [("GLY", "GLY", "Dictionary")],
+    ),
+    "sprite_data.gd": (
+        "SpriteData",
+        "Sprites en cadenas de píxeles y sus paletas (EF, EPAL, DOVE, DPAL, IW16_PAL, IW16_DAT).",
+        [
+            ("EF", "EF", "Array"),
+            ("EPAL", "EPAL", "Dictionary"),
+            ("DOVE", "DOVE", "Array"),
+            ("DPAL", "DPAL", "Dictionary"),
+            ("IW16_PAL", "IW16_PAL", "Dictionary"),
+            ("IW16_DAT", "IW16_DAT", "Dictionary"),
+        ],
+    ),
     "perks.gd": ("Perks", "Mejoras al subir de nivel (PERKS).", [("LIST", "PERKS", "Array")]),
     "shop.gd": ("Shop", "Ofertas del campamento (SHOP).", [("LIST", "SHOP", "Array")]),
     "texts.gd": (
@@ -238,6 +255,18 @@ FILES = {
 }
 
 
+def nfd_base_table() -> dict:
+    import unicodedata
+
+    table = {}
+    for cp in range(0xC0, 0x250):
+        ch = chr(cp)
+        base = unicodedata.normalize("NFD", ch)[0]
+        if base != ch:
+            table[ch] = base
+    return table
+
+
 def main() -> int:
     raw = TSX.read_bytes()
     src = raw.decode("utf-8")
@@ -256,6 +285,10 @@ def main() -> int:
         for gd_name, js_name, typ in consts:
             value = extract(src, js_name)
             lines.append(f"const {gd_name}: {typ} = {gd(value)}")
+            lines.append("")
+        if file_name == "glyph_data.gd":
+            lines.append("## Letra base de ch.normalize(\"NFD\").charAt(0) para U+00C0..U+024F.")
+            lines.append(f"const NFD_BASE: Dictionary = {gd(nfd_base_table())}")
             lines.append("")
         (OUT / file_name).write_text("\n".join(lines), encoding="utf-8", newline="\n")
         print(f"{file_name}: {', '.join(c[0] for c in consts)}")
