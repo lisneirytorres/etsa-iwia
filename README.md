@@ -28,10 +28,11 @@ Funciona con teclado y mouse, o con pantalla táctil (en horizontal). No hay que
 6. [Estructura del repositorio](#estructura-del-repositorio)
 7. [Calidad y pruebas](#calidad-y-pruebas)
 8. [Integración continua y publicación](#integración-continua-y-publicación)
-9. [Metodología de trabajo](#metodología-de-trabajo)
-10. [Documentación](#documentación)
-11. [Equipo](#equipo)
-12. [Créditos y licencias](#créditos-y-licencias)
+9. [Cómo se desarrolló: software factory](#cómo-se-desarrolló-software-factory)
+10. [Metodología de trabajo](#metodología-de-trabajo)
+11. [Documentación](#documentación)
+12. [Equipo](#equipo)
+13. [Créditos y licencias](#créditos-y-licencias)
 
 ---
 
@@ -247,6 +248,21 @@ En cada push a `main` y en cada pull request, la [CI de GitHub](.github/workflow
 
 GitHub Pages publica la carpeta `docs/` de `main`. Después de publicar, recarga sin caché (Ctrl+Shift+R): Pages
 guarda el `.pck` en caché unos 10 minutos.
+
+---
+
+## Cómo se desarrolló: software factory
+
+El proyecto se hizo como una **software factory**: una cadena de bots especializados en la que cada etapa
+entrega su resultado a la siguiente.
+
+| Etapa | Herramienta | Qué produjo |
+|---|---|---|
+| 1. Prototipo | Bot creado con **Grok** | El prototipo jugable de referencia (`recursos/prototipo/`). |
+| 2. Especificaciones | Bot creado con **Grok** | Las specs de la fase 1, con requisitos, propiedades, matriz de trazabilidad y definición de terminado (`recursos/specs-etsa/fase-1/`). |
+| 3. Pruebas funcionales | Bot creado con **Grok** | Los casos de prueba funcionales que verifican los requisitos. |
+| 4. Desarrollo con TDD | **Claude Code** | El port a Godot 4.7.2: en cada iteración, primero las pruebas en rojo y después el código que las pone en verde, con lint, CI y registro de desvíos. |
+| 5. Revisión funcional | **Claude en Chrome** | El juego publicado, jugado en el navegador para revisar los menús, las cinemáticas, el tutorial y la 4.1, con capturas (`recursos/plan/cierre/prueba-funcional/`). |
 
 ---
 
