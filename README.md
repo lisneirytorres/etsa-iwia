@@ -296,10 +296,12 @@ entrega su resultado a la siguiente.
 
 **Equipo Pluma viva** (ESPOL)
 
-| Integrante | Rol |
-|---|---|
-| TODO: nombre | TODO: rol |
-| TODO: nombre | TODO: rol |
+| Integrante |
+|---|
+| Lisneiry Torres |
+| Marcelo Loor |
+| Cesar Lino |
+| Germain García |
 
 ---
 
