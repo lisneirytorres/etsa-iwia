@@ -27,6 +27,8 @@ var _mouse_used: float = 0.0
 
 
 func _ready() -> void:
+	# La raíz no consume el mouse: los clics deben llegar a _unhandled_input.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ev = GameEvents.new()
 	ev.record = false
 	rng = GameRng.new()

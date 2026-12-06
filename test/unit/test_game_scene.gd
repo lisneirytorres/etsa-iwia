@@ -62,3 +62,20 @@ func test_pause_from_the_menu_key() -> void:
 	assert_str(flow.overlay).is_equal("pause")
 	await _key(runner, KEY_ESCAPE)
 	assert_str(flow.overlay).is_equal("")
+
+
+func test_click_on_play_starts_the_game() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN)
+	var game: Node = runner.scene()
+	var flow: GameFlow = game.get("flow")
+	# La raíz ocupa toda la ventana: si consumiera el mouse, el clic no llegaría al juego
+	# (pasaba en la web, donde los eventos sí recorren la GUI).
+	assert_int((game as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	await runner.simulate_frames(5, 20)
+	var touch: TouchControls = game.get("touch")
+	var r: Rect2 = touch.game_rect()
+	var at: Vector2 = r.position + Vector2(160, 84) * r.size / Vector2(320, 180)
+	runner.set_mouse_position(at)
+	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await runner.simulate_frames(5, 20)
+	assert_str(flow.scene).is_equal("cine")
