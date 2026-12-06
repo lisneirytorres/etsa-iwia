@@ -187,7 +187,7 @@ func test_req_ave_015_p_ave_07_path_never_opens_thorns_or_eye() -> void:
 	_run.flags.append("amuleto")
 	_run.dove = 3
 	_p.pos = _lay.player_start
-	var before: PackedInt32Array = _lay.map.tiles.duplicate()
+	var before: PackedByteArray = _lay.map.tiles.duplicate()
 	var target: Vector2 = _b.feathers[0]["pos"]
 	var mid: Vector2i = Vector2i(((_p.pos + target) / 2.0 / TileMapData.TS).floor())
 	var mi: int = mid.y * _lay.map.width + mid.x
@@ -224,3 +224,23 @@ func test_req_ave_020_codex_on_entering_b1() -> void:
 	_b.begin_stage(_run)
 	assert_bool(_ev.has("codex", ["paloma"])).is_true()
 	assert_bool(_ev.has("codex", ["aves"])).is_true()
+
+
+func test_guacamayo_feather_shield_absorbs_and_regens() -> void:
+	_run.grant_bird("guacamayo")
+	_p.reset_feather_shield(_run)
+	assert_int(_p.feather_shield).is_equal(3)
+	assert_bool(_p.hurt(10.0, Vector2.ZERO, _run, "b1", _ev)).is_false()
+	assert_float(_run.hp).is_equal(100.0)
+	assert_int(_p.feather_shield).is_equal(2)
+	assert_float(_p.inv).is_equal(0.6)
+	assert_bool(_ev.has("float_text", ["Escudo 2", Color("#8ac8ff")])).is_true()
+	for i: int in 250:
+		_p.step_feather_shield(0.05, _run, _ev)
+	assert_int(_p.feather_shield).is_equal(3)
+
+
+func test_no_feather_shield_without_guacamayo() -> void:
+	_p.reset_feather_shield(_run)
+	assert_int(_p.feather_shield).is_equal(0)
+	assert_bool(_p.hurt(10.0, Vector2.ZERO, _run, "b1", _ev)).is_true()

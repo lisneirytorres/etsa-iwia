@@ -30,6 +30,10 @@ const SIDE_RATIO: float = 0.8
 const COLOR_DAMAGE: Color = Color("#ff5a4a")
 const COLOR_CAREFUL: Color = Color("#ffd21a")
 const COLOR_HEAL: Color = Color("#7cff7a")
+const FEATHER_SHIELD_MAX: int = 3
+const FEATHER_SHIELD_INV: float = 0.6
+const FEATHER_SHIELD_REGEN: float = 12.0
+const COLOR_FEATHER: Color = Color("#8ac8ff")
 const COLOR_BLOCK: Color = Color("#d8b070")
 
 var pos: Vector2 = Vector2.ZERO
@@ -52,6 +56,9 @@ var slash: float = 0.0
 var slash_angle: float = 0.0
 ## Momento (tiempo de sesión) del último aviso "sin dardos".
 var dry: float = -99.0
+## Escudo de plumas del guacamayo (P.sh3, P.shRg): cargas y recarga.
+var feather_shield: int = 0
+var feather_regen: float = 0.0
 ## Tiempo que lleva levantado el Tantar (P.shT): ventana de parada.
 var shield_time: float = 0.0
 
@@ -90,6 +97,8 @@ func hurt(amount: float, source: Vector2, run: RunState, stage_id: String, ev: G
 		ev.float_text("¡Cuidado!", COLOR_CAREFUL, pos + Vector2(0, -30))
 		ev.tone(220.0, 0.08, "square", 0.03, -60.0)
 		return false
+	if _feather_shield_hit(run, ev):
+		return false
 	var d: float = amount
 	if shield_up and _faces(source):
 		stamina -= SHIELD_STAMINA_COST / run.shield
@@ -122,6 +131,39 @@ func heal(amount: float, run: RunState, ev: GameEvents) -> void:
 	if h > 0.0:
 		ev.float_text("+%d" % GameRng.js_round(h), COLOR_HEAL, pos + Vector2(0, -34))
 	ev.burst(10, COLOR_HEAL, pos + Vector2(0, -12), 50.0)
+
+
+## Al cargar un nivel: 3 plumas de escudo si tiene el guacamayo (L994).
+func reset_feather_shield(run: RunState) -> void:
+	feather_shield = FEATHER_SHIELD_MAX if run.has_bird("guacamayo") else 0
+	feather_regen = 0.0
+
+
+## shieldHit() (L1064): una pluma absorbe el golpe.
+func _feather_shield_hit(run: RunState, ev: GameEvents) -> bool:
+	if feather_shield <= 0 or not run.has_bird("guacamayo"):
+		return false
+	feather_shield -= 1
+	feather_regen = 0.0
+	inv = FEATHER_SHIELD_INV
+	var at: Vector2 = pos - Vector2(0, 14)
+	ev.burst(12, Color("#2a6ad8"), at, 70.0)
+	ev.burst(6, Color("#ffc21a"), at, 60.0)
+	var txt: String = "Escudo %d" % feather_shield if feather_shield > 0 else "¡Escudo roto!"
+	ev.float_text(txt, COLOR_FEATHER, at - Vector2(0, 20))
+	ev.tone(700.0, 0.08, "triangle", 0.04, -300.0)
+	return true
+
+
+## shieldRegen() (L1069): una pluma vuelve cada 12 s.
+func step_feather_shield(dt: float, run: RunState, ev: GameEvents) -> void:
+	if not run.has_bird("guacamayo") or feather_shield >= FEATHER_SHIELD_MAX:
+		return
+	feather_regen += dt
+	if feather_regen > FEATHER_SHIELD_REGEN:
+		feather_regen = 0.0
+		feather_shield += 1
+		ev.float_text("Escudo %d" % feather_shield, COLOR_FEATHER, pos - Vector2(0, 34))
 
 
 ## etsaFrame(): (cuadro, volteado).
