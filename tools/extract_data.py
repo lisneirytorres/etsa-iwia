@@ -11,6 +11,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -257,6 +259,13 @@ def main() -> int:
             lines.append("")
         (OUT / file_name).write_text("\n".join(lines), encoding="utf-8", newline="\n")
         print(f"{file_name}: {', '.join(c[0] for c in consts)}")
+    gdformat = shutil.which("gdformat") or next(
+        (str(p) for p in Path.home().glob("AppData/Roaming/Python/Python3*/Scripts/gdformat.exe")), None
+    )
+    if gdformat:
+        subprocess.run([gdformat, str(OUT)], check=True)
+    else:
+        print("Aviso: no se encontró gdformat; corre `gdformat src/data` a mano.")
     return 0
 
 

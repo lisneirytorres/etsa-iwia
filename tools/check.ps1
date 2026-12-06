@@ -57,5 +57,6 @@ if ($failed.Count -gt 0) {
     Write-Host ("FALLÓ: " + ($failed -join ', ')) -ForegroundColor Red
     exit 1
 }
-Write-Host 'OK: formato, lint, scripts y pruebas en verde.' -ForegroundColor Green
+if ($SkipTests) { Write-Host 'OK: formato, lint y scripts (pruebas omitidas).' -ForegroundColor Green }
+else { Write-Host 'OK: formato, lint, scripts y pruebas en verde.' -ForegroundColor Green }
 exit 0
