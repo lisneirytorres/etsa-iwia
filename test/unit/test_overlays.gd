@@ -40,6 +40,10 @@ func test_req_ui_018_p_ui_03_order() -> void:
 	_step("digit", 2)
 	assert_str(_flow.overlay).is_equal("")
 	assert_int(_flow.progression.pending).is_equal(0)
+	# La mejora "poison" abre el códice de las flechas; se cierra antes de seguir.
+	if _flow.codex_q.size() > 0:
+		_step()
+		_step("confirm")
 	assert_bool(_step()).is_true()
 
 

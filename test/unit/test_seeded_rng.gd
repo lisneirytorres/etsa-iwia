@@ -41,3 +41,18 @@ func test_p_tec_04_values_in_unit_interval() -> void:
 	for i: int in 5000:
 		var v: float = rng.next_float()
 		assert_bool(v >= 0.0 and v < 1.0).is_true()
+
+
+func test_game_rng_helpers_follow_the_seed() -> void:
+	var a := GameRng.new()
+	var b := GameRng.new()
+	a.set_seed(4)
+	b.set_seed(4)
+	for i: int in 50:
+		assert_float(a.randf_range(-3.0, 9.0)).is_equal(b.randf_range(-3.0, 9.0))
+		assert_int(a.pick_index(7)).is_equal(b.pick_index(7))
+	a.set_seed(4)
+	var first: float = a.randf()
+	a.set_seed(4)
+	a.randf_range(0.0, 1.0)
+	assert_float(a.randf()).is_not_equal(first)
