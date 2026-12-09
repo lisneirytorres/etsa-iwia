@@ -192,6 +192,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
 | `assets/personajes/` | Una carpeta por personaje (Etsa, la paloma, Iwia) con su escena, su `SpriteFrames` y sus PNG a tamaño real. El juego dibuja a cada personaje según el nodo `Sprite` de su escena. |
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
+| `src/nodes/` | Versión con nodos de Godot, en desarrollo por fases. Fase 1: `nivel_prueba.tscn` (abrir y pulsar F6) con el mapa como `TileMapLayer` con colisiones y Etsa como `CharacterBody2D`. El juego actual no la usa. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
 | `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |
