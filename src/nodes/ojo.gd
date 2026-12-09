@@ -1,0 +1,55 @@
+class_name Ojo
+extends Node2D
+## Ojo de piedra (versión con nodos, fase 3): un dardo que choca con su casilla lo
+## activa y abre las espinas que sellan el cofre (Mechanisms.hit_eye). Dibujo de TopView._eye.
+
+signal activado
+
+## Celda del Terreno donde está el ojo.
+var celda: Vector2i = Vector2i(-1, -1)
+var activo: bool = false
+
+var _t: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group("ojos")
+
+
+## Proyectil: el dardo chocó con la pared en `celda`.
+static func golpear_en(arbol: SceneTree, en: Vector2i) -> bool:
+	for nodo: Node in arbol.get_nodes_in_group("ojos"):
+		var ojo: Ojo = nodo as Ojo
+		if ojo.celda == en:
+			ojo.activar()
+			return true
+	return false
+
+
+func activar() -> void:
+	if activo:
+		return
+	activo = true
+	var fx: Efectos = Efectos.de(self)
+	if fx != null:
+		fx.rafaga(16, Mechanisms.COLOR_EYE, global_position - Vector2(0, 8), 80.0)
+		fx.sacudir(3.0)
+	activado.emit()
+
+
+func _process(dt: float) -> void:
+	_t += dt
+	queue_redraw()
+
+
+func _draw() -> void:
+	var g := Gfx.new(self)
+	g.begin()
+	g.fill_style = Color("#7cff7a") if activo else Gfx.rgba(255, 60 + sin(_t * 6) * 40, 40, 1)
+	g.ell(0, 0, 3, 2.5)
+	g.rect(-1, -1, 2, 2, Color("#e8ffe0") if activo else Color("#2a0606"))
+	var etsa: Node2D = get_tree().get_first_node_in_group("etsa") as Node2D
+	if not activo and etsa != null and etsa.global_position.distance_to(global_position) < 90:
+		g.stroke_style = Gfx.rgba(255, 200, 80, 0.4 + sin(_t * 6) * 0.3)
+		g.line_width = 1
+		g.stroke_arc(0, 0, 7 + sin(_t * 6) * 1.5, 0, TAU)

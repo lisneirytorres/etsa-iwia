@@ -55,7 +55,13 @@ func _init() -> void:
 func _physics_process(delta: float) -> void:
 	position += vel * delta
 	vida -= delta
-	if vida <= 0.0 or es_pared(terreno, global_position + Vector2(0, PARED_Y)):
+	var pared: Vector2 = global_position + Vector2(0, PARED_Y)
+	if vida <= 0.0:
+		queue_free()
+	elif es_pared(terreno, pared):
+		# Un dardo que entra en la casilla del ojo de piedra lo activa (Combat.eye_hit).
+		if not enemigo:
+			Ojo.golpear_en(get_tree(), terreno.local_to_map(terreno.to_local(pared)))
 		queue_free()
 	queue_redraw()
 

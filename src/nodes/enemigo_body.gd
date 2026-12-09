@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal murio(enemigo: EnemigoBody)
 
-## "sombra", "murci" o "espinero".
+## "sombra", "murci", "espinero" o "lazo" (cuida las plumas).
 @export var tipo: String = "sombra"
 
 ## Datos del juego actual (vida, velocidad, temporizadores, estado de la conducta).
@@ -68,6 +68,9 @@ func _physics_process(dt: float) -> void:
 		elif e.kind == "murci":
 			dmg = 8.0
 			mv = _murcielago(d, u)
+		elif e.kind == "lazo":
+			dmg = 8.0
+			mv = _lazo(d, u, etsa.soplando)
 		elif e.kind == "espinero":
 			_espinero(d, delta, etsa)
 	_mover(mv, dt)
@@ -156,8 +159,32 @@ func recibir_golpe(base: float, empujon: Vector2) -> int:
 	e.hp -= dmg
 	e.flash = Combat.ENEMY_FLASH
 	e.knock += empujon * (Combat.KNOCK_MULT.get(e.kind, 1.0) as float)
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if fx != null:
+		var color: Color = Combat.COLOR_GOLD if crit else Combat.COLOR_HIT
+		fx.texto(str(dmg) + ("!" if crit else ""), color, global_position - Vector2(0, 18))
+		var sangre: Color = Color("#5a8a3a") if e.kind == "espinero" else Color("#3a2050")
+		fx.rafaga(4, sangre, global_position - Vector2(0, 6), 60.0)
+		if crit:
+			fx.sacudir(2.0)
 	if e.hp <= 0:
 		e.dead = true
 		murio.emit(self)
 		queue_free()
 	return dmg
+
+
+## EnemyAI._lazo(): ronda su pluma y persigue a Etsa si se acerca (más lejos si sopla).
+func _lazo(d: float, u: Vector2, soplando: bool) -> Vector2:
+	var e: Enemy = datos
+	var ta: float = e.t * (1.1 + e.ph * 0.25)
+	var meta := Vector2(e.anchor.x + sin(ta) * 26.0, e.anchor.y + sin(ta * 2.0) * 12.0)
+	var cerca: bool = d < EnemyAI.LAZO_NEAR or (soplando and d < EnemyAI.LAZO_BLOW_NEAR)
+	if e.st != "c" and e.cd <= 0 and cerca:
+		e.st = "c"
+	if e.st == "c":
+		if d > EnemyAI.LAZO_GIVE_UP or global_position.distance_to(e.anchor) > EnemyAI.LAZO_LEASH:
+			e.st = ""
+			e.cd = EnemyAI.LAZO_COOLDOWN
+		return u * e.spd * EnemyAI.LAZO_CHASE_MULT
+	return (meta - global_position) * 3.0

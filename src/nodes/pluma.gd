@@ -1,0 +1,89 @@
+class_name Pluma
+extends Area2D
+## Pluma de un ave en el suelo (versión con nodos, fase 3). Etsa la revive soplando:
+## manteniendo E dentro de su Area2D durante 1,2 s (BirdSystem.BLOW_SECONDS).
+## Si deja de soplar, el progreso baja. Al revivir sale el ave volando.
+
+signal revivida(pluma: Pluma)
+
+## Especie del ave (Birds.BC): guacamayo, mirlo, perico...
+@export var especie: String = "perico"
+
+var progreso: float = 0.0
+var hecha: bool = false
+
+var _soplada: bool = false
+var _t: float = 0.0
+var _rng := GameRng.new()
+
+
+func _ready() -> void:
+	add_to_group("plumas")
+	collision_layer = 0
+	collision_mask = Capas.ETSA
+	monitorable = false
+
+
+func cerca(cuerpo: Node2D) -> bool:
+	return not hecha and overlaps_body(cuerpo)
+
+
+## Etsa sopla durante dt segundos.
+func soplar(dt: float) -> void:
+	if hecha:
+		return
+	_soplada = true
+	progreso = minf(1.0, progreso + dt / BirdSystem.BLOW_SECONDS)
+	if progreso >= 1.0:
+		revivir()
+
+
+func revivir() -> void:
+	if hecha:
+		return
+	hecha = true
+	var fx: Efectos = Efectos.de(self)
+	if fx != null:
+		fx.revivir(especie, global_position)
+		fx.sacudir(3.0)
+	revivida.emit(self)
+	queue_redraw()
+
+
+## Mensaje al revivir (BirdSystem._revive_message).
+func mensaje(run: RunState) -> String:
+	if BirdSystem.PLAIN_NAMES.has(especie) or not Birds.AB.has(especie):
+		return "¡Un %s vuelve a volar!" % especie
+	var ab: Dictionary = Birds.AB[especie]
+	if not run.has_bird(especie):
+		return "¡%s revivió! Al final del nivel te dará: %s" % [ab["n"], ab["a"]]
+	return "¡Un %s vuelve a volar!" % (ab["n"] as String).to_lower()
+
+
+func _physics_process(dt: float) -> void:
+	_t += dt
+	if not _soplada and progreso > 0.0:
+		progreso = maxf(0.0, progreso - dt)
+	_soplada = false
+	queue_redraw()
+
+
+## TopView._feathers().
+func _draw() -> void:
+	if hecha:
+		return
+	var g := Gfx.new(self)
+	g.begin()
+	g.fill_style = Gfx.rgba(255, 240, 180, 0.25 + sin(_t * 3 + global_position.x) * 0.1)
+	g.ell(0, -4, 9, 7)
+	var temblor: float = _rng.randf_range(-0.2, 0.2) if progreso > 0 else 0.0
+	BirdsDraw.feather_ico(
+		g,
+		Vector2(0, -6 + sin(_t * 3) * 1.5 - progreso * 4),
+		especie,
+		-0.6 + sin(_t * 2) * 0.15 + temblor
+	)
+	if progreso > 0:
+		g.stroke_style = TopView.C_CREAM
+		g.line_width = 2
+		g.stroke_arc(0, -26, 5, -1.57, -1.57 + TAU * progreso)

@@ -44,15 +44,15 @@ func test_nivel_coloca_a_etsa_y_los_enemigos_de_la_etapa() -> void:
 	assert_vector(nivel.etsa.position).is_equal(nivel.layout.player_start)
 	assert_object(nivel.etsa.terreno).is_not_null()
 	var n0: int = Stages.LCF[Stages.LIST[nivel.etapa]["id"]]["n0"]
-	assert_int(get_tree().get_nodes_in_group("enemigos").size()).is_equal(n0)
+	var lazos: int = Stages.LZ.get(nivel.layout.stage_id, 0) * nivel.layout.feathers.size()
+	assert_int(get_tree().get_nodes_in_group("enemigos").size()).is_equal(n0 + lazos)
 	remove_child(nivel)
 
 
 func _sombra_quieta(nivel: NivelPrueba, lugar: Vector2) -> EnemigoBody:
 	var datos := Enemy.make("sombra", lugar, nivel.etapa, 0, nivel.rng)
 	datos.stun = 99.0
-	var limites := Rect2(0, 0, 9999, 9999)
-	return nivel.agregar_enemigo(datos, nivel.etsa.run, 0, nivel.etsa.terreno, limites)
+	return nivel.agregar_enemigo(datos)
 
 
 func test_dardos_hieren_y_matan_a_una_sombra() -> void:
@@ -100,4 +100,148 @@ func test_dano_invulnerabilidad_y_escudo() -> void:
 	vida = etsa.run.hp
 	assert_bool(etsa.recibir_dano(10.0, etsa.position + Vector2.RIGHT * 20)).is_false()
 	assert_float(etsa.run.hp).is_equal(vida)
+	remove_child(nivel)
+
+
+func _cuadros(n: int) -> void:
+	for i: int in n:
+		await get_tree().physics_frame
+
+
+func test_caer_al_rio_quita_vida_y_vuelve_a_la_orilla() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var etsa: EtsaBody = nivel.etsa
+	for t: Node in nivel.rio.get_children():
+		(t as Node2D).position.y = 99999.0
+	var vida: float = etsa.run.hp
+	var orilla: Vector2 = nivel.rio.last_safe
+	etsa.global_position = Vector2(20 * 16 + 8, 3 * 16 + 8)
+	await _cuadros(30)
+	var dano: float = maxf(5.0, GameRng.js_round(etsa.run.max_hp * 0.06))
+	assert_float(etsa.run.hp).is_equal(vida - dano)
+	assert_vector(etsa.global_position).is_equal(orilla)
+	remove_child(nivel)
+
+
+func test_un_tronco_lleva_a_etsa() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var tronco: Tronco = nivel.rio.get_child(0) as Tronco
+	tronco.position.y = 60.0
+	nivel.etsa.global_position = tronco.global_position + Vector2(0, 10)
+	var y0: float = nivel.etsa.global_position.y
+	await _cuadros(20)
+	assert_float(nivel.etsa.global_position.y).is_greater(y0)
+	assert_bool(nivel.rio.en_tronco).is_true()
+	remove_child(nivel)
+
+
+func test_soplar_las_plumas_abre_la_salida_y_termina_la_etapa() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var plumas: Array[Node] = get_tree().get_nodes_in_group("plumas")
+	assert_int(plumas.size()).is_equal(nivel.layout.feathers.size())
+	var revividas: int = nivel.run.revived
+	var pluma: Pluma = plumas[0] as Pluma
+	pluma.soplar(0.6)
+	assert_bool(pluma.hecha).is_false()
+	pluma.soplar(0.6)
+	assert_bool(pluma.hecha).is_true()
+	assert_bool(nivel.salida.abierta).is_false()
+	for p: Node in plumas:
+		(p as Pluma).revivir()
+	assert_bool(nivel.salida.abierta).is_true()
+	assert_int(nivel.run.revived).is_equal(revividas + plumas.size())
+	nivel.etsa.global_position = nivel.salida.global_position
+	await _cuadros(5)
+	assert_bool(nivel.superada).is_true()
+	remove_child(nivel)
+
+
+func test_ojo_de_piedra_abre_el_cofre_sellado() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var cofre: Npc = null
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		if (n as Npc).tipo == "cofre":
+			cofre = n as Npc
+	nivel.usar(cofre)
+	assert_bool(cofre.hecho).is_false()
+	var puerta: int = nivel.layout.gen.sealed_gates[0]
+	var ancho: int = nivel.layout.map.width
+	var celda := Vector2i(puerta % ancho, puerta / ancho)
+	assert_int(nivel.terreno.get_cell_source_id(celda)).is_equal(0)
+	assert_bool(Ojo.golpear_en(get_tree(), nivel.ojo.celda)).is_true()
+	assert_int(nivel.terreno.get_cell_source_id(celda)).is_equal(-1)
+	var cht: int = nivel.run.cht
+	nivel.usar(cofre)
+	assert_bool(cofre.hecho).is_true()
+	assert_int(nivel.run.cht).is_equal(cht + Mechanisms.CHEST_CHT)
+	remove_child(nivel)
+
+
+func test_palanca_baja_el_puente() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		if (n as Npc).tipo == "palanca":
+			nivel.usar(n as Npc)
+	for i: int in nivel.layout.gen.shortcut_gates:
+		assert_int(nivel.layout.map.tiles[i]).is_equal(nivel.layout.gen.shortcut_open_tile)
+	remove_child(nivel)
+
+
+func test_copa_se_transparenta_con_etsa_debajo() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var copa: Sprite2D = null
+	for c: Node in nivel.copas.get_children():
+		if c is Sprite2D:
+			copa = c as Sprite2D
+			break
+	nivel.etsa.set_physics_process(false)
+	nivel.etsa.global_position = copa.position + Vector2(0, 4)
+	nivel.copas._process(0.0)
+	assert_float(copa.modulate.a).is_equal_approx(Copas.ALFA_ENCIMA, 0.01)
+	assert_bool(nivel.copas.tapada).is_true()
+	remove_child(nivel)
+
+
+func test_lazo_persigue_de_mas_lejos_si_etsa_sopla() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var etsa: EtsaBody = nivel.etsa
+	var datos := Enemy.make("lazo", etsa.position + Vector2(100, 0), nivel.etapa, 0, nivel.rng)
+	datos.anchor = datos.pos
+	datos.cd = 0.0
+	var lazo: EnemigoBody = nivel.agregar_enemigo(datos)
+	lazo._lazo(100.0, Vector2.LEFT, false)
+	assert_bool(lazo.datos.st == "c").is_false()
+	lazo._lazo(100.0, Vector2.LEFT, true)
+	assert_bool(lazo.datos.st == "c").is_true()
+	remove_child(nivel)
+
+
+func test_emboscada_cierra_con_espinas_y_se_abre_al_vencer() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var emb: Emboscada = nivel.emboscada
+	assert_int(emb.estado).is_equal(0)
+	nivel.etsa.global_position = emb.position
+	await _cuadros(3)
+	assert_int(emb.estado).is_equal(1)
+	assert_int(nivel.layout.map.tiles[emb._casillas[0]]).is_equal(14)
+	await _cuadros(90)
+	var oleada: Array[Node] = get_tree().get_nodes_in_group("enemigos")
+	assert_int(oleada.size()).is_equal(2)
+	for e: Node in oleada:
+		(e as EnemigoBody).recibir_golpe(9999.0, Vector2.ZERO)
+	await _cuadros(3)
+	assert_int(emb.estado).is_equal(2)
+	assert_int(nivel.layout.map.tiles[emb._casillas[0]]).is_not_equal(14)
+	remove_child(nivel)
+
+
+func test_soplar_con_e_y_comer_con_r() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var etsa: EtsaBody = nivel.etsa
+	nivel.run.cht = 1
+	nivel.run.hp = 50.0
+	assert_bool(etsa.comer()).is_true()
+	assert_float(nivel.run.hp).is_equal(50.0 + Mechanisms.EAT_HEAL)
+	assert_int(nivel.run.cht).is_equal(0)
+	assert_bool(etsa.comer()).is_false()
 	remove_child(nivel)

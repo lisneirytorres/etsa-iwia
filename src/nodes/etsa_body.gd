@@ -7,6 +7,10 @@ extends CharacterBody2D
 ## El juego actual (main.tscn) no usa este script: solo lee el nodo Sprite de la escena.
 
 signal murio
+## Pulsó E (el nivel decide: cofre, palanca o palmera).
+signal interactua
+## Mensaje para el jugador (como say del juego).
+signal dice(texto: String, segundos: float)
 
 ## Velocidad en píxeles por segundo (Player.BASE_SPEED).
 @export var velocidad: float = Player.BASE_SPEED
@@ -27,7 +31,11 @@ var escudo: bool = false
 ## Dónde se agregan los dardos (el nivel lo indica; si no, el padre).
 var proyectiles: Node
 
-var _inv: float = 0.0
+## Tiempo que le queda de invulnerabilidad.
+var inv: float = 0.0
+## Manteniendo E sobre una pluma (no se mueve ni ataca).
+var soplando: bool = false
+var _comer_cd: float = 0.0
 var _cd: float = 0.0
 var _corte: float = 0.0
 var _corte_angulo: float = 0.0
@@ -50,7 +58,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func _physics_process(dt: float) -> void:
-	_inv -= dt
+	inv -= dt
 	_cd -= dt
 	_corte -= dt
 	_rojo -= dt
@@ -61,6 +69,14 @@ func _physics_process(dt: float) -> void:
 	if _raton_t > 0.0:
 		facing = apuntar_raton()
 	_actualizar_escudo(dt)
+	_comer_cd -= dt
+	_soplar(dt)
+	if soplando:
+		dir = Vector2.ZERO
+	if _recien(KEY_E):
+		interactua.emit()
+	if _recien(KEY_R):
+		comer()
 	var mult: float = multiplicador_terreno() * (Player.SHIELD_SPEED_MULT if escudo else 1.0)
 	velocity = dir * velocidad * mult
 	move_and_slide()
@@ -157,7 +173,7 @@ func _armas(dt: float) -> void:
 			municion += 1
 			_municion_t = 0.0
 	var ataca: bool = _tecla(KEY_J) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	if ataca and _cd <= 0.0 and not escudo:
+	if ataca and _cd <= 0.0 and not escudo and not soplando:
 		atacar(apuntar())
 
 
@@ -197,7 +213,7 @@ func atacar(dir: Vector2) -> void:
 
 ## Player.hurt(): el Tantar de frente reduce el daño; devuelve true si perdió vida.
 func recibir_dano(cantidad: float, desde: Vector2) -> bool:
-	if _inv > 0.0:
+	if inv > 0.0:
 		return false
 	var d: float = cantidad
 	var de_frente: bool = (
@@ -208,10 +224,11 @@ func recibir_dano(cantidad: float, desde: Vector2) -> bool:
 		estamina -= Player.SHIELD_STAMINA_COST / run.shield
 		d *= Player.SHIELD_DAMAGE_MULT
 		if d < Player.SHIELD_ABSORB_BELOW:
-			_inv = Player.SHIELD_ABSORB_INV
+			inv = Player.SHIELD_ABSORB_INV
 			return false
+	soplando = false
 	run.hp -= GameRng.js_round(d)
-	_inv = Player.HURT_INVULNERABILITY
+	inv = Player.HURT_INVULNERABILITY
 	_rojo = Player.HURT_FLASH
 	if run.hp <= 0.0:
 		run.hp = 0.0
@@ -240,7 +257,7 @@ func animar(moviendose: bool) -> void:
 
 ## Parpadea mientras es invulnerable y brilla al recibir daño, como en drawPlayerTop().
 func _parpadeo() -> void:
-	sprite.visible = not (_inv > 0.0 and floori(_inv * 20) % 2 == 0)
+	sprite.visible = not (inv > 0.0 and floori(inv * 20) % 2 == 0)
 	sprite.modulate = Color(4, 4, 4) if _rojo > 0.15 else Color.WHITE
 
 
@@ -255,3 +272,41 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 3, Color("#5a3418"))
 		draw_rect(Rect2(-3, -9, 6, 18), Color("#5a3418"))
 		draw_set_transform(Vector2.ZERO)
+
+
+## BirdSystem.step(): mantener E sobre una pluma la revive poco a poco.
+func _soplar(dt: float) -> void:
+	soplando = false
+	if not _tecla(KEY_E):
+		return
+	var cercana: Pluma = null
+	for nodo: Node in get_tree().get_nodes_in_group("plumas"):
+		var p: Pluma = nodo as Pluma
+		if p.cerca(self):
+			cercana = p
+	if cercana != null:
+		soplando = true
+		cercana.soplar(dt)
+
+
+## Mechanisms.eat(): tecla R; come un chontaduro y cura 30.
+func comer() -> bool:
+	if _comer_cd > 0.0:
+		return false
+	if run.cht <= 0:
+		dice.emit("No tienes chontaduros. Cosecha en las palmeras de chonta (E)", 2.4)
+		return false
+	if run.hp >= run.max_hp:
+		dice.emit("Ya tienes la vida llena", 1.4)
+		return false
+	run.cht -= 1
+	_comer_cd = Mechanisms.EAT_COOLDOWN
+	var cura: float = minf(run.max_hp - run.hp, Mechanisms.EAT_HEAL)
+	run.hp += cura
+	var fx: Efectos = Efectos.de(self)
+	if fx != null:
+		fx.texto(
+			"+%d" % GameRng.js_round(cura), Player.COLOR_HEAL, global_position - Vector2(0, 34)
+		)
+		fx.rafaga(10, Player.COLOR_HEAL, global_position - Vector2(0, 12), 50.0)
+	return true
