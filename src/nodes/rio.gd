@@ -6,8 +6,6 @@ extends Node2D
 
 signal zona(nombre: String)
 
-const ESCENA_TRONCO: String = "res://assets/nivel/tronco.tscn"
-
 var mapa: TileMapData
 var etsa: EtsaBody
 ## Las zonas con nombre del nivel ({"pos", "r", "n"}, LevelLayout.zones).
@@ -21,23 +19,17 @@ var _zonas_vistas: Array[int] = []
 var _t: float = 0.0
 
 
-## Crea los troncos de LevelLayout.logs.
+## Los troncos son los hijos Tronco de la escena: bajan entre la fila 2 y la antepenúltima.
 func preparar(layout: LevelLayout, cuerpo: EtsaBody) -> void:
 	mapa = layout.map
 	etsa = cuerpo
 	zonas = layout.zones
 	es_rio = (Stages.LCF[layout.stage_id] as Dictionary).get("mech", "") == "rio"
 	last_safe = layout.player_start
-	var escena: PackedScene = load(ESCENA_TRONCO)
-	for lg: Dictionary in layout.logs:
-		var t: Tronco = escena.instantiate()
-		t.position = Vector2(lg["x"] as float, lg["y"] as float)
-		t.alto = lg["h"]
-		t.velocidad = lg["vy"]
-		t.canoa = lg["c"]
-		t.y_inicio = 2.0 * TileMapData.TS
-		t.y_fin = (mapa.height - 2.0) * TileMapData.TS
-		add_child(t)
+	for nodo: Node in get_children():
+		if nodo is Tronco:
+			(nodo as Tronco).y_inicio = 2.0 * TileMapData.TS
+			(nodo as Tronco).y_fin = (mapa.height - 2.0) * TileMapData.TS
 
 
 func _cae(x: float, y: float) -> bool:

@@ -1,19 +1,52 @@
+@tool
 class_name Tronco
 extends Node2D
 ## Tronco o canoa que baja con la corriente del río (versión con nodos, fase 3).
 ## El origen es el centro del borde de arriba, como los troncos de River.
 ## Etsa se sube si está encima (Rio lo comprueba) y la corriente la lleva.
+## Es hijo del nodo Rio de la escena. En el editor se queda quieto, se arrastra y se pega al
+## centro de la columna de 16 px; su lugar en el editor es donde está al empezar.
 
 ## Alto en píxeles (LevelLayout.LOG_HEIGHT).
-@export var alto: float = LevelLayout.LOG_HEIGHT
+@export var alto: float = LevelLayout.LOG_HEIGHT:
+	set(v):
+		alto = v
+		_actualizar()
 ## Velocidad hacia abajo en píxeles por segundo.
 @export var velocidad: float = 10.0
 ## true = canoa (solo cambia el dibujo).
-@export var canoa: bool = false
+@export var canoa: bool = false:
+	set(v):
+		canoa = v
+		queue_redraw()
 
 ## Al pasar de `y_fin` vuelve a aparecer arriba (antes de `y_inicio`).
 var y_inicio: float = 32.0
 var y_fin: float = INF
+
+
+func _ready() -> void:
+	_actualizar()
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		set_notify_transform(true)
+
+
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_TRANSFORM_CHANGED and Engine.is_editor_hint():
+		var ts: int = TileMapData.TS
+		# Centro de la columna: casilla * 16 + 8.
+		var x: float = floorf(position.x / ts) * ts + ts / 2.0
+		if position.x != x:
+			position.x = x
+
+
+## El recuadro para elegirlo con un clic en el editor mide lo mismo que el tronco.
+func _actualizar() -> void:
+	var zona: Control = get_node_or_null("Zona")
+	if zona != null:
+		zona.size = Vector2(12, alto)
+	queue_redraw()
 
 
 func _physics_process(dt: float) -> void:

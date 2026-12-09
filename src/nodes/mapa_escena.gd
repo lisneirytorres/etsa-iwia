@@ -3,8 +3,8 @@ extends RefCounted
 ## Arma el nivel con nodos con lo que está en la escena (lo que se pinta y se mueve en el
 ## editor) en lugar de lo que ubica el generador: el mapa del Terreno con los Obstaculos
 ## encima, la posición de Etsa, las plumas, la salida, el ojo de piedra, el cofre, la
-## palanca y la emboscada. Lo copia en el LevelLayout, que es lo que lee el resto del código
-## (río, llamada a Yápankam, HUD, enemigos).
+## palanca, la emboscada y las zonas con nombre (los troncos los lee Rio). Lo copia en el
+## LevelLayout, que es lo que lee el resto del código (río, llamada a Yápankam, HUD, enemigos).
 
 const TS: int = TileMapData.TS
 ## Casillas del mapa: 14 espinas y 15 ojo de piedra.
@@ -45,7 +45,7 @@ static func leer_mapa(n: NivelPrueba) -> Dictionary:
 	return copas
 
 
-## Etsa, plumas, salida, cofre, palanca y emboscada de la escena al LevelLayout.
+## Etsa, plumas, salida, cofre, palanca, emboscada y zonas de la escena al LevelLayout.
 static func leer_objetos(n: NivelPrueba) -> void:
 	var lay: LevelLayout = n.layout
 	lay.player_start = n.etsa.position
@@ -69,5 +69,12 @@ static func leer_objetos(n: NivelPrueba) -> void:
 			lay.arena_pos = lugar
 			lay.arena_radius = (nodo as Emboscada).radio
 			lay.arena_state = (nodo as Emboscada).estado
+	var zonas: Node = n.get_node_or_null("Zonas")
+	if zonas != null:
+		lay.zones.clear()
+		for nodo: Node in zonas.get_children():
+			var z: ZonaNombre = nodo as ZonaNombre
+			if z != null:
+				lay.zones.append({"pos": z.position, "r": z.radio, "n": z.nombre})
 	assert(n.salida != null, "nivel_prueba.tscn necesita un nodo Salida dentro de Objetos")
 	assert(n.emboscada != null, "nivel_prueba.tscn necesita un nodo Emboscada dentro de Objetos")

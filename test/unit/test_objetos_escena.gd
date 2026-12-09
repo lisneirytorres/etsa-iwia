@@ -91,3 +91,43 @@ func test_los_obstaculos_se_dibujan_con_sprites_para_elegirlos_con_un_clic() -> 
 	assert_object(tronco.region_rect).is_equal(Rect2(3 * TileMapData.TS, 0, 16, 16))
 	var copa: Sprite2D = arbol.get_node("Copa")
 	assert_str(copa.texture.resource_path).is_equal(Obstaculo.COPA_PNG % 2)
+
+
+func test_los_troncos_guardados_son_los_del_generador() -> void:
+	var nivel: NivelPrueba = _nivel_sin_empezar()
+	add_child(nivel)
+	var gen := LevelLayout.build(nivel.layout.stage_id, nivel.run, null)
+	var troncos: Array[Node] = nivel.rio.get_children()
+	assert_int(troncos.size()).is_equal(gen.logs.size())
+	for i: int in gen.logs.size():
+		var t: Tronco = troncos[i] as Tronco
+		var lg: Dictionary = gen.logs[i]
+		assert_vector(t.position).is_equal(Vector2(lg["x"] as float, lg["y"] as float))
+		assert_float(t.velocidad).is_equal(lg["vy"] as float)
+		assert_bool(t.canoa).is_equal(lg["c"] as bool)
+	remove_child(nivel)
+
+
+func test_un_tronco_movido_baja_desde_su_lugar_con_su_velocidad() -> void:
+	var nivel: NivelPrueba = _nivel_sin_empezar()
+	var tronco: Tronco = nivel.get_node("Rio/Tronco")
+	tronco.position.y = 60.0
+	tronco.velocidad = 30.0
+	add_child(nivel)
+	for i: int in 10:
+		await get_tree().physics_frame
+	# 10 cuadros de física a 60 por segundo = 1/6 s: 30 px/s * 1/6 s = 5 px.
+	assert_float(tronco.position.y).is_equal_approx(65.0, 0.6)
+	remove_child(nivel)
+
+
+func test_las_zonas_con_nombre_salen_de_la_escena() -> void:
+	var nivel: NivelPrueba = _nivel_sin_empezar()
+	var zona: ZonaNombre = nivel.get_node("Zonas").get_child(0)
+	zona.nombre = "Zona de prueba"
+	zona.position = (nivel.get_node("Actores/Etsa") as Node2D).position
+	add_child(nivel)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_str(nivel.zona_nombre).is_equal("Zona de prueba")
+	remove_child(nivel)

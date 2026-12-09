@@ -14,7 +14,9 @@
 [ext_resource type="Script" path="res://src/nodes/pantalla.gd" id="7"]
 [ext_resource type="PackedScene" path="res://assets/nivel/arbol_sin_choque.tscn" id="7_c7tv2"]
 [ext_resource type="PackedScene" path="res://assets/nivel/pluma.tscn" id="9_arsvf"]
+[ext_resource type="PackedScene" path="res://assets/nivel/tronco.tscn" id="9_cqxin"]
 [ext_resource type="PackedScene" path="res://assets/nivel/salida.tscn" id="10_0d7pl"]
+[ext_resource type="PackedScene" path="res://assets/nivel/zona_nombre.tscn" id="10_g4tfr"]
 [ext_resource type="PackedScene" path="res://assets/nivel/ojo.tscn" id="11_cqxin"]
 [ext_resource type="PackedScene" path="res://assets/nivel/emboscada.tscn" id="12_g4tfr"]
 [ext_resource type="PackedScene" path="res://assets/nivel/npc.tscn" id="14_2ggjm"]
@@ -1769,6 +1771,185 @@ variante = 1
 
 [node name="Rio" type="Node2D" parent="." unique_id=734899901]
 script = ExtResource("3")
+
+[node name="Tronco" parent="Rio" unique_id=76152495 instance=ExtResource("9_cqxin")]
+position = Vector2(312, 35)
+velocidad = 19.0
+
+[node name="Tronco2" parent="Rio" unique_id=1841631730 instance=ExtResource("9_cqxin")]
+position = Vector2(312, 79)
+velocidad = 19.0
+
+[node name="Canoa" parent="Rio" unique_id=116649045 instance=ExtResource("9_cqxin")]
+position = Vector2(312, 123)
+velocidad = 19.0
+canoa = true
+
+[node name="Tronco3" parent="Rio" unique_id=839448539 instance=ExtResource("9_cqxin")]
+position = Vector2(312, 167)
+velocidad = 19.0
+
+[node name="Tronco4" parent="Rio" unique_id=1470996063 instance=ExtResource("9_cqxin")]
+position = Vector2(328, 72)
+
+[node name="Canoa2" parent="Rio" unique_id=635306123 instance=ExtResource("9_cqxin")]
+position = Vector2(328, 116)
+canoa = true
+
+[node name="Tronco5" parent="Rio" unique_id=1032498267 instance=ExtResource("9_cqxin")]
+position = Vector2(328, 160)
+
+[node name="Tronco6" parent="Rio" unique_id=599135236 instance=ExtResource("9_cqxin")]
+position = Vector2(328, 204)
+
+[node name="Canoa3" parent="Rio" unique_id=1519298376 instance=ExtResource("9_cqxin")]
+position = Vector2(344, 59)
+velocidad = 16.0
+canoa = true
+
+[node name="Tronco7" parent="Rio" unique_id=1117291985 instance=ExtResource("9_cqxin")]
+position = Vector2(344, 103)
+velocidad = 16.0
+
+[node name="Tronco8" parent="Rio" unique_id=1502262009 instance=ExtResource("9_cqxin")]
+position = Vector2(344, 147)
+velocidad = 16.0
+
+[node name="Canoa4" parent="Rio" unique_id=1006108816 instance=ExtResource("9_cqxin")]
+position = Vector2(344, 191)
+velocidad = 16.0
+canoa = true
+
+[node name="Tronco9" parent="Rio" unique_id=1776525827 instance=ExtResource("9_cqxin")]
+position = Vector2(360, 46)
+velocidad = 22.0
+
+[node name="Tronco10" parent="Rio" unique_id=454182332 instance=ExtResource("9_cqxin")]
+position = Vector2(360, 90)
+velocidad = 22.0
+
+[node name="Canoa5" parent="Rio" unique_id=2091614115 instance=ExtResource("9_cqxin")]
+position = Vector2(360, 134)
+velocidad = 22.0
+canoa = true
+
+[node name="Tronco11" parent="Rio" unique_id=2031051272 instance=ExtResource("9_cqxin")]
+position = Vector2(360, 178)
+velocidad = 22.0
+
+[node name="Tronco12" parent="Rio" unique_id=1449582079 instance=ExtResource("9_cqxin")]
+position = Vector2(600, 51)
+velocidad = 22.0
+
+[node name="Tronco13" parent="Rio" unique_id=2005210366 instance=ExtResource("9_cqxin")]
+position = Vector2(600, 95)
+velocidad = 22.0
+
+[node name="Canoa6" parent="Rio" unique_id=1026395381 instance=ExtResource("9_cqxin")]
+position = Vector2(600, 139)
+velocidad = 22.0
+canoa = true
+
+[node name="Tronco14" parent="Rio" unique_id=507925034 instance=ExtResource("9_cqxin")]
+position = Vector2(600, 183)
+velocidad = 22.0
+
+[node name="Tronco15" parent="Rio" unique_id=130877295 instance=ExtResource("9_cqxin")]
+position = Vector2(616, 38)
+velocidad = 13.0
+
+[node name="Canoa7" parent="Rio" unique_id=787607633 instance=ExtResource("9_cqxin")]
+position = Vector2(616, 82)
+velocidad = 13.0
+canoa = true
+
+[node name="Tronco16" parent="Rio" unique_id=333888972 instance=ExtResource("9_cqxin")]
+position = Vector2(616, 126)
+velocidad = 13.0
+
+[node name="Tronco17" parent="Rio" unique_id=596428665 instance=ExtResource("9_cqxin")]
+position = Vector2(616, 170)
+velocidad = 13.0
+
+[node name="Canoa8" parent="Rio" unique_id=1083160258 instance=ExtResource("9_cqxin")]
+position = Vector2(632, 75)
+velocidad = 19.0
+canoa = true
+
+[node name="Tronco18" parent="Rio" unique_id=117937242 instance=ExtResource("9_cqxin")]
+position = Vector2(632, 119)
+velocidad = 19.0
+
+[node name="Tronco19" parent="Rio" unique_id=882047646 instance=ExtResource("9_cqxin")]
+position = Vector2(632, 163)
+velocidad = 19.0
+
+[node name="Canoa9" parent="Rio" unique_id=698074592 instance=ExtResource("9_cqxin")]
+position = Vector2(632, 207)
+velocidad = 19.0
+canoa = true
+
+[node name="Tronco20" parent="Rio" unique_id=1159513040 instance=ExtResource("9_cqxin")]
+position = Vector2(648, 62)
+
+[node name="Tronco21" parent="Rio" unique_id=561937855 instance=ExtResource("9_cqxin")]
+position = Vector2(648, 106)
+
+[node name="Canoa10" parent="Rio" unique_id=1742722244 instance=ExtResource("9_cqxin")]
+position = Vector2(648, 150)
+canoa = true
+
+[node name="Tronco22" parent="Rio" unique_id=1207357667 instance=ExtResource("9_cqxin")]
+position = Vector2(648, 194)
+
+[node name="Tronco23" parent="Rio" unique_id=1992879059 instance=ExtResource("9_cqxin")]
+position = Vector2(664, 49)
+velocidad = 16.0
+
+[node name="Canoa11" parent="Rio" unique_id=252820882 instance=ExtResource("9_cqxin")]
+position = Vector2(664, 93)
+velocidad = 16.0
+canoa = true
+
+[node name="Tronco24" parent="Rio" unique_id=1684070007 instance=ExtResource("9_cqxin")]
+position = Vector2(664, 137)
+velocidad = 16.0
+
+[node name="Tronco25" parent="Rio" unique_id=1376075023 instance=ExtResource("9_cqxin")]
+position = Vector2(664, 181)
+velocidad = 16.0
+
+[node name="Zonas" type="Node2D" parent="." unique_id=1855488770]
+
+[node name="Claro de la orilla" parent="Zonas" unique_id=1347459870 instance=ExtResource("10_g4tfr")]
+position = Vector2(88, 120)
+nombre = "Claro de la orilla"
+radio = 56.0
+
+[node name="Río crecido" parent="Zonas" unique_id=1245213791 instance=ExtResource("10_g4tfr")]
+position = Vector2(264, 120)
+nombre = "Río crecido"
+radio = 40.0
+
+[node name="Pozas del claro" parent="Zonas" unique_id=306032048 instance=ExtResource("10_g4tfr")]
+position = Vector2(472, 168)
+nombre = "Pozas del claro"
+radio = 56.0
+
+[node name="Segundo brazo del río" parent="Zonas" unique_id=1461003638 instance=ExtResource("10_g4tfr")]
+position = Vector2(712, 136)
+nombre = "Segundo brazo del río"
+radio = 40.0
+
+[node name="Escondite de las plumas" parent="Zonas" unique_id=2063267228 instance=ExtResource("10_g4tfr")]
+position = Vector2(808, 72)
+nombre = "Escondite de las plumas"
+radio = 56.0
+
+[node name="Salida" parent="Zonas" unique_id=2077136444 instance=ExtResource("10_g4tfr")]
+position = Vector2(856, 184)
+nombre = "Salida"
+radio = 56.0
 
 [node name="Objetos" type="Node2D" parent="." unique_id=1398619836]
 

@@ -7,12 +7,15 @@ extends SceneTree
 ##     Después hay que correr: godot --headless --path . --import
 ##   ... -- escena
 ##     Guarda assets/nivel/terreno.tres y pinta el mapa generado. Borra lo hecho a mano.
-##     También hace los pasos "obstaculos" y "objetos".
+##     También hace los pasos "obstaculos", "objetos" y "rio".
 ##   ... -- obstaculos
 ##     Pasa a nodos los árboles, rocas, palmeras y espinas que estén pintados en el Terreno.
 ##   ... -- objetos
 ##     Pone a Etsa, plumas, salida, ojo de piedra, emboscada, cofre, palanca y enemigos del
 ##     comienzo donde los ubica el generador. Borra los que hubiera.
+##   ... -- rio
+##     Pone los troncos y canoas (hijos de Rio) y las zonas con nombre (hijas de Zonas)
+##     donde los ubica el generador. Borra los que hubiera.
 
 const ESCENA: String = "res://src/nodes/nivel_prueba.tscn"
 const PLUMA: String = "res://assets/nivel/pluma.tscn"
@@ -21,6 +24,8 @@ const OJO: String = "res://assets/nivel/ojo.tscn"
 const EMBOSCADA: String = "res://assets/nivel/emboscada.tscn"
 const NPC: String = "res://assets/nivel/npc.tscn"
 const INICIO_ENEMIGO: String = "res://assets/personajes/enemigo/inicio_enemigo.tscn"
+const TRONCO: String = "res://assets/nivel/tronco.tscn"
+const ZONA: String = "res://assets/nivel/zona_nombre.tscn"
 ## Escena de cada tipo de casilla que se vuelve nodo.
 const OBSTACULOS: Dictionary = {
 	3: "res://assets/nivel/arbol.tscn",
@@ -63,13 +68,42 @@ func _init() -> void:
 		print("Mapa de %d x %d con %d obstáculos" % [terreno.ancho, terreno.alto, n])
 	if "escena" in pasos or "objetos" in pasos:
 		_poner_objetos(nivel, terreno, id)
-	if "escena" in pasos or "obstaculos" in pasos or "objetos" in pasos:
+	if "escena" in pasos or "rio" in pasos:
+		_poner_rio(nivel, id)
+	if "escena" in pasos or "obstaculos" in pasos or "objetos" in pasos or "rio" in pasos:
 		var nueva := PackedScene.new()
 		nueva.pack(nivel)
 		ResourceSaver.save(nueva, ESCENA)
 		print("Guardado en ", ESCENA)
 	nivel.free()
 	quit()
+
+
+## Troncos y canoas del río y zonas con nombre donde los ubica el generador.
+func _poner_rio(nivel: NivelPrueba, id: String) -> void:
+	var lay := LevelLayout.build(id, GameFlow.preset(nivel.etapa), null)
+	var rio: Node = nivel.get_node("Rio")
+	var zonas: Node2D = nivel.get_node_or_null("Zonas")
+	if zonas == null:
+		zonas = Node2D.new()
+		zonas.name = "Zonas"
+		nivel.add_child(zonas)
+		nivel.move_child(zonas, rio.get_index() + 1)
+		zonas.owner = nivel
+	for padre: Node in [rio, zonas]:
+		for hijo: Node in padre.get_children():
+			hijo.free()
+	for lg: Dictionary in lay.logs:
+		var lugar := Vector2(lg["x"] as float, lg["y"] as float).round()
+		var tronco: Tronco = _agregar(TRONCO, rio, lugar, nivel, "Canoa" if lg["c"] else "Tronco")
+		tronco.alto = lg["h"]
+		tronco.velocidad = lg["vy"]
+		tronco.canoa = lg["c"]
+	for z: Dictionary in lay.zones:
+		var zona: ZonaNombre = _agregar(ZONA, zonas, z["pos"] as Vector2, nivel, z["n"] as String)
+		zona.nombre = z["n"]
+		zona.radio = z["r"]
+	print("%d troncos y %d zonas puestos" % [rio.get_child_count(), zonas.get_child_count()])
 
 
 ## Instancia una escena como hija de padre, en una posición, para guardarla en el nivel.
