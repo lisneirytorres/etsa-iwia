@@ -219,18 +219,6 @@ FILES = {
         "Glifos de la fuente de píxeles (GLY): [desplazamiento de fila, filas con '#'].",
         [("GLY", "GLY", "Dictionary")],
     ),
-    "sprite_data.gd": (
-        "SpriteData",
-        "Sprites en cadenas de píxeles y sus paletas (EF, EPAL, DOVE, DPAL, IW16_PAL, IW16_DAT).",
-        [
-            ("EF", "EF", "Array"),
-            ("EPAL", "EPAL", "Dictionary"),
-            ("DOVE", "DOVE", "Array"),
-            ("DPAL", "DPAL", "Dictionary"),
-            ("IW16_PAL", "IW16_PAL", "Dictionary"),
-            ("IW16_DAT", "IW16_DAT", "Dictionary"),
-        ],
-    ),
     "perks.gd": ("Perks", "Mejoras al subir de nivel (PERKS).", [("LIST", "PERKS", "Array")]),
     "shop.gd": ("Shop", "Ofertas del campamento (SHOP).", [("LIST", "SHOP", "Array")]),
     "texts.gd": (

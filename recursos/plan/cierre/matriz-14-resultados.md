@@ -74,7 +74,7 @@ Propiedades citadas por alguna prueba: 59 de 63.
 | REQ-TEC-022 | Orden de dibujo por profundidad | Automática | Pasa (automática) | `test_dod_gaps.gd` |
 | REQ-TEC-023 | Copas de árboles encima de los personajes | Manual | Manual: pendiente | — |
 | REQ-TEC-024 | Cámara que sigue a Etsa | Automática | Pasa (automática) | `test_dod_gaps.gd` |
-| REQ-TEC-025 | Sprites desde cadenas de píxeles | Automática | Pasa (automática) | `test_sprites.gd` |
+| REQ-TEC-025 | Sprites desde PNG | Automática | Pasa (automática) | `test_sprites.gd` |
 | REQ-TEC-026 | Destello blanco y parpadeo de Etsa | Manual | Manual: pendiente | — |
 | REQ-TEC-027 | Sin ganchos de prueba en el build de release | Automática | Pasa (automática) | `test_debug_hooks.gd` |
 | REQ-TEC-028 | Gancho: leer el estado de la partida | Automática | Pasa (automática) | `test_debug_hooks.gd` |

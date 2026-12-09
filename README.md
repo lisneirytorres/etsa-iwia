@@ -179,7 +179,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 **Decisiones técnicas:**
 
 - **Resolución interna de 320 × 180.** En escritorio se escala por un factor entero y en táctil por uno fraccional, siempre sin suavizado.
-- **Sin recursos externos.** Los sprites, la fuente, el sonido y la música se generan por código a partir de los datos del prototipo.
+- **Sprites en PNG.** Los sprites de Etsa, la paloma e Iwia están en `assets/sprites/` y se editan con cualquier editor de imágenes. Cada animación es una serie `nombre_00.png`, `nombre_01.png`, etc. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
 - **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
 - **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
 
@@ -190,6 +190,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | Ruta | Contenido |
 |---|---|
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
+| `assets/sprites/` | Sprites en PNG de Etsa, la paloma (con y sin collar) e Iwia, a tamaño real. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
 | `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |

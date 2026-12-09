@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde cadenas de píxeles.
+## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde PNG (assets/sprites/).
+## Los PNG se comparan píxel por píxel con el golden sacado del prototipo (gfx_ref.json).
 
 const GoldenData := preload("res://test/support/golden_data.gd")
 

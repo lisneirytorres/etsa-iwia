@@ -306,8 +306,8 @@
 - **Verificación:** Automática.
 - **Fidelidad:** misma suavidad de cámara que la Page.
 
-### REQ-TEC-025 · Sprites desde cadenas de píxeles
-- **EARS:** El juego deberá construir los sprites de Etsa (9 cuadros), Yápankam (cuadros de `DOVE`, con y sin collar) e Iwia v16 (2 cuadros quieto, 4 caminando, 46 × 53 px) a partir de las cadenas de píxeles y paletas `EPAL`, `DPAL`, `IW16_PAL` de la Page.
+### REQ-TEC-025 · Sprites desde PNG
+- **EARS:** El juego deberá cargar los sprites de Etsa (9 cuadros), Yápankam (3 cuadros, con y sin collar) e Iwia v16 (2 cuadros quieto, 4 caminando, 46 × 53 px) desde los PNG de `assets/sprites/`, exportados una vez de las cadenas de píxeles y paletas `EF`/`EPAL`, `DOVE`/`DPAL` e `IW16_DAT`/`IW16_PAL` de la Page. La silueta blanca de Etsa se sigue generando por código (`whiteOf()`).
 - **Fuente:** `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 · **Prioridad:** Alta · **Estado:** Vigente
 - **Criterio de aceptación:**
   ```gherkin
@@ -317,6 +317,7 @@
   ```
 - **Verificación:** Automática (comparación de imagen).
 - **Fidelidad:** sprites idénticos.
+- **Cambio (2026-12-08):** antes los sprites se construían al arrancar desde las cadenas de píxeles (`spr()` L316, `src/data/sprite_data.gd`). Se pasaron a PNG para poder editarlos con un editor de imágenes.
 
 ### REQ-TEC-026 · Destello blanco y parpadeo de Etsa
 - **EARS:** Mientras Etsa fue herida hace menos de 0,1 s (destello > 0,15 de 0,25), el juego deberá dibujarla en blanco sólido; y mientras es invulnerable sin estar en dash, ocultarla en cuadros alternos de 0,05 s.
@@ -518,7 +519,7 @@
 | REQ-TEC-022 | `drawTop()` L2981–L2987 | Gherkin REQ-TEC-022 | — | Automática |
 | REQ-TEC-023 | `drawTop()` L2995–L3004 | Gherkin REQ-TEC-023 | — | Manual |
 | REQ-TEC-024 | `updTop()` L1332, `loadLevel()` L1037 | Gherkin REQ-TEC-024 | — | Automática |
-| REQ-TEC-025 | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 | Gherkin REQ-TEC-025 | — | Automática |
+| REQ-TEC-025 | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 (exportados a `assets/sprites/`) | Gherkin REQ-TEC-025 | — | Automática |
 | REQ-TEC-026 | `drawPlayerTop()` L2650–L2653, `EWH` L322 | Gherkin REQ-TEC-026 | — | Manual |
 | REQ-TEC-027 | `window.__etsa` L3849–L3850; decisión de Luis 2026-12-06 (PEND-01) | Gherkin REQ-TEC-027 | P-TEC-06 | Automática |
 | REQ-TEC-028 | `state()` L3849 | Gherkin REQ-TEC-028 | P-TEC-07 | Automática |

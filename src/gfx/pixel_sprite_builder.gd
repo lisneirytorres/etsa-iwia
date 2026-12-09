@@ -1,21 +1,12 @@
 class_name PixelSpriteBuilder
 extends RefCounted
-## Sprites construidos desde cadenas de píxeles (REQ-TEC-025): port de spr() y whiteOf()
-## (L314-L318). Se generan una vez y quedan en caché (plan §2.1-7).
+## Sprites cargados desde PNG en res://assets/sprites/ (REQ-TEC-025), más whiteOf() (L318).
+## Cada animación es una serie <nombre>_00.png, <nombre>_01.png, ... sin huecos.
+## Se cargan una vez y quedan en caché (plan §2.1-7).
+
+const SPRITE_DIR := "res://assets/sprites"
 
 static var _cache: Dictionary = {}
-
-
-## spr(): cada letra con color en la paleta pinta un píxel; el resto es transparente.
-static func build(rows: PackedStringArray, palette: Dictionary) -> Image:
-	var img: Image = Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
-	for y: int in rows.size():
-		var row: String = rows[y]
-		for x: int in row.length():
-			var hex: String = palette.get(row[x], "")
-			if not hex.is_empty():
-				img.set_pixel(x, y, Color(hex))
-	return img
 
 
 ## whiteOf(): silueta blanca con el mismo alfa.
@@ -33,7 +24,7 @@ static func white_of(src: Image) -> Image:
 
 ## Etsa: 0 quieto, 1-4 caminar de lado, 5-8 caminar hacia abajo.
 static func etsa_frames() -> Array[Image]:
-	return _frames("etsa", SpriteData.EF, SpriteData.EPAL)
+	return _frames("etsa")
 
 
 static func etsa_white_frames() -> Array[Image]:
@@ -45,27 +36,31 @@ static func etsa_white_frames() -> Array[Image]:
 	return _cache["etsa_white"]
 
 
-## Yápankam con collar (DPAL) o sin él (DPALB: y/c -> w, Y/C -> l), L399.
+## Yápankam con collar o sin él (L399).
 static func dove_frames(with_collar: bool) -> Array[Image]:
-	if with_collar:
-		return _frames("dove", SpriteData.DOVE, SpriteData.DPAL)
-	var pal: Dictionary = SpriteData.DPAL.duplicate()
-	pal["y"] = SpriteData.DPAL["w"]
-	pal["Y"] = SpriteData.DPAL["l"]
-	pal["c"] = SpriteData.DPAL["w"]
-	pal["C"] = SpriteData.DPAL["l"]
-	return _frames("dove_b", SpriteData.DOVE, pal)
+	return _frames("paloma_collar" if with_collar else "paloma_sin_collar")
 
 
 ## Iwia v16 (46 x 53): "idle" (2 cuadros) o "walk" (4 cuadros).
 static func iwia16_frames(anim: String) -> Array[Image]:
-	return _frames("iw16_" + anim, SpriteData.IW16_DAT[anim] as Array, SpriteData.IW16_PAL)
+	return _frames("iwia_" + anim)
 
 
-static func _frames(key: String, data: Array, palette: Dictionary) -> Array[Image]:
-	if not _cache.has(key):
+static func _frames(sprite_name: String) -> Array[Image]:
+	if not _cache.has(sprite_name):
 		var out: Array[Image] = []
-		for s: String in data:
-			out.append(build(s.split("|"), palette))
-		_cache[key] = out
-	return _cache[key]
+		var path: String = _frame_path(sprite_name, 0)
+		while ResourceLoader.exists(path):
+			var img: Image = (load(path) as Texture2D).get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			out.append(img)
+			path = _frame_path(sprite_name, out.size())
+		assert(not out.is_empty(), "Faltan los PNG de '%s' en %s" % [sprite_name, SPRITE_DIR])
+		_cache[sprite_name] = out
+	return _cache[sprite_name]
+
+
+static func _frame_path(sprite_name: String, i: int) -> String:
+	return "%s/%s_%02d.png" % [SPRITE_DIR, sprite_name, i]
