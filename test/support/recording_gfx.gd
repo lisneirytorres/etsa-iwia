@@ -103,8 +103,15 @@ func image_scaled(img: Image, x: float, y: float, w: float, h: float) -> void:
 	assert(img != null)
 
 
+## Las imágenes de región y teñidas guardan su tamaño en pantalla (con la escala actual):
+## los personajes se escalan con la escala de su nodo Sprite.
 func image_region(img: Image, _src: Rect2, dst: Rect2) -> void:
-	_rec("image", dst.position, dst.size, Color.WHITE)
+	_rec("image", dst.position, _xf.basis_xform(dst.size).abs(), Color.WHITE)
+	assert(img != null)
+
+
+func image_tinted(img: Image, dst: Rect2, mod: Color) -> void:
+	_rec("image", dst.position, _xf.basis_xform(dst.size).abs(), mod)
 	assert(img != null)
 
 

@@ -238,6 +238,12 @@ func image_region(img: Image, src: Rect2, dst: Rect2) -> void:
 	_ci.draw_texture_rect_region(texture_of(img), dst, src, Color(1, 1, 1, global_alpha))
 
 
+## Imagen entera en `dst`, teñida con `mod` (el modulate de un nodo).
+func image_tinted(img: Image, dst: Rect2, mod: Color) -> void:
+	var c: Color = Color(mod.r, mod.g, mod.b, mod.a * global_alpha)
+	_ci.draw_texture_rect_region(texture_of(img), dst, Rect2(Vector2.ZERO, img.get_size()), c)
+
+
 # ---------------------------------------------------------------- texto
 ## tx(s, x, y, c, sz, al, n): al 0 izquierda, 1 centro, 2 derecha; n letras visibles.
 ## Devuelve el ancho de la imagen del texto.

@@ -18,6 +18,11 @@ const C_FRAME_LINE: Color = Color("#8a5a2a")
 const C_FRAME_ACC: Color = Color("#b5201c")
 const C_FRAME_STAR: Color = Color("#ffd21a")
 const DOVE_CYCLE: Array[int] = [0, 1, 0, 2]
+## Dónde dibujaba el .tsx cada imagen respecto de los pies; es el offset por defecto del
+## nodo Sprite de cada escena. Si el offset del nodo cambia, se mueve la diferencia.
+const ETSA_ANCHOR: Vector2 = Vector2(-11, -31)
+const DOVE_ANCHOR: Vector2 = Vector2(-16, -19)
+const IWIA_ANCHOR: Vector2 = Vector2(-23, -52.5)
 const DOVE_SPARKS: Array[Vector2i] = [
 	Vector2i(-14, -14),
 	Vector2i(12, -18),
@@ -186,6 +191,7 @@ static func draw_worn_collar(g: Gfx, feet: Vector2, f: int, flip: bool, back: bo
 	g.translate(Gfx.r0(feet.x), Gfx.r0(feet.y))
 	if flip:
 		g.scale(-1, 1)
+	_apply_look(g, PixelSpriteBuilder.look(PixelSpriteBuilder.ETSA), ETSA_ANCHOR)
 	var mode: String = a["mode"]
 	draw_etsa_collar(
 		g, mode, Vector2(a["px"] as int, a["py"] as int), 1, 0.0 if mode == "back" else gl
@@ -203,7 +209,9 @@ static func draw_etsa(g: Gfx, at: Vector2, f: int, flip: bool, white: bool) -> v
 	g.translate(Gfx.r0(at.x), Gfx.r0(at.y))
 	if flip:
 		g.scale(-1, 1)
-	g.image(im, -11, -31)
+	var lk: Dictionary = PixelSpriteBuilder.look(PixelSpriteBuilder.ETSA)
+	_apply_look(g, lk, ETSA_ANCHOR)
+	_image(g, im, ETSA_ANCHOR, Color.WHITE if white else lk["modulate"] as Color, false)
 	if amu_worn and not top_scene:
 		var a: Dictionary = etsa_amu_local(f, false)
 		draw_etsa_collar(g, a["mode"] as String, Vector2(a["px"] as int, a["py"] as int), 1, 0.0)
@@ -225,7 +233,9 @@ static func dove_big(g: Gfx, at: Vector2, t: float, flip: bool, sparks: bool) ->
 	g.translate(x, y)
 	if flip:
 		g.scale(-1, 1)
-	g.image(dove_frame(f), -16, -19)
+	var lk: Dictionary = PixelSpriteBuilder.look(PixelSpriteBuilder.DOVE)
+	_apply_look(g, lk, DOVE_ANCHOR)
+	_image(g, dove_frame(f), DOVE_ANCHOR, lk["modulate"] as Color, false)
 	g.restore()
 	if not sparks:
 		return
@@ -362,17 +372,41 @@ static func iwia16_frame(anim: String, t: float) -> Image:
 	return fr[floori(t * (7.0 if anim == "walk" else 1.8)) % fr.size()]
 
 
-## drawIwia16(x, y, t, anim): Iwia v16 a 2x con los pies en (x, y).
+## drawIwia16(x, y, t, anim): Iwia v16 con los pies en (x, y); a 2x con la escala por
+## defecto de su nodo Sprite.
 static func draw_iwia16(g: Gfx, at: Vector2, t: float, anim: String = "idle") -> void:
-	var sc: int = 2
-	var im: Image = iwia16_frame(anim, t)
-	var dw: int = im.get_width() * sc
-	var dh: int = im.get_height() * sc
-	g.image_region(
-		im,
-		Rect2(0, 0, im.get_width(), im.get_height()),
-		Rect2(Gfx.r0(at.x) - 23 * sc, Gfx.r0(at.y) - (dh - 1), dw, dh)
-	)
+	var lk: Dictionary = PixelSpriteBuilder.look(PixelSpriteBuilder.IWIA)
+	g.save()
+	g.translate(Gfx.r0(at.x), Gfx.r0(at.y))
+	_apply_look(g, lk, IWIA_ANCHOR)
+	_image(g, iwia16_frame(anim, t), IWIA_ANCHOR, lk["modulate"] as Color, true)
+	g.restore()
+
+
+## Aplica el nodo Sprite de un personaje sobre los pies: position, scale y lo que su
+## offset se aparta de `anchor`. Con los valores por defecto no cambia nada.
+static func _apply_look(g: Gfx, lk: Dictionary, anchor: Vector2) -> void:
+	var p: Vector2 = lk["position"]
+	var s: Vector2 = lk["scale"]
+	var d: Vector2 = (lk["offset"] as Vector2) - anchor
+	if p != Vector2.ZERO:
+		g.translate(p.x, p.y)
+	if s != Vector2.ONE:
+		g.scale(s.x, s.y)
+	if d != Vector2.ZERO:
+		g.translate(d.x, d.y)
+
+
+## Imagen entera en `at`; teñida si `mod` no es blanco. `region` usa image_region como
+## el .tsx en los dibujos escalados.
+static func _image(g: Gfx, img: Image, at: Vector2, mod: Color, region: bool) -> void:
+	var size: Vector2 = Vector2(img.get_size())
+	if mod != Color.WHITE:
+		g.image_tinted(img, Rect2(at, size), mod)
+	elif region:
+		g.image_region(img, Rect2(Vector2.ZERO, size), Rect2(at, size))
+	else:
+		g.image(img, at.x, at.y)
 
 
 ## portraitIwia16(x, y): cabeza de 20 x 20 a 2x.

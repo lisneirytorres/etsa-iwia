@@ -1,14 +1,14 @@
 class_name PixelSpriteBuilder
 extends RefCounted
-## Sprites cargados desde los SpriteFrames de res://assets/sprites/ (REQ-TEC-025),
-## más whiteOf() (L318).
-## Cada SpriteFrames agrupa los PNG de un personaje en animaciones que se pueden editar
-## en Godot. La velocidad (speed) del SpriteFrames solo se usa en la vista previa: el
-## juego marca el ritmo desde el código. Se cargan una vez y quedan en caché (plan §2.1-7).
+## Personajes leídos de sus escenas en res://assets/personajes/ (REQ-TEC-025), más whiteOf()
+## (L318). Cada escena tiene un nodo raíz en los pies y un hijo "Sprite" (AnimatedSprite2D).
+## Del Sprite, el juego usa sprite_frames (los cuadros), position, scale, offset y modulate.
+## La posición del personaje, el ritmo de las animaciones y el orden de dibujo siguen en el
+## código. Se leen una vez y quedan en caché (plan §2.1-7).
 
-const ETSA := "res://assets/sprites/etsa.tres"
-const DOVE := "res://assets/sprites/paloma.tres"
-const IWIA := "res://assets/sprites/iwia.tres"
+const ETSA := "res://assets/personajes/etsa.tscn"
+const DOVE := "res://assets/personajes/paloma.tscn"
+const IWIA := "res://assets/personajes/iwia.tscn"
 
 ## El juego pide los cuadros de Etsa por número: 0 quieto, 1-4 de lado, 5-8 hacia abajo.
 const ETSA_ANIMS: Array[Array] = [["quieto_lado", 1], ["caminar_lado", 4], ["caminar_abajo", 4]]
@@ -16,6 +16,26 @@ const ETSA_ANIMS: Array[Array] = [["quieto_lado", 1], ["caminar_lado", 4], ["cam
 const DOVE_COUNT := 3
 
 static var _cache: Dictionary = {}
+
+
+## Cómo se dibuja un personaje según el nodo Sprite de su escena:
+## {"frames": SpriteFrames, "position": Vector2, "scale": Vector2, "offset": Vector2,
+##  "modulate": Color}.
+static func look(scene_path: String) -> Dictionary:
+	var key: String = "look:" + scene_path
+	if not _cache.has(key):
+		var root: Node = (load(scene_path) as PackedScene).instantiate()
+		var spr: AnimatedSprite2D = root.get_node("Sprite") as AnimatedSprite2D
+		assert(spr != null, "%s necesita un hijo 'Sprite' (AnimatedSprite2D)" % scene_path)
+		_cache[key] = {
+			"frames": spr.sprite_frames,
+			"position": spr.position,
+			"scale": spr.scale,
+			"offset": spr.offset,
+			"modulate": spr.modulate * spr.self_modulate,
+		}
+		root.free()
+	return _cache[key]
 
 
 ## whiteOf(): silueta blanca con el mismo alfa.
@@ -61,10 +81,10 @@ static func iwia16_frames(anim: String) -> Array[Image]:
 
 
 ## Cuadros de una animación como Image RGBA8. `count` > 0 exige ese número exacto.
-static func _anim(path: String, anim: String, count: int) -> Array[Image]:
-	var key: String = path + ":" + anim
+static func _anim(scene_path: String, anim: String, count: int) -> Array[Image]:
+	var key: String = scene_path + ":" + anim
 	if not _cache.has(key):
-		var sf: SpriteFrames = load(path) as SpriteFrames
+		var sf: SpriteFrames = look(scene_path)["frames"]
 		var out: Array[Image] = []
 		for i: int in sf.get_frame_count(anim):
 			var img: Image = sf.get_frame_texture(anim, i).get_image()
@@ -72,10 +92,10 @@ static func _anim(path: String, anim: String, count: int) -> Array[Image]:
 				img.decompress()
 			img.convert(Image.FORMAT_RGBA8)
 			out.append(img)
-		assert(not out.is_empty(), "La animación '%s' de %s no tiene cuadros" % [anim, path])
+		assert(not out.is_empty(), "La animación '%s' de %s no tiene cuadros" % [anim, scene_path])
 		assert(
 			count <= 0 or out.size() == count,
-			"La animación '%s' de %s debe tener %d cuadros" % [anim, path, count]
+			"La animación '%s' de %s debe tener %d cuadros" % [anim, scene_path, count]
 		)
 		_cache[key] = out
 	return _cache[key]
