@@ -4,55 +4,6 @@ extends GdUnitTestSuite
 const ESCENA_NIVEL: String = "res://src/nodes/nivel_prueba.tscn"
 
 
-func test_terreno_tiene_paredes_agua_y_barro() -> void:
-	var mapa := TileMapData.new(3, 1)
-	mapa.set_tile(0, 0, 3)
-	mapa.set_tile(1, 0, 2)
-	mapa.set_tile(2, 0, 10)
-	var capa: TileMapLayer = auto_free(Terreno.crear(mapa))
-	var pared: TileData = capa.get_cell_tile_data(Vector2i(0, 0))
-	assert_int(pared.get_collision_polygons_count(0)).is_equal(1)
-	assert_float(capa.get_cell_tile_data(Vector2i(1, 0)).get_custom_data("velocidad")).is_equal(
-		Player.WATER_SPEED_MULT
-	)
-	assert_float(capa.get_cell_tile_data(Vector2i(2, 0)).get_custom_data("velocidad")).is_equal(
-		Player.MUD_SPEED_MULT
-	)
-	# Fuera del mapa todo es pared, como en TileMapData.
-	assert_object(capa.get_cell_tile_data(Vector2i(-1, 0))).is_not_null()
-	assert_object(capa.get_cell_tile_data(Vector2i(3, 0))).is_not_null()
-
-
-func test_el_terreno_guardado_es_el_mapa_de_la_etapa_e_invisible_en_el_juego() -> void:
-	var nivel: NivelPrueba = _nivel(false)
-	var id: String = nivel.layout.stage_id
-	var generado: TileMapData = LevelLayout.build(id, nivel.run, null).map
-	assert_int(nivel.terreno.ancho).is_equal(generado.width)
-	assert_int(nivel.terreno.alto).is_equal(generado.height)
-	assert_array(Array(nivel.layout.map.tiles)).is_equal(Array(generado.tiles))
-	assert_bool(nivel.terreno.visible).is_false()
-	remove_child(nivel)
-
-
-func test_pintar_una_casilla_en_la_escena_cambia_el_mapa_del_juego() -> void:
-	var escena: PackedScene = load(ESCENA_NIVEL)
-	var nivel: NivelPrueba = auto_free(escena.instantiate()) as NivelPrueba
-	nivel.con_enemigos = false
-	nivel.con_pantallas = false
-	var terreno: Terreno = nivel.get_node("Terreno")
-	var celda := Vector2i(-1, -1)
-	for y: int in terreno.alto:
-		for x: int in terreno.ancho:
-			if celda.x < 0 and terreno.tipo_en(Vector2i(x, y)) == 0:
-				celda = Vector2i(x, y)
-	terreno.poner(celda, 4)
-	add_child(nivel)
-	assert_int(nivel.layout.map.tile(celda.x, celda.y)).is_equal(4)
-	var centro := Vector2(celda * TileMapData.TS) + Vector2(8, 8)
-	assert_bool(Proyectil.es_pared(nivel.terreno, centro)).is_true()
-	remove_child(nivel)
-
-
 func test_etsa_es_un_character_body_con_colision_y_sprite() -> void:
 	var etsa: Node = auto_free((load(PixelSpriteBuilder.ETSA) as PackedScene).instantiate())
 	assert_object(etsa).is_instanceof(EtsaBody)

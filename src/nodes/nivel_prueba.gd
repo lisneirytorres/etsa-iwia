@@ -4,6 +4,7 @@ extends Node2D
 ## el nodo Terreno de la escena; lo pinta igual que el juego (MapPainter) y lo arma con nodos:
 ## - "Terreno": TileMapLayer que se pinta en el editor, con colisiones en paredes, dato
 ##   "velocidad" en agua y barro y casillas de caída que solo frenan a los enemigos.
+## - "Obstaculos": árboles, rocas, palmeras y espinas que se arrastran en el editor.
 ##   El resto (plumas, salida, cofre...) lo sigue ubicando el generador (LevelLayout).
 ## - "Rio": troncos y canoas que bajan con la corriente; caer al agua.
 ## - "Objetos": plumas, salida, ojo de piedra, chontaduros, emboscada.
@@ -78,9 +79,12 @@ var _mundo_enemigos: EnemyWorld
 var _buscador: Enemies
 ## Jugador del juego actual que pide Progression.choose() (la mejora "ammo" suma aquí).
 var _jugador := Player.new()
+## Copa elegida en cada Obstaculo: {índice de casilla: variante}.
+var _copas: Dictionary = {}
 
 @onready var fondo: Sprite2D = $Fondo
 @onready var terreno: Terreno = $Terreno
+@onready var obstaculos: Node2D = $Obstaculos
 @onready var rio: Rio = $Rio
 @onready var objetos: Node2D = $Objetos
 @onready var actores: Node2D = $Actores
@@ -120,6 +124,8 @@ func _ready() -> void:
 	_usar_mapa_del_terreno()
 	var mapa: TileMapData = layout.map
 	pintor = MapPainter.new(mapa, id, reg)
+	for c: Dictionary in pintor.cans:
+		c["v"] = _copas.get(c["id"], c["v"])
 	fondo.texture = ImageTexture.create_from_image(pintor.map_img)
 	var margen: float = EnemyAI.FLY_MARGIN
 	# Rectángulo del mapa en píxeles (casillas * TS) con un margen en cada borde.
@@ -170,9 +176,16 @@ func _usar_mapa_del_terreno() -> void:
 		)
 	layout.map = terreno.leer()
 	layout.gen.map = layout.map
+	_copas = terreno.poner_obstaculos(obstaculos, layout.map)
+	# Las espinas que sella el ojo de piedra son las que haya en el mapa (casilla 14).
+	layout.gen.sealed_gates = PackedInt32Array()
+	for i: int in layout.map.tiles.size():
+		if layout.map.tiles[i] == 14:
+			layout.gen.sealed_gates.append(i)
 	terreno.poner_borde()
-	# El dibujo lo hace Fondo (MapPainter); Terreno solo pone colisiones, agua y barro.
+	# El dibujo lo hace Fondo (MapPainter); Terreno y Obstaculos no se ven en el juego.
 	terreno.visible = false
+	obstaculos.visible = false
 
 
 ## StageIntro.begin() y BirdSystem.begin_stage(): cartel "AMAZONÍA BAJA", aviso con las

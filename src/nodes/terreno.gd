@@ -94,6 +94,24 @@ func escribir(mapa: TileMapData) -> void:
 			poner(Vector2i(x, y), mapa.tile(x, y))
 
 
+## Pone en el mapa y en el Terreno el tipo de cada Obstaculo hijo de padre (en su casilla).
+## Devuelve la copa elegida para cada casilla: {índice de casilla: variante}.
+func poner_obstaculos(padre: Node, mapa: TileMapData) -> Dictionary:
+	var variantes: Dictionary = {}
+	for nodo: Node in padre.get_children():
+		var o: Obstaculo = nodo as Obstaculo
+		if o == null:
+			continue
+		var c: Vector2i = o.casilla()
+		if c.x < 0 or c.y < 0 or c.x >= mapa.width or c.y >= mapa.height:
+			push_warning("%s está fuera del mapa: no cuenta" % o.name)
+			continue
+		mapa.set_tile(c.x, c.y, o.tipo)
+		poner(c, o.tipo)
+		variantes[c.y * mapa.width + c.x] = o.variante
+	return variantes
+
+
 ## Una fila y una columna de árboles por cada lado, para que nadie salga del mapa. No se
 ## guarda en la escena: el juego la pone al empezar.
 func poner_borde() -> void:
