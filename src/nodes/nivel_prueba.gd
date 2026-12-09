@@ -1,9 +1,10 @@
 class_name NivelPrueba
 extends Node2D
-## La etapa 4.1 (Baja: Río crecido) con nodos de Godot. Genera el mapa con el mismo código
-## del juego (LevelLayout), lo pinta igual (MapPainter) y lo arma con nodos:
-## - "Terreno": TileMapLayer con colisiones en paredes, dato "velocidad" en agua y barro y
-##   casillas de caída que solo frenan a los enemigos.
+## La etapa 4.1 (Baja: Río crecido) con nodos de Godot. El mapa es el que está pintado en
+## el nodo Terreno de la escena; lo pinta igual que el juego (MapPainter) y lo arma con nodos:
+## - "Terreno": TileMapLayer que se pinta en el editor, con colisiones en paredes, dato
+##   "velocidad" en agua y barro y casillas de caída que solo frenan a los enemigos.
+##   El resto (plumas, salida, cofre...) lo sigue ubicando el generador (LevelLayout).
 ## - "Rio": troncos y canoas que bajan con la corriente; caer al agua.
 ## - "Objetos": plumas, salida, ojo de piedra, chontaduros, emboscada.
 ## - "Actores": Etsa, enemigos, cofre y palanca ordenados por profundidad.
@@ -39,7 +40,6 @@ var rng: GameRng
 var run: RunState
 var reg: int = 0
 var pintor: MapPainter
-var terreno: TileMapLayer
 var limites: Rect2
 var ojo: Ojo
 var salida: Salida
@@ -80,6 +80,7 @@ var _buscador: Enemies
 var _jugador := Player.new()
 
 @onready var fondo: Sprite2D = $Fondo
+@onready var terreno: Terreno = $Terreno
 @onready var rio: Rio = $Rio
 @onready var objetos: Node2D = $Objetos
 @onready var actores: Node2D = $Actores
@@ -116,12 +117,10 @@ func _ready() -> void:
 	flow.stage_started.connect(func(_i: int) -> void: reiniciar())
 	efectos.ev.event.connect(_al_evento)
 	layout = LevelLayout.build(id, run, rng)
+	_usar_mapa_del_terreno()
 	var mapa: TileMapData = layout.map
 	pintor = MapPainter.new(mapa, id, reg)
 	fondo.texture = ImageTexture.create_from_image(pintor.map_img)
-	terreno = Terreno.crear(mapa)
-	add_child(terreno)
-	move_child(terreno, fondo.get_index() + 1)
 	var margen: float = EnemyAI.FLY_MARGIN
 	# Rectángulo del mapa en píxeles (casillas * TS) con un margen en cada borde.
 	limites = Rect2(margen, margen, mapa.width * TS - margen * 2, mapa.height * TS - margen * 2)
@@ -155,6 +154,25 @@ func _ready() -> void:
 	if con_enemigos:
 		colocar_enemigos()
 	_entrada_a_la_etapa(id)
+
+
+## El mapa del juego pasa a ser el que está pintado en el nodo Terreno. Si el Terreno está
+## vacío, se pinta con el mapa generado.
+func _usar_mapa_del_terreno() -> void:
+	if terreno.ancho <= 0 or terreno.alto <= 0:
+		terreno.escribir(layout.map)
+	elif terreno.ancho != layout.map.width or terreno.alto != layout.map.height:
+		push_warning(
+			(
+				"El Terreno mide %d x %d y el mapa generado %d x %d: plumas y objetos pueden quedar mal"
+				% [terreno.ancho, terreno.alto, layout.map.width, layout.map.height]
+			)
+		)
+	layout.map = terreno.leer()
+	layout.gen.map = layout.map
+	terreno.poner_borde()
+	# El dibujo lo hace Fondo (MapPainter); Terreno solo pone colisiones, agua y barro.
+	terreno.visible = false
 
 
 ## StageIntro.begin() y BirdSystem.begin_stage(): cartel "AMAZONÍA BAJA", aviso con las
@@ -297,13 +315,8 @@ func soltar_chontaduro(pos: Vector2) -> void:
 func repintar(ids: PackedInt32Array) -> void:
 	var mapa: TileMapData = layout.map
 	for id: int in ids:
-		# Índice -> (x, y) como en colocar_objetos; atlas.x < 0 = casilla sin colisión.
-		var celda := Vector2i(id % mapa.width, id / mapa.width)
-		var atlas: Vector2i = Terreno.celda_de(mapa.tiles[id])
-		if atlas.x < 0:
-			terreno.erase_cell(celda)
-		else:
-			terreno.set_cell(celda, 0, atlas)
+		# Índice -> (x, y) como en colocar_objetos.
+		terreno.poner(Vector2i(id % mapa.width, id / mapa.width), mapa.tiles[id])
 	pintor.repaint(ids)
 	(fondo.texture as ImageTexture).update(pintor.map_img)
 	copas.repintar(mapa, ids)

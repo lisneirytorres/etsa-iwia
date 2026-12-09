@@ -1,66 +1,141 @@
+@tool
 class_name Terreno
-extends RefCounted
-## El TileMapLayer "Terreno" de la versión con nodos: paredes, agua, barro y caídas.
+extends TileMapLayer
+## El TileMapLayer "Terreno" de la versión con nodos. Está guardado en nivel_prueba.tscn y se
+## pinta en el editor: se selecciona el nodo Terreno y se usa la pestaña "TileMap" de abajo.
+## Al empezar, el juego lee las casillas pintadas y arma con ellas el mapa (TileMapData).
+## El dibujo del juego lo sigue haciendo MapPainter (nodo Fondo); en el juego Terreno es
+## invisible y solo pone las colisiones, el agua y el barro.
+##
+## Paleta: la columna de la casilla en el atlas es su tipo de casilla del mapa.
+## Una celda sin pintar cuenta como pasto (0).
+## Rehacer el atlas o volver a guardar el mapa generado: ver herramientas/hornear_terreno.gd.
 
-## Celdas del atlas de Terreno.
-## Posición (columna, fila) de cada casilla dentro de la imagen del atlas del TileSet.
-const CELDA_PARED := Vector2i(0, 0)
-const CELDA_AGUA := Vector2i(1, 0)
-const CELDA_BARRO := Vector2i(2, 0)
-const CELDA_CAIDA := Vector2i(3, 0)
 const TS: int = TileMapData.TS
+const TILE_SET: String = "res://assets/nivel/terreno.tres"
+const ATLAS_PNG: String = "res://assets/nivel/terreno_atlas.png"
+## Nombre de cada tipo de casilla, en el orden del atlas (columna 0, 1, 2...).
+const NOMBRES: Array[String] = [
+	"pasto",
+	"tierra",
+	"agua",
+	"árbol",
+	"roca",
+	"arbusto",
+	"palmera",
+	"flores",
+	"río",
+	"vacío",
+	"barro",
+	"losa",
+	"puente",
+	"hierba",
+	"espinas",
+	"ojo de piedra",
+	"árbol sin choque",
+]
+const TIPOS: int = 17
+## Casillas donde caen los enemigos que caminan: río (8) y vacío (9).
+const TIPOS_CAIDA: Array[int] = [8, 9]
+
+## Tamaño del mapa en casillas. Fuera de él todo es árbol, como en TileMapData.
+@export var ancho: int = 0:
+	set(v):
+		ancho = v
+		queue_redraw()
+@export var alto: int = 0:
+	set(v):
+		alto = v
+		queue_redraw()
 
 
-## Celda del atlas para una casilla del mapa (-1 = ninguna).
-static func celda_de(t: int) -> Vector2i:
-	if TileMapData.is_solid_tile(t):
-		return CELDA_PARED
-	# Números de casilla del mapa: 2 = agua, 10 = barro, 8 = río, 9 = vacío.
-	if t == 2:
-		return CELDA_AGUA
-	if t == 10:
-		return CELDA_BARRO
-	if t == 8 or t == 9:
-		return CELDA_CAIDA
-	return Vector2i(-1, -1)
+## Celda del atlas para un tipo de casilla del mapa.
+static func celda_de(tipo: int) -> Vector2i:
+	return Vector2i(tipo, 0)
 
 
-## TileMapLayer invisible con paredes (colisión para todos), agua y barro (dato
-## "velocidad") y casillas de caída (colisión solo para enemigos).
-## Rodea el mapa de paredes: fuera del mapa todo es sólido, como en TileMapData.
-static func crear(mapa: TileMapData) -> TileMapLayer:
-	var capa := TileMapLayer.new()
+## Terreno nuevo con las casillas de un mapa y su borde de árboles.
+static func crear(mapa: TileMapData) -> Terreno:
+	var capa := Terreno.new()
 	capa.name = "Terreno"
-	capa.tile_set = crear_tile_set()
-	# De -1 a ancho/alto incluidos: una fila y columna más por cada lado (borde sólido).
-	for y: int in range(-1, mapa.height + 1):
-		for x: int in range(-1, mapa.width + 1):
-			var atlas: Vector2i = celda_de(mapa.tile(x, y))
-			if atlas.x >= 0:
-				# set_cell(casilla, fuente 0 del TileSet, casilla del atlas).
-				capa.set_cell(Vector2i(x, y), 0, atlas)
+	capa.tile_set = load(TILE_SET)
+	capa.escribir(mapa)
+	capa.poner_borde()
 	return capa
 
 
-static func crear_tile_set() -> TileSet:
+## Tipo de casilla pintado en una celda (sin pintar = pasto).
+func tipo_en(celda: Vector2i) -> int:
+	if get_cell_source_id(celda) < 0:
+		return 0
+	return get_cell_atlas_coords(celda).x
+
+
+func poner(celda: Vector2i, tipo: int) -> void:
+	set_cell(celda, 0, celda_de(tipo))
+
+
+## Las casillas pintadas, como el mapa del juego.
+func leer() -> TileMapData:
+	var mapa := TileMapData.new(ancho, alto)
+	for y: int in alto:
+		for x: int in ancho:
+			mapa.set_tile(x, y, tipo_en(Vector2i(x, y)))
+	return mapa
+
+
+## Pinta todas las casillas de un mapa (borra lo que hubiera).
+func escribir(mapa: TileMapData) -> void:
+	clear()
+	ancho = mapa.width
+	alto = mapa.height
+	for y: int in alto:
+		for x: int in ancho:
+			poner(Vector2i(x, y), mapa.tile(x, y))
+
+
+## Una fila y una columna de árboles por cada lado, para que nadie salga del mapa. No se
+## guarda en la escena: el juego la pone al empezar.
+func poner_borde() -> void:
+	for y: int in range(-1, alto + 1):
+		for x: int in range(-1, ancho + 1):
+			if x < 0 or y < 0 or x >= ancho or y >= alto:
+				poner(Vector2i(x, y), TileMapData.OUTSIDE_TILE)
+
+
+## En el editor, un recuadro amarillo marca el borde del mapa.
+func _draw() -> void:
+	if Engine.is_editor_hint():
+		draw_rect(Rect2(0, 0, ancho * TS, alto * TS), Color(1.0, 0.85, 0.2), false, 1.0)
+
+
+## Imagen de la paleta: una casilla de 16 x 16 por tipo, pintada por MapPainter igual que
+## en el juego (el árbol y la palmera solo con el tronco; la copa va aparte).
+static func pintar_atlas(etapa_id: String, reg: int) -> Image:
+	var muestra := TileMapData.new(TIPOS, 1)
+	for t: int in TIPOS:
+		muestra.set_tile(t, 0, t)
+	return MapPainter.new(muestra, etapa_id, reg).map_img
+
+
+## TileSet de la paleta: colisión en las casillas sólidas (capa física 0, PAREDES), en el
+## río y el vacío solo para enemigos (capa física 1, CAIDA) y el dato "velocidad".
+static func crear_tile_set(textura: Texture2D) -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TS, TS)
 	ts.add_physics_layer()
-	# Capa física 0 = paredes y capa física 1 = caídas; mask 0 = las casillas no buscan
-	# chocar con nada (son los cuerpos los que chocan con ellas).
+	# mask 0: las casillas no buscan chocar con nada (son los cuerpos los que chocan con ellas).
 	ts.set_physics_layer_collision_layer(0, Capas.PAREDES)
 	ts.set_physics_layer_collision_mask(0, 0)
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(1, Capas.CAIDA)
 	ts.set_physics_layer_collision_mask(1, 0)
-	# Dato propio "velocidad" en cada casilla: multiplica la velocidad de quien la pisa.
+	# Dato propio "velocidad": multiplica la velocidad de quien pisa la casilla.
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "velocidad")
 	ts.set_custom_data_layer_type(0, TYPE_FLOAT)
 	var atlas := TileSetAtlasSource.new()
-	# Imagen vacía de 4 casillas de ancho (pared, agua, barro, caída): Terreno es invisible.
-	var img := Image.create_empty(TS * 4, TS, false, Image.FORMAT_RGBA8)
-	atlas.texture = ImageTexture.create_from_image(img)
+	atlas.texture = textura
 	atlas.texture_region_size = Vector2i(TS, TS)
 	ts.add_source(atlas, 0)
 	# Cuadrado de colisión de la casilla, medido desde su centro (de -8 a +8 px).
@@ -73,15 +148,22 @@ static func crear_tile_set() -> TileSet:
 			Vector2(-mitad, mitad)
 		]
 	)
-	for celda: Vector2i in [CELDA_PARED, CELDA_AGUA, CELDA_BARRO, CELDA_CAIDA]:
+	for t: int in TIPOS:
+		var celda: Vector2i = celda_de(t)
 		atlas.create_tile(celda)
-		atlas.get_tile_data(celda, 0).set_custom_data("velocidad", 1.0)
-	var pared: TileData = atlas.get_tile_data(CELDA_PARED, 0)
-	pared.add_collision_polygon(0)
-	pared.set_collision_polygon_points(0, 0, cuadrado)
-	var caida: TileData = atlas.get_tile_data(CELDA_CAIDA, 0)
-	caida.add_collision_polygon(1)
-	caida.set_collision_polygon_points(1, 0, cuadrado)
-	atlas.get_tile_data(CELDA_AGUA, 0).set_custom_data("velocidad", Player.WATER_SPEED_MULT)
-	atlas.get_tile_data(CELDA_BARRO, 0).set_custom_data("velocidad", Player.MUD_SPEED_MULT)
+		var datos: TileData = atlas.get_tile_data(celda, 0)
+		var velocidad: float = 1.0
+		if t == 2:
+			velocidad = Player.WATER_SPEED_MULT
+		elif t == 10:
+			velocidad = Player.MUD_SPEED_MULT
+		datos.set_custom_data("velocidad", velocidad)
+		var capa_fisica: int = -1
+		if TileMapData.is_solid_tile(t):
+			capa_fisica = 0
+		elif t in TIPOS_CAIDA:
+			capa_fisica = 1
+		if capa_fisica >= 0:
+			datos.add_collision_polygon(capa_fisica)
+			datos.set_collision_polygon_points(capa_fisica, 0, cuadrado)
 	return ts
