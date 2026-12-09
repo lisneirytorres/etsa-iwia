@@ -311,13 +311,15 @@
 - **Fuente:** `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 · **Prioridad:** Alta · **Estado:** Vigente
 - **Criterio de aceptación:**
   ```gherkin
-  Dado el cuadro 0 de Etsa
-  Cuando lo comparo con el de la Page
-  Entonces coincide píxel por píxel en posición y color
+  Dados los PNG de assets/sprites/
+  Cuando el juego carga las animaciones de Etsa, Yápankam e Iwia v16
+  Entonces cada una tiene su número de cuadros (9; 3 y 3; 2 y 4)
+  Y todos sus cuadros miden lo mismo (Etsa 23 × 32 px, Iwia v16 46 × 53 px)
+  Y ningún cuadro está vacío y todos tienen fondo transparente
   ```
-- **Verificación:** Automática (comparación de imagen).
-- **Fidelidad:** sprites idénticos.
-- **Cambio (2026-12-08):** antes los sprites se construían al arrancar desde las cadenas de píxeles (`spr()` L316, `src/data/sprite_data.gd`). Se pasaron a PNG para poder editarlos con un editor de imágenes.
+- **Verificación:** Automática (`test_sprites.gd`).
+- **Fidelidad:** los PNG parten de los sprites de la Page, pero se pueden redibujar; ya no se exige que sean idénticos.
+- **Cambio (2026-12-08):** antes los sprites se construían al arrancar desde las cadenas de píxeles (`spr()` L316, `src/data/sprite_data.gd`) y la prueba los comparaba píxel por píxel con la Page. Se pasaron a PNG para poder editarlos con un editor de imágenes, y el criterio pasó a número de cuadros, tamaño y transparencia.
 
 ### REQ-TEC-026 · Destello blanco y parpadeo de Etsa
 - **EARS:** Mientras Etsa fue herida hace menos de 0,1 s (destello > 0,15 de 0,25), el juego deberá dibujarla en blanco sólido; y mientras es invulnerable sin estar en dash, ocultarla en cuadros alternos de 0,05 s.
