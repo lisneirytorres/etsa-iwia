@@ -6,11 +6,17 @@
 [sub_resource type="RectangleShape2D" id="Pies"]
 size = Vector2(8, 8)
 
+[sub_resource type="CircleShape2D" id="Pecho"]
+radius = 7.0
+
 [node name="Etsa" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
 motion_mode = 1
 script = ExtResource("2")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+show_behind_parent = true
 texture_filter = 1
 scale = Vector2(1, 1)
 sprite_frames = ExtResource("1")
@@ -21,3 +27,12 @@ offset = Vector2(-11, -31)
 
 [node name="Colision" type="CollisionShape2D" parent="."]
 shape = SubResource("Pies")
+
+[node name="Herida" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Forma" type="CollisionShape2D" parent="Herida"]
+position = Vector2(0, -10)
+shape = SubResource("Pecho")
