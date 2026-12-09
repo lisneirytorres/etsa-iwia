@@ -24,6 +24,9 @@ func cosechar(run: RunState) -> void:
 	var fx: Efectos = Efectos.de(self)
 	if fx != null:
 		fx.texto("+2 chontaduro", Mechanisms.COLOR_HARVEST, global_position)
+		fx.tono(700.0, 0.1, "sine", 0.04, 300.0)
+		fx.ev.emit_event("codex", ["chonta"])
+		fx.ev.emit_event("cht_show", [Mechanisms.SHOW_AFTER_GIFT])
 	queue_redraw()
 
 

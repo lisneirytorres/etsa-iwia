@@ -53,6 +53,10 @@ func _physics_process(dt: float) -> void:
 	e.flash -= dt
 	e.cd -= dt
 	e.hc -= dt
+	if run != null:
+		_danos_en_el_tiempo(dt)
+	if e.dead:
+		return
 	var etsa: EtsaBody = get_tree().get_first_node_in_group("etsa") as EtsaBody
 	var mv: Vector2 = Vector2.ZERO
 	var dmg: float = 10.0
@@ -142,19 +146,26 @@ func _espinero(d: float, delta: Vector2, etsa: EtsaBody) -> void:
 				(proyectiles if proyectiles != null else get_parent()).add_child(espina)
 			e.st = ""
 			e.cd = rng.randf_range(2.0, 2.8)
+			Efectos.sonar(self, 500.0, 0.08, "square", 0.02, -200.0)
 	elif d < EnemyAI.THORN_RANGE and e.cd <= 0:
 		e.st = "w"
 		e.t = 0.0
 
 
-## Combat.hit_enemy() sin aves ni estados: daño (crítico x2 según run.crit), destello y
-## empujón. Devuelve el daño hecho.
-func recibir_golpe(base: float, empujon: Vector2) -> int:
+## Combat.hit_enemy(): daño (crítico x2 según run.crit, marca), destello, empujón,
+## número flotante, sonido, veneno y quemadura con dardos ("d"), sangrado con el
+## Nanki ("n"). Devuelve el daño hecho.
+func recibir_golpe(
+	base: float, empujon: Vector2, fuente: String = "d", _veneno: bool = false
+) -> int:
 	var e: Enemy = datos
 	if e.dead:
 		return 0
-	var crit: bool = run != null and rng.randf() < run.crit
+	var marca: bool = e.mark > 0
+	var crit_extra: float = Combat.MARK_CRIT_BONUS if marca else 0.0
+	var crit: bool = run != null and rng.randf() < run.crit + crit_extra
 	var mult: float = (run.dmg if run != null else 1.0) * (Combat.CRIT_MULT if crit else 1.0)
+	mult *= Combat.MARK_DAMAGE_MULT if marca else 1.0
 	var dmg: int = maxi(1, GameRng.js_round(base * mult))
 	e.hp -= dmg
 	e.flash = Combat.ENEMY_FLASH
@@ -163,15 +174,74 @@ func recibir_golpe(base: float, empujon: Vector2) -> int:
 	if fx != null:
 		var color: Color = Combat.COLOR_GOLD if crit else Combat.COLOR_HIT
 		fx.texto(str(dmg) + ("!" if crit else ""), color, global_position - Vector2(0, 18))
+		if crit:
+			fx.ev.hit_stop(GameClock.HIT_STOP_CRIT)
+			fx.sacudir(2.0)
+			fx.tono(1200.0, 0.08, "square", 0.02, 400.0)
+		if fuente == "n":
+			fx.ev.hit_stop(GameClock.HIT_STOP_NANKI)
 		var sangre: Color = Color("#5a8a3a") if e.kind == "espinero" else Color("#3a2050")
 		fx.rafaga(4, sangre, global_position - Vector2(0, 6), 60.0)
-		if crit:
-			fx.sacudir(2.0)
+		fx.tono(rng.randf_range(260.0, 340.0), 0.05, "square", 0.018, -120.0)
+	if run != null and fuente == "d":
+		e.poison_t = Combat.POISON_SECONDS if run.poison > 0 else e.poison_t
+		e.burn_t = Combat.BURN_SECONDS if run.burn > 0 else e.burn_t
+	if run != null and fuente == "n":
+		e.bleed_t = Combat.BLEED_SECONDS if run.bleed > 0 else e.bleed_t
 	if e.hp <= 0:
-		e.dead = true
-		murio.emit(self)
-		queue_free()
+		morir()
 	return dmg
+
+
+## Combat.kill(): experiencia, nubes de humo y ruido.
+func morir() -> void:
+	var e: Enemy = datos
+	if e.dead:
+		return
+	e.dead = true
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if run != null:
+		run.kills += 1
+	if fx != null:
+		var xp: float = (
+			(Combat.EXP_BY_KIND.get(e.kind, 0) as int) * (Combat.ELITE_EXP_MULT if e.elite else 1.0)
+		)
+		fx.ev.emit_event("exp", [GameRng.js_round(xp)])
+		fx.rafaga(14, Color("#1a1024"), global_position - Vector2(0, 6), 90.0)
+		fx.rafaga(6, Color("#8a5ad0"), global_position - Vector2(0, 6), 120.0)
+		fx.ruido(0.2, 400.0, 2.0, 0.04)
+	murio.emit(self)
+	queue_free()
+
+
+## Combat.step_dot(): veneno, sangrado y quemadura cada 0,5 s.
+func _danos_en_el_tiempo(dt: float) -> void:
+	var e: Enemy = datos
+	if e.poison_t <= 0 and e.bleed_t <= 0 and e.burn_t <= 0:
+		return
+	e.dot += dt
+	if e.dot >= Combat.DOT_EVERY:
+		e.dot = 0.0
+		if e.poison_t > 0:
+			_dano_lento(1.5 + 1.5 * run.poison, Combat.COLOR_POISON)
+		if e.bleed_t > 0:
+			_dano_lento(4.0, Combat.COLOR_BLEED)
+		if e.burn_t > 0:
+			_dano_lento(4.0, Combat.COLOR_BURN)
+	e.poison_t -= dt
+	e.bleed_t -= dt
+	e.burn_t -= dt
+
+
+func _dano_lento(d: float, color: Color) -> void:
+	if datos.dead:
+		return
+	datos.hp -= d
+	var fx: Efectos = Efectos.de(self)
+	if fx != null:
+		fx.texto(str(GameRng.js_round(d)), color, global_position - Vector2(0, 14))
+	if datos.hp <= 0:
+		morir()
 
 
 ## EnemyAI._lazo(): ronda su pluma y persigue a Etsa si se acerca (más lejos si sopla).

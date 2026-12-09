@@ -7,7 +7,7 @@ func test_terreno_tiene_paredes_agua_y_barro() -> void:
 	mapa.set_tile(0, 0, 3)
 	mapa.set_tile(1, 0, 2)
 	mapa.set_tile(2, 0, 10)
-	var capa: TileMapLayer = auto_free(NivelPrueba.crear_terreno(mapa))
+	var capa: TileMapLayer = auto_free(Terreno.crear(mapa))
 	var pared: TileData = capa.get_cell_tile_data(Vector2i(0, 0))
 	assert_int(pared.get_collision_polygons_count(0)).is_equal(1)
 	assert_float(capa.get_cell_tile_data(Vector2i(1, 0)).get_custom_data("velocidad")).is_equal(
@@ -31,10 +31,11 @@ func test_etsa_es_un_character_body_con_colision_y_sprite() -> void:
 	)
 
 
-func _nivel(con_enemigos: bool) -> NivelPrueba:
+func _nivel(con_enemigos: bool, con_pantallas: bool = false) -> NivelPrueba:
 	var escena: PackedScene = load("res://src/nodes/nivel_prueba.tscn")
 	var nivel: NivelPrueba = auto_free(escena.instantiate()) as NivelPrueba
 	nivel.con_enemigos = con_enemigos
+	nivel.con_pantallas = con_pantallas
 	add_child(nivel)
 	return nivel
 
@@ -149,7 +150,9 @@ func test_soplar_las_plumas_abre_la_salida_y_termina_la_etapa() -> void:
 	for p: Node in plumas:
 		(p as Pluma).revivir()
 	assert_bool(nivel.salida.abierta).is_true()
-	assert_int(nivel.run.revived).is_equal(revividas + plumas.size())
+	# La última pluma de la 4.1 cuenta un ave más (Stages.CUTF), como el juego.
+	var extra: int = Stages.CUTF.get(nivel.layout.stage_id, 0)
+	assert_int(nivel.run.revived).is_equal(revividas + plumas.size() + extra)
 	nivel.etsa.global_position = nivel.salida.global_position
 	await _cuadros(5)
 	assert_bool(nivel.superada).is_true()
@@ -244,4 +247,39 @@ func test_soplar_con_e_y_comer_con_r() -> void:
 	assert_float(nivel.run.hp).is_equal(50.0 + Mechanisms.EAT_HEAL)
 	assert_int(nivel.run.cht).is_equal(0)
 	assert_bool(etsa.comer()).is_false()
+	remove_child(nivel)
+
+
+func test_la_paloma_cura_abre_camino_y_gasta_una_llamada() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var llamadas: int = nivel.run.dove
+	nivel.run.hp = 40.0
+	LlamadaPaloma.llamar(nivel)
+	assert_int(nivel.run.dove).is_equal(llamadas - 1)
+	assert_float(nivel.run.hp).is_greater(40.0)
+	assert_int(nivel.camino.size()).is_greater(0)
+	assert_float(nivel.paloma_t).is_equal(BirdSystem.DOVE_REVEAL)
+	remove_child(nivel)
+
+
+func test_revivir_da_experiencia_y_suena() -> void:
+	var nivel: NivelPrueba = _nivel(false)
+	var exp_antes: int = nivel.run.exp
+	var tonos: Array[String] = []
+	nivel.efectos.ev.event.connect(func(t: String, _a: Array) -> void: tonos.append(t))
+	(get_tree().get_nodes_in_group("plumas")[0] as Pluma).revivir()
+	assert_int(nivel.run.exp).is_greater(exp_antes)
+	assert_bool(tonos.has("tone")).is_true()
+	remove_child(nivel)
+
+
+func test_una_capa_del_flujo_pausa_el_mundo() -> void:
+	var nivel: NivelPrueba = _nivel(false, true)
+	# Al empezar se abre el códice de la paloma: el mundo se detiene.
+	await _cuadros(3)
+	assert_str(nivel.flow.overlay).is_equal("codex")
+	assert_bool(nivel.mundo_activo).is_false()
+	nivel.flow.overlay = ""
+	await _cuadros(3)
+	assert_bool(nivel.mundo_activo).is_true()
 	remove_child(nivel)

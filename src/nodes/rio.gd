@@ -88,6 +88,7 @@ func caer() -> void:
 	var fx: Efectos = Efectos.de(self)
 	if fx != null:
 		fx.rafaga(14, River.COLOR_WATER if agua else River.COLOR_EARTH, p - Vector2(0, 4), 70.0)
+		fx.ruido(0.3, 800.0 if agua else 200.0, 1.0, 0.05)
 	etsa.inv = 0.0
 	etsa.soplando = false
 	var run: RunState = etsa.run

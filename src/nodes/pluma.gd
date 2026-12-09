@@ -33,7 +33,12 @@ func soplar(dt: float) -> void:
 	if hecha:
 		return
 	_soplada = true
+	var antes: float = progreso
 	progreso = minf(1.0, progreso + dt / BirdSystem.BLOW_SECONDS)
+	var pasos: float = BirdSystem.BLOW_STEPS
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if fx != null and floori(progreso * pasos) != floori(antes * pasos):
+		fx.ruido(0.2, 900.0 + progreso * 900.0, 1.2, 0.04)
 	if progreso >= 1.0:
 		revivir()
 
@@ -46,16 +51,27 @@ func revivir() -> void:
 	if fx != null:
 		fx.revivir(especie, global_position)
 		fx.sacudir(3.0)
+		BirdSystem.chirp(fx.ev, especie)
 	revivida.emit(self)
 	queue_redraw()
 
 
+## BirdSystem._is_new_species(): un ave de la etapa que Etsa aún no tiene.
+func es_especie_nueva(run: RunState, etapa_id: String) -> bool:
+	var nuevas: Array = LevelLayout.stage_info(etapa_id).get("sp", [])
+	return (
+		not BirdSystem.PLAIN_NAMES.has(especie)
+		and nuevas.has(especie)
+		and not run.has_bird(especie)
+	)
+
+
 ## Mensaje al revivir (BirdSystem._revive_message).
-func mensaje(run: RunState) -> String:
+func mensaje(run: RunState, etapa_id: String = "b1") -> String:
 	if BirdSystem.PLAIN_NAMES.has(especie) or not Birds.AB.has(especie):
 		return "¡Un %s vuelve a volar!" % especie
 	var ab: Dictionary = Birds.AB[especie]
-	if not run.has_bird(especie):
+	if es_especie_nueva(run, etapa_id):
 		return "¡%s revivió! Al final del nivel te dará: %s" % [ab["n"], ab["a"]]
 	return "¡Un %s vuelve a volar!" % (ab["n"] as String).to_lower()
 

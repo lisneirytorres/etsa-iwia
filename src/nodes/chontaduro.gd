@@ -20,7 +20,9 @@ func _al_tocar(cuerpo: Node2D) -> void:
 		(cuerpo as EtsaBody).run.cht += 1
 		var fx: Efectos = Efectos.de(self)
 		if fx != null:
-			fx.texto("+1 chontaduro", Mechanisms.COLOR_HARVEST, global_position - Vector2(0, 12))
+			fx.tono(880.0, 0.08, "sine", 0.04, 300.0)
+			fx.ev.emit_event("codex", ["chonta"])
+			fx.ev.emit_event("cht_show", [Mechanisms.SHOW_AFTER_PICK])
 		queue_free()
 
 

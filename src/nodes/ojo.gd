@@ -34,6 +34,8 @@ func activar() -> void:
 	if fx != null:
 		fx.rafaga(16, Mechanisms.COLOR_EYE, global_position - Vector2(0, 8), 80.0)
 		fx.sacudir(3.0)
+		fx.tono(660.0, 0.15, "triangle", 0.05, 0.0)
+		fx.tono(990.0, 0.3, "triangle", 0.05, 0.0, 0.12)
 	activado.emit()
 
 

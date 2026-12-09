@@ -14,6 +14,8 @@ var particulas := ParticlePool.new()
 var textos: FloatTextPool
 var temblor: ScreenShake
 var rng := GameRng.new()
+## Sonidos (tone, noise, thud) para el Synth del nivel, igual que en el juego actual.
+var ev := GameEvents.new()
 ## {"pos", "r", "t", "max"}: max < 0 anillo que crece; > 0 aviso rojo de aparición.
 var avisos: Array[Dictionary] = []
 ## {"k", "pos", "vel", "t"}: aves revividas que se van volando.
@@ -159,3 +161,35 @@ func _dibujar_avisos(g: Gfx) -> void:
 				p.x + cos(ang) * (10 + r * k2),
 				p.y - 8 + sin(ang) * (8 + r * 0.7 * k2)
 			)
+
+
+## Sonidos del juego actual (GameEvents): los toca el Synth del nivel.
+func tono(
+	freq: float, dur: float, onda: String, vol: float, desliz: float, retraso: float = 0.0
+) -> void:
+	ev.tone(freq, dur, onda, vol, desliz, retraso)
+
+
+func ruido(dur: float, freq: float, q: float, vol: float, retraso: float = 0.0) -> void:
+	ev.emit_event("noise", [dur, freq, q, vol, retraso])
+
+
+func golpe_sordo(v: float) -> void:
+	ev.emit_event("thud", [v])
+
+
+## Para nodos que pueden estar fuera del nivel (pruebas): no hace nada sin Efectos.
+static func sonar(
+	nodo: Node,
+	freq: float,
+	dur: float,
+	onda: String,
+	vol: float,
+	desliz: float,
+	retraso: float = 0.0
+) -> void:
+	if not nodo.is_inside_tree():
+		return
+	var fx: Efectos = de(nodo)
+	if fx != null:
+		fx.tono(freq, dur, onda, vol, desliz, retraso)

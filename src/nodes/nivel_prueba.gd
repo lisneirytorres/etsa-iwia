@@ -1,21 +1,18 @@
 class_name NivelPrueba
 extends Node2D
-## La etapa 4.1 (Baja: Río crecido) con nodos de Godot (fases 1, 2 y 3). Genera el mapa con
-## el mismo código del juego (LevelLayout), lo pinta igual (MapPainter) y lo arma con nodos:
+## La etapa 4.1 (Baja: Río crecido) con nodos de Godot. Genera el mapa con el mismo código
+## del juego (LevelLayout), lo pinta igual (MapPainter) y lo arma con nodos:
 ## - "Terreno": TileMapLayer con colisiones en paredes, dato "velocidad" en agua y barro y
 ##   casillas de caída que solo frenan a los enemigos.
 ## - "Rio": troncos y canoas que bajan con la corriente; caer al agua.
-## - "Objetos": plumas, salida, ojo de piedra, cofre, palanca, chontaduros, emboscada.
-## - "Actores": Etsa y enemigos ordenados por profundidad.
+## - "Objetos": plumas, salida, ojo de piedra, chontaduros, emboscada.
+## - "Actores": Etsa, enemigos, cofre y palanca ordenados por profundidad.
 ## - "Copas": copas de árboles y palmeras por encima de los personajes.
-## - "Efectos" y "HUD".
+## - "Efectos" (partículas, textos, temblor y sonidos), "Synth" (sonido y música) y "HUD".
+## El flujo (pausa, derrota, subir de nivel, códice) es el GameFlow del juego actual, con
+## la misma entrada (InputRouter) y la misma pausa al golpear (GameClock).
 ## Se abre con F6; el juego actual (main.tscn) no lo usa.
 
-## Celdas del atlas de Terreno.
-const CELDA_PARED := Vector2i(0, 0)
-const CELDA_AGUA := Vector2i(1, 0)
-const CELDA_BARRO := Vector2i(2, 0)
-const CELDA_CAIDA := Vector2i(3, 0)
 const TS: int = TileMapData.TS
 const ESCENA_ENEMIGO: String = "res://assets/personajes/enemigo/enemigo.tscn"
 const ESCENA_PLUMA: String = "res://assets/nivel/pluma.tscn"
@@ -33,6 +30,8 @@ const SEGUNDOS_REINICIO: float = 3.0
 @export var semilla: int = 1
 ## Colocar los enemigos de la etapa (los lazo que cuidan las plumas incluidos).
 @export var con_enemigos: bool = true
+## Pausa, derrota, subir de nivel, códice y pausa al golpear (las pruebas lo apagan).
+@export var con_pantallas: bool = true
 
 var layout: LevelLayout
 var rng: GameRng
@@ -46,10 +45,38 @@ var salida: Salida
 var emboscada: Emboscada
 ## La etapa terminó (Etsa llegó a la salida).
 var superada: bool = false
+## Sonido y música del juego actual (src/audio/synth.gd).
+var synth: Synth
+## Flujo del juego actual: capas de pausa, derrota, mejora y códice.
+var flow: GameFlow
+var router := InputRouter.new()
+var reloj := GameClock.new()
+## Entrada del cuadro (la lee Etsa).
+var entrada: InputFrame = InputFrame.new()
+## Tiempo de la etapa (sT del juego).
+var s_t: float = 0.0
+## Aviso de arriba (say) y cartel grande de la región.
+var aviso: String = ""
+var aviso_t: float = 0.0
+var cartel: String = ""
+var cartel_t: float = 0.0
+var zona_nombre: String = ""
+var zona_t: float = 0.0
+## Muestra el contador de chontaduros (Mechanisms.cht_show).
+var chonta_t: float = 0.0
+## Llamada a Yápankam: tiempo de la revelación y camino abierto.
+var paloma_t: float = 0.0
+var camino: Array[Vector2] = []
+var mundo_activo: bool = true
 
-var _mensaje_t: float = 0.0
-var _zona_t: float = 0.0
 var _fin_t: float = 0.0
+var _consejo_t: float = -1.0
+var _dash_aviso_en: float = -99.0
+var _refuerzo_t: float = Enemies.FIRST_SPAWN_AT
+var _mundo_enemigos: EnemyWorld
+var _buscador: Enemies
+## Jugador del juego actual que pide Progression.choose() (la mejora "ammo" suma aquí).
+var _jugador := Player.new()
 
 @onready var fondo: Sprite2D = $Fondo
 @onready var rio: Rio = $Rio
@@ -60,9 +87,7 @@ var _fin_t: float = 0.0
 @onready var proyectiles: Node2D = $Proyectiles
 @onready var copas: Copas = $Copas
 @onready var efectos: Efectos = $Efectos
-@onready var estado: Label = $HUD/Estado
-@onready var mensaje: Label = $HUD/Mensaje
-@onready var zona: Label = $HUD/Zona
+@onready var pantalla: Pantalla = $HUD/Pantalla
 
 
 func _ready() -> void:
@@ -80,11 +105,20 @@ func _ready() -> void:
 	var id: String = info["id"]
 	reg = info.get("reg", 0)
 	run = GameFlow.preset(etapa)
+	flow = GameFlow.new(efectos.ev, rng, false)
+	flow.run = run
+	flow.checkpoint = run.snapshot()
+	flow.stage_index = etapa
+	flow.scene = "top"
+	_jugador.ammo = 0
+	flow.player = _jugador
+	flow.stage_started.connect(func(_i: int) -> void: reiniciar())
+	efectos.ev.event.connect(_al_evento)
 	layout = LevelLayout.build(id, run, rng)
 	var mapa: TileMapData = layout.map
 	pintor = MapPainter.new(mapa, id, reg)
 	fondo.texture = ImageTexture.create_from_image(pintor.map_img)
-	terreno = crear_terreno(mapa)
+	terreno = Terreno.crear(mapa)
 	add_child(terreno)
 	move_child(terreno, fondo.get_index() + 1)
 	var margen: float = EnemyAI.FLY_MARGIN
@@ -95,23 +129,50 @@ func _ready() -> void:
 	etsa.municion = run.ammo_max
 	etsa.recarga_manual = Combat.manual_reload(id)
 	etsa.proyectiles = proyectiles
-	etsa.murio.connect(_al_morir_etsa)
+	etsa.entrada = entrada
 	etsa.interactua.connect(_al_interactuar)
 	etsa.dice.connect(decir)
 	camara.limit_right = mapa.width * TS
 	camara.limit_bottom = mapa.height * TS
 	camara.reset_smoothing()
 	efectos.camara = camara
+	synth = Synth.new()
+	synth.name = "Synth"
+	add_child(synth)
+	synth.attach(efectos.ev)
 	rio.preparar(layout, etsa)
 	rio.zona.connect(_al_entrar_zona)
 	copas.preparar(pintor, reg, mapa.width, etsa)
+	_mundo_enemigos = EnemyWorld.new()
+	_mundo_enemigos.map = layout.map
+	_mundo_enemigos.rng = rng
+	_mundo_enemigos.player = Player.new()
+	_mundo_enemigos.player.pos = layout.player_start
+	_buscador = Enemies.new(_mundo_enemigos)
 	colocar_objetos()
 	if con_enemigos:
 		colocar_enemigos()
-	var lv: Dictionary = Stages.LV.get(id, {})
-	decir("%s — sopla %d plumas" % [info["n"], layout.feathers.size()], 3.0)
-	if lv.has("tk"):
-		get_tree().create_timer(3.3).timeout.connect(decir.bind(lv["tk"] as String, 3.0))
+	_entrada_a_la_etapa(id)
+
+
+## StageIntro.begin() y BirdSystem.begin_stage(): cartel "AMAZONÍA BAJA", aviso con las
+## plumas, consejo a los 3,3 s y fichas del códice de la paloma y las aves.
+func _entrada_a_la_etapa(id: String) -> void:
+	var tarjeta: String = StageIntro.BIG_CARDS.get(id, "")
+	if not tarjeta.is_empty():
+		cartel = tarjeta
+		cartel_t = StageIntro.BIG_CARD_SECONDS
+	var re := RegEx.create_from_string("^[0-9.]+ ")
+	var nombre: String = re.sub(Stages.LIST[etapa]["n"] as String, "")
+	var texto: String = "%s — sopla %d plumas" % [nombre, Stages.LCF[id]["n"]]
+	if Combat.manual_reload(id):
+		texto += " · C: recargar"
+	decir(texto, Tuning.TOAST_MAX_SECONDS)
+	_consejo_t = StageIntro.TIP_DELAY if Stages.LV.has(id) else -1.0
+	if run.has_amulet():
+		efectos.ev.emit_event("codex", ["paloma"])
+	if run.birds.size() > 0:
+		efectos.ev.emit_event("codex", ["aves"])
 
 
 ## Plumas, salida, ojo de piedra, cofre, palanca y emboscada de LevelLayout.
@@ -151,19 +212,11 @@ func colocar_objetos() -> void:
 ## alrededor de cada pluma (Stages.LZ).
 func colocar_enemigos() -> void:
 	var lc: Dictionary = Stages.LCF[layout.stage_id]
-	var mundo := EnemyWorld.new()
-	mundo.map = layout.map
-	mundo.rng = rng
-	mundo.player = Player.new()
-	mundo.player.pos = layout.player_start
-	var buscador := Enemies.new(mundo)
-	var mezcla: Array = lc["mix"]
 	for i: int in lc["n0"] as int:
-		var lugar: Array = buscador.free_spot(Enemies.INITIAL_MIN, Enemies.INITIAL_MAX)
+		var lugar: Array = _buscador.free_spot(Enemies.INITIAL_MIN, Enemies.INITIAL_MAX)
 		if lugar.is_empty():
 			continue
-		var tipo: String = mezcla[rng.pick_index(mezcla.size())]
-		agregar_enemigo(Enemy.make(tipo, lugar[0] as Vector2, etapa, reg, rng))
+		agregar_enemigo(Enemy.make(_tipo_al_azar(), lugar[0] as Vector2, etapa, reg, rng))
 	var nz: int = Stages.LZ.get(layout.stage_id, 0)
 	for fi: int in layout.feathers.size():
 		var f: Vector2 = layout.feathers[fi]["pos"]
@@ -174,6 +227,11 @@ func colocar_enemigos() -> void:
 			e.ph = (k + fi) % 3
 			e.t = k * 1.3
 			agregar_enemigo(e)
+
+
+func _tipo_al_azar() -> String:
+	var mezcla: Array = Stages.LCF[layout.stage_id]["mix"]
+	return mezcla[rng.pick_index(mezcla.size())]
 
 
 func agregar_enemigo(datos: Enemy) -> EnemigoBody:
@@ -191,6 +249,31 @@ func agregar_enemigo(datos: Enemy) -> EnemigoBody:
 	return e
 
 
+## Enemies._reinforce(): cada 6 s llega un enemigo si hay menos del tope (no con la
+## salida abierta ni durante la emboscada).
+func _refuerzos(dt: float) -> void:
+	var lc: Dictionary = Stages.LCF[layout.stage_id]
+	if not con_enemigos or (lc["cap"] as int) <= 0 or salida.abierta or emboscada.activa():
+		return
+	_refuerzo_t -= dt
+	if _refuerzo_t > 0:
+		return
+	_refuerzo_t = lc["rate"]
+	var vivos: int = 0
+	for nodo: Node in get_tree().get_nodes_in_group("enemigos"):
+		if (nodo as EnemigoBody).datos.kind != "lazo":
+			vivos += 1
+	if vivos >= (lc["cap"] as int):
+		return
+	_mundo_enemigos.player.pos = etsa.global_position
+	var lugar: Array = _buscador.free_spot(Enemies.REINFORCE_MIN, Enemies.REINFORCE_MAX)
+	if lugar.is_empty():
+		return
+	var en: Vector2 = lugar[0]
+	agregar_enemigo(Enemy.make(_tipo_al_azar(), en, etapa, reg, rng))
+	efectos.rafaga(10, Enemies.SPAWN_CLOUD, en - Vector2(0, 6), 50.0)
+
+
 ## Mechanisms.on_enemy_killed(): a veces queda un chontaduro.
 func _al_morir_enemigo(e: EnemigoBody) -> void:
 	if rng.randf() < Mechanisms.DROP_CHANCE:
@@ -203,12 +286,12 @@ func soltar_chontaduro(pos: Vector2) -> void:
 	objetos.add_child(c)
 
 
-## Casillas del mapa que cambiaron (ojo, palanca, emboscada): Terreno, fondo y copas.
+## Casillas del mapa que cambiaron (ojo, palanca, emboscada, paloma): Terreno, fondo y copas.
 func repintar(ids: PackedInt32Array) -> void:
 	var mapa: TileMapData = layout.map
 	for id: int in ids:
 		var celda := Vector2i(id % mapa.width, id / mapa.width)
-		var atlas: Vector2i = celda_de(mapa.tiles[id])
+		var atlas: Vector2i = Terreno.celda_de(mapa.tiles[id])
 		if atlas.x < 0:
 			terreno.erase_cell(celda)
 		else:
@@ -218,10 +301,33 @@ func repintar(ids: PackedInt32Array) -> void:
 	copas.repintar(mapa, ids)
 
 
-## Mensaje arriba de la pantalla (say del juego).
+## Aviso arriba de la pantalla (say del juego, como mucho 3,2 s).
 func decir(texto: String, segundos: float) -> void:
-	mensaje.text = texto
-	_mensaje_t = minf(segundos, 3.2)
+	aviso = texto
+	aviso_t = minf(segundos, StageWorld.SAY_MAX)
+
+
+## Eventos del juego actual que pide el flujo (Progression.choose dice la mejora, etc.).
+func _al_evento(tipo: String, args: Array) -> void:
+	match tipo:
+		"say":
+			decir(args[0] as String, args[1] as float)
+		"hit_stop":
+			if con_pantallas:
+				reloj.request_hit_stop(args[0] as float)
+		"cht_show":
+			chonta_t = maxf(chonta_t, args[0] as float)
+		"fullscreen":
+			var completa: bool = (
+				DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			)
+			DisplayServer.window_set_mode(
+				(
+					DisplayServer.WINDOW_MODE_WINDOWED
+					if completa
+					else DisplayServer.WINDOW_MODE_FULLSCREEN
+				)
+			)
 
 
 func ojo_pendiente() -> bool:
@@ -252,8 +358,12 @@ func usar(npc: Npc) -> void:
 	if npc.tipo == "cofre":
 		npc.visto = true
 		run.cht += Mechanisms.CHEST_CHT
+		chonta_t = Mechanisms.SHOW_AFTER_GIFT
+		efectos.ev.emit_event("exp", [Mechanisms.CHEST_EXP])
 		efectos.rafaga(16, Mechanisms.COLOR_GOLD, npc.global_position - Vector2(0, 6), 80.0)
-		decir("¡Cofre secreto! +3 chontaduros", 2.6)
+		efectos.tono(523.0, 0.12, "triangle", 0.05, 0.0)
+		efectos.tono(784.0, 0.2, "triangle", 0.05, 0.0, 0.1)
+		decir("¡Cofre secreto! +3 chontaduros y 25 EXP", 2.6)
 	elif npc.tipo == "palanca":
 		var gen: MapGenResult = layout.gen
 		for i: int in gen.shortcut_gates:
@@ -261,6 +371,8 @@ func usar(npc: Npc) -> void:
 			var en := Vector2((i % layout.map.width) * TS + 8, (i / layout.map.width) * TS + 8)
 			efectos.rafaga(3, Color("#c9a060"), en, 50.0)
 		repintar(gen.shortcut_gates)
+		efectos.tono(220.0, 0.3, "square", 0.04, -80.0)
+		efectos.golpe_sordo(0.07)
 		efectos.sacudir(5.0)
 		decir(Mechanisms.SHORTCUT_SAY.get("rio", Mechanisms.SHORTCUT_SAY_DEFAULT) as String, 3.0)
 
@@ -274,14 +386,21 @@ func _al_activar_ojo() -> void:
 	decir("¡Le diste al ojo de piedra! Las espinas del paso secreto se abrieron", 3.0)
 
 
-## BirdSystem.revive(): con todas las plumas se abre la salida.
+## BirdSystem.revive(): experiencia, nota y, con todas las plumas, se abre la salida.
 func _al_revivir(pluma: Pluma) -> void:
 	run.revived += 1
-	decir(pluma.mensaje(run), 2.6)
+	efectos.ev.emit_event("exp", [BirdSystem.REVIVE_EXP])
+	var extra: int = Stages.CUTF.get(layout.stage_id, 0)
+	if extra > 0 and plumas_pendientes() == 0:
+		run.revived += extra
+		efectos.ev.emit_event("exp", [BirdSystem.REVIVE_EXP * extra])
+	efectos.tono((Tuning.PEN[run.revived % 8] as float) * 2.0, 0.6, "sine", 0.04, 0.0, 0.1)
+	var nueva: bool = pluma.es_especie_nueva(run, layout.stage_id)
+	decir(pluma.mensaje(run, layout.stage_id), Tuning.NEW_SPECIES_TOAST_SECONDS if nueva else 2.0)
 	if plumas_pendientes() == 0 and not salida.abierta:
 		salida.abrir()
-		get_tree().create_timer(BirdSystem.EXIT_SAY_DELAY).timeout.connect(
-			decir.bind(BirdSystem.EXIT_SAY, 3.2)
+		get_tree().create_timer(BirdSystem.EXIT_SAY_DELAY, false).timeout.connect(
+			decir.bind(BirdSystem.EXIT_SAY, Tuning.TOAST_MAX_SECONDS)
 		)
 
 
@@ -296,14 +415,16 @@ func plumas_pendientes() -> int:
 func _al_salir() -> void:
 	superada = true
 	_fin_t = SEGUNDOS_REINICIO
+	efectos.tono(523.0, 0.3, "triangle", 0.05, 0.0)
+	efectos.tono(784.0, 0.4, "triangle", 0.05, 0.0, 0.15)
 	decir("¡Etapa superada!", SEGUNDOS_REINICIO)
 	efectos.rafaga(30, TopView.C_GOLD, etsa.global_position - Vector2(0, 12), 90.0)
 	etsa.set_physics_process(false)
 
 
 func _al_entrar_zona(nombre: String) -> void:
-	zona.text = "· " + nombre + " ·"
-	_zona_t = River.ZONE_SECONDS
+	zona_nombre = nombre
+	zona_t = River.ZONE_SECONDS
 
 
 ## Pista sobre Etsa (Mechanisms.hint).
@@ -339,99 +460,96 @@ func objetivo() -> Variant:
 	return mejor
 
 
-func texto_estado() -> String:
-	var arma: String = "Cerbatana %d/%d" % [etsa.municion, run.ammo_max]
-	if etsa.arma == 1:
-		arma = "Nanki"
-	var plumas: String = "¡A la salida!"
-	if not salida.abierta:
-		var total: int = layout.feathers.size()
-		plumas = "Plumas %d/%d" % [total - plumas_pendientes(), total]
-	return "Vida %d/%d  %s  Chonta %d  %s" % [run.hp, run.max_hp, arma, run.cht, plumas]
+## Teclado y ratón al InputRouter del juego (game.gd: _unhandled_input). El audio
+## empieza con la primera tecla o clic (ensureAudio).
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventKey or evento is InputEventMouseButton:
+		synth.unlock()
+	if evento is InputEventMouse:
+		var pos: Vector2 = (evento as InputEventMouse).position
+		if evento is InputEventMouseMotion:
+			router.mouse_motion(pos)
+			return
+		if evento is InputEventMouseButton and (evento as InputEventMouseButton).pressed:
+			router.mouse_motion(pos)
+	KeyCodes.feed(router, evento)
+
+
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		router.focus_lost()
+
+
+## Un cuadro: entrada, flujo (capas y pausa al golpear) y, si toca, el mundo.
+func _physics_process(delta: float) -> void:
+	var dt: float = reloj.consume(delta) if con_pantallas else delta
+	var f: InputFrame = router.build_frame(maxf(dt, 0.0))
+	router.end_frame()
+	if f.click:
+		f.button = pantalla.boton_en(f.mouse_pos)
+	var avanza: bool = dt > 0.0
+	if con_pantallas:
+		avanza = flow.update(dt, f) and dt > 0.0 and not superada
+		if flow.scene != "top":
+			reiniciar()
+			return
+	if not con_pantallas or avanza:
+		entrada = f
+	else:
+		entrada = InputFrame.new()
+	etsa.entrada = entrada
+	_activar_mundo(avanza or not con_pantallas)
+	if avanza or not con_pantallas:
+		_paso_del_mundo(dt if con_pantallas else delta, f)
+	if _jugador.ammo != 0:
+		etsa.municion += _jugador.ammo
+		_jugador.ammo = 0
+
+
+func _paso_del_mundo(dt: float, f: InputFrame) -> void:
+	s_t += dt
+	run.add_time(dt)
+	paloma_t = maxf(0.0, paloma_t - dt)
+	if _consejo_t >= 0.0:
+		_consejo_t -= dt
+		if _consejo_t < 0.0:
+			decir(Stages.LV[layout.stage_id]["tk"] as String, Tuning.TOAST_MAX_SECONDS)
+	if (
+		f.dash
+		and not run.has_bird("ermitano")
+		and s_t - _dash_aviso_en > StageWorld.DASH_HINT_EVERY
+	):
+		_dash_aviso_en = s_t
+		decir(StageWorld.DASH_HINT, 2.2)
+	if f.call_dove:
+		LlamadaPaloma.llamar(self)
+	_refuerzos(dt)
+
+
+## Pausa del mundo durante las capas y la pausa al golpear (los efectos siguen).
+func _activar_mundo(activo: bool) -> void:
+	if activo == mundo_activo:
+		return
+	mundo_activo = activo
+	var modo: ProcessMode = Node.PROCESS_MODE_INHERIT if activo else Node.PROCESS_MODE_DISABLED
+	for nodo: Node in [rio, objetos, actores, proyectiles, copas]:
+		nodo.process_mode = modo
 
 
 func _process(dt: float) -> void:
-	_mensaje_t -= dt
-	_zona_t -= dt
-	mensaje.visible = _mensaje_t > 0.0
-	zona.visible = _zona_t > 0.0
-	zona.modulate.a = clampf(_zona_t / 0.5, 0, 1)
-	zona.position.y = 40.0 if mensaje.visible else 17.0
-	estado.text = texto_estado()
+	synth.music(dt, "top", reg, run.revived, run.birds)
+	aviso_t -= dt
+	cartel_t -= dt
+	zona_t -= dt
+	chonta_t -= dt
 	if superada:
 		_fin_t -= dt
 		if _fin_t <= 0.0:
 			superada = false
-			get_tree().call_deferred("reload_current_scene")
+			reiniciar()
 
 
-func _al_morir_etsa() -> void:
+## Volver a empezar la etapa (Reiniciar, derrota o al terminar).
+func reiniciar() -> void:
+	set_physics_process(false)
 	get_tree().call_deferred("reload_current_scene")
-
-
-## Celda del atlas para una casilla del mapa (-1 = ninguna).
-static func celda_de(t: int) -> Vector2i:
-	if TileMapData.is_solid_tile(t):
-		return CELDA_PARED
-	if t == 2:
-		return CELDA_AGUA
-	if t == 10:
-		return CELDA_BARRO
-	if t == 8 or t == 9:
-		return CELDA_CAIDA
-	return Vector2i(-1, -1)
-
-
-## TileMapLayer invisible con paredes (colisión para todos), agua y barro (dato
-## "velocidad") y casillas de caída (colisión solo para enemigos).
-## Rodea el mapa de paredes: fuera del mapa todo es sólido, como en TileMapData.
-static func crear_terreno(mapa: TileMapData) -> TileMapLayer:
-	var capa := TileMapLayer.new()
-	capa.name = "Terreno"
-	capa.tile_set = crear_tile_set()
-	for y: int in range(-1, mapa.height + 1):
-		for x: int in range(-1, mapa.width + 1):
-			var atlas: Vector2i = celda_de(mapa.tile(x, y))
-			if atlas.x >= 0:
-				capa.set_cell(Vector2i(x, y), 0, atlas)
-	return capa
-
-
-static func crear_tile_set() -> TileSet:
-	var ts := TileSet.new()
-	ts.tile_size = Vector2i(TS, TS)
-	ts.add_physics_layer()
-	ts.set_physics_layer_collision_layer(0, Capas.PAREDES)
-	ts.set_physics_layer_collision_mask(0, 0)
-	ts.add_physics_layer()
-	ts.set_physics_layer_collision_layer(1, Capas.CAIDA)
-	ts.set_physics_layer_collision_mask(1, 0)
-	ts.add_custom_data_layer()
-	ts.set_custom_data_layer_name(0, "velocidad")
-	ts.set_custom_data_layer_type(0, TYPE_FLOAT)
-	var atlas := TileSetAtlasSource.new()
-	var img := Image.create_empty(TS * 4, TS, false, Image.FORMAT_RGBA8)
-	atlas.texture = ImageTexture.create_from_image(img)
-	atlas.texture_region_size = Vector2i(TS, TS)
-	ts.add_source(atlas, 0)
-	var mitad: float = TS / 2.0
-	var cuadrado := PackedVector2Array(
-		[
-			Vector2(-mitad, -mitad),
-			Vector2(mitad, -mitad),
-			Vector2(mitad, mitad),
-			Vector2(-mitad, mitad)
-		]
-	)
-	for celda: Vector2i in [CELDA_PARED, CELDA_AGUA, CELDA_BARRO, CELDA_CAIDA]:
-		atlas.create_tile(celda)
-		atlas.get_tile_data(celda, 0).set_custom_data("velocidad", 1.0)
-	var pared: TileData = atlas.get_tile_data(CELDA_PARED, 0)
-	pared.add_collision_polygon(0)
-	pared.set_collision_polygon_points(0, 0, cuadrado)
-	var caida: TileData = atlas.get_tile_data(CELDA_CAIDA, 0)
-	caida.add_collision_polygon(1)
-	caida.set_collision_polygon_points(1, 0, cuadrado)
-	atlas.get_tile_data(CELDA_AGUA, 0).set_custom_data("velocidad", Player.WATER_SPEED_MULT)
-	atlas.get_tile_data(CELDA_BARRO, 0).set_custom_data("velocidad", Player.MUD_SPEED_MULT)
-	return ts

@@ -94,6 +94,8 @@ func cerrar() -> void:
 		_pendientes.append({"pos": en, "t": t0})
 		fx.aviso(en, Ambush.TELEGRAPH_RADIUS, t0)
 	fx.sacudir(6.0)
+	fx.ruido(0.5, 300.0, 1.0, 0.06)
+	fx.tono(110.0, 0.6, "sawtooth", 0.05, 60.0)
 	nivel.decir("¡Emboscada! Las espinas cerraron la zona: vence a todos para salir", 3.0)
 	cerrada.emit()
 
@@ -105,6 +107,10 @@ func abrir() -> void:
 		nivel.layout.map.tiles[_casillas[k]] = _originales[k]
 	nivel.repintar(_casillas)
 	nivel.soltar_chontaduro(position)
-	Efectos.de(self).rafaga(20, Color("#ffd21a"), position - Vector2(0, 8), 90.0)
+	var fx: Efectos = Efectos.de(self)
+	fx.rafaga(20, Color("#ffd21a"), position - Vector2(0, 8), 90.0)
+	fx.ev.emit_event("exp", [Ambush.CLEAR_EXP])
+	fx.tono(523.0, 0.2, "triangle", 0.05, 0.0)
+	fx.tono(784.0, 0.3, "triangle", 0.05, 0.0, 0.12)
 	nivel.decir("¡Zona despejada! Las espinas se retiran", 2.6)
 	abierta.emit()
