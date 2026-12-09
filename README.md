@@ -179,7 +179,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 **Decisiones técnicas:**
 
 - **Resolución interna de 320 × 180.** En escritorio se escala por un factor entero y en táctil por uno fraccional, siempre sin suavizado.
-- **Sprites en PNG.** Los sprites de Etsa, la paloma e Iwia están en `assets/sprites/` y se editan con cualquier editor de imágenes. Cada animación es una serie `nombre_00.png`, `nombre_01.png`, etc. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
+- **Sprites en PNG y SpriteFrames.** Los sprites de Etsa, la paloma e Iwia son PNG en `assets/sprites/` y se dibujan con cualquier editor de imágenes. Cada personaje tiene un `SpriteFrames` (`etsa.tres`, `paloma.tres`, `iwia.tres`) donde se eligen en Godot los cuadros de cada animación; el juego los lee de ahí. Etsa debe tener 1, 4 y 4 cuadros, y la paloma 3 por animación; Iwia admite cualquier número. La velocidad del `SpriteFrames` no cambia el juego. `assets/vista_previa_sprites.tscn` muestra a los personajes como nodos animados (F6) y el juego no la usa. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
 - **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
 - **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
 
@@ -190,7 +190,8 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | Ruta | Contenido |
 |---|---|
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
-| `assets/sprites/` | Sprites en PNG de Etsa, la paloma (con y sin collar) e Iwia, a tamaño real. |
+| `assets/sprites/` | Sprites en PNG de Etsa, la paloma (con y sin collar) e Iwia, a tamaño real, y sus `SpriteFrames`. |
+| `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes como nodos animados. El juego no la usa. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
 | `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |

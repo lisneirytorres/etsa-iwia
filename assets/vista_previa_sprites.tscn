@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/sprites/etsa.tres" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/paloma.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/iwia.tres" id="3"]
+
+[node name="VistaPreviaSprites" type="Node2D"]
+
+[node name="Ayuda" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 1200.0
+offset_bottom = 70.0
+text = "Vista previa de sprites (F6 para verla animada). No la usa el juego: mover nodos o cambiar velocidades aquí no cambia el juego.
+Los cuadros de cada animación se editan en etsa.tres, paloma.tres e iwia.tres, y esos sí los usa el juego."
+
+[node name="EtsaQuieto" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(160, 230)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("1")
+animation = &"quieto_lado"
+autoplay = "quieto_lado"
+
+[node name="TituloEtsaQuieto" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 140.0
+offset_right = 250.0
+offset_bottom = 164.0
+text = "quieto_lado"
+horizontal_alignment = 1
+
+[node name="EtsaLado" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(360, 230)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("1")
+animation = &"caminar_lado"
+autoplay = "caminar_lado"
+
+[node name="TituloEtsaLado" type="Label" parent="."]
+offset_left = 270.0
+offset_top = 140.0
+offset_right = 450.0
+offset_bottom = 164.0
+text = "caminar_lado"
+horizontal_alignment = 1
+
+[node name="EtsaAbajo" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(560, 230)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("1")
+animation = &"caminar_abajo"
+autoplay = "caminar_abajo"
+
+[node name="TituloEtsaAbajo" type="Label" parent="."]
+offset_left = 470.0
+offset_top = 140.0
+offset_right = 650.0
+offset_bottom = 164.0
+text = "caminar_abajo"
+horizontal_alignment = 1
+
+[node name="PalomaCollar" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(800, 230)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("2")
+animation = &"con_collar"
+autoplay = "con_collar"
+
+[node name="TituloPalomaCollar" type="Label" parent="."]
+offset_left = 710.0
+offset_top = 130.0
+offset_right = 890.0
+offset_bottom = 154.0
+text = "con_collar"
+horizontal_alignment = 1
+
+[node name="PalomaSinCollar" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(1040, 230)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("2")
+animation = &"sin_collar"
+autoplay = "sin_collar"
+
+[node name="TituloPalomaSinCollar" type="Label" parent="."]
+offset_left = 950.0
+offset_top = 130.0
+offset_right = 1130.0
+offset_bottom = 154.0
+text = "sin_collar"
+horizontal_alignment = 1
+
+[node name="IwiaIdle" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(360, 530)
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("3")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="TituloIwiaIdle" type="Label" parent="."]
+offset_left = 270.0
+offset_top = 430.0
+offset_right = 450.0
+offset_bottom = 454.0
+text = "idle"
+horizontal_alignment = 1
+
+[node name="IwiaWalk" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(760, 530)
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("3")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="TituloIwiaWalk" type="Label" parent="."]
+offset_left = 670.0
+offset_top = 430.0
+offset_right = 850.0
+offset_bottom = 454.0
+text = "walk"
+horizontal_alignment = 1

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde PNG (assets/sprites/).
+## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde los SpriteFrames de assets/sprites/.
 ## No se comparan píxel por píxel con el prototipo: los PNG se pueden redibujar.
 ## Se comprueba lo que el juego necesita: cuántos cuadros hay, su tamaño, que no
 ## estén vacíos y que tengan fondo transparente.
@@ -34,9 +34,24 @@ func test_req_tec_025_dove_with_and_without_collar() -> void:
 	_assert_animation(without, 3, with_collar[0].get_size())
 
 
+## Iwia admite cualquier número de cuadros: el juego los recorre en bucle.
 func test_req_tec_025_iwia16_frames_46x53() -> void:
-	_assert_animation(PixelSpriteBuilder.iwia16_frames("idle"), 2, Vector2i(46, 53))
-	_assert_animation(PixelSpriteBuilder.iwia16_frames("walk"), 4, Vector2i(46, 53))
+	for anim: String in ["idle", "walk"]:
+		var frames: Array[Image] = PixelSpriteBuilder.iwia16_frames(anim)
+		assert_int(frames.size()).is_greater(0)
+		_assert_animation(frames, frames.size(), Vector2i(46, 53))
+
+
+## Los SpriteFrames tienen las animaciones que el juego pide, con los cuadros que espera.
+func test_req_tec_025_spriteframes_animations() -> void:
+	var etsa: SpriteFrames = load(PixelSpriteBuilder.ETSA)
+	for entry: Array in PixelSpriteBuilder.ETSA_ANIMS:
+		assert_int(etsa.get_frame_count(entry[0] as String)).is_equal(entry[1] as int)
+	var dove: SpriteFrames = load(PixelSpriteBuilder.DOVE)
+	for anim: String in ["con_collar", "sin_collar"]:
+		assert_int(dove.get_frame_count(anim)).is_equal(PixelSpriteBuilder.DOVE_COUNT)
+	var iwia: SpriteFrames = load(PixelSpriteBuilder.IWIA)
+	assert_bool(iwia.has_animation("idle") and iwia.has_animation("walk")).is_true()
 
 
 func test_white_silhouette_keeps_alpha() -> void:

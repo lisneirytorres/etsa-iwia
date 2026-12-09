@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://pndgp5d561lp" path="res://assets/sprites/iwia_idle_00.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://i72hw1tfygrm" path="res://assets/sprites/iwia_idle_01.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://43rfgsdhwyk6" path="res://assets/sprites/iwia_walk_00.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://b5bqfn3fk6d4d" path="res://assets/sprites/iwia_walk_01.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bysp7cflokc31" path="res://assets/sprites/iwia_walk_02.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dc01tjdthbuev" path="res://assets/sprites/iwia_walk_03.png" id="6"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 1.8
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 7.0
+}]

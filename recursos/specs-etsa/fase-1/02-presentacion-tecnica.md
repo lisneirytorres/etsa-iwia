@@ -307,19 +307,19 @@
 - **Fidelidad:** misma suavidad de cámara que la Page.
 
 ### REQ-TEC-025 · Sprites desde PNG
-- **EARS:** El juego deberá cargar los sprites de Etsa (9 cuadros), Yápankam (3 cuadros, con y sin collar) e Iwia v16 (2 cuadros quieto, 4 caminando, 46 × 53 px) desde los PNG de `assets/sprites/`, exportados una vez de las cadenas de píxeles y paletas `EF`/`EPAL`, `DOVE`/`DPAL` e `IW16_DAT`/`IW16_PAL` de la Page. La silueta blanca de Etsa se sigue generando por código (`whiteOf()`).
+- **EARS:** El juego deberá cargar los sprites de Etsa (9 cuadros), Yápankam (3 cuadros, con y sin collar) e Iwia v16 (quieto y caminando, 46 × 53 px) desde los recursos `SpriteFrames` de `assets/sprites/` (`etsa.tres`, `paloma.tres`, `iwia.tres`), que agrupan los PNG exportados una vez de las cadenas de píxeles y paletas `EF`/`EPAL`, `DOVE`/`DPAL` e `IW16_DAT`/`IW16_PAL` de la Page. La silueta blanca de Etsa se sigue generando por código (`whiteOf()`). La velocidad de los `SpriteFrames` no se usa: el ritmo de cada animación sigue en el código.
 - **Fuente:** `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 · **Prioridad:** Alta · **Estado:** Vigente
 - **Criterio de aceptación:**
   ```gherkin
-  Dados los PNG de assets/sprites/
+  Dados los SpriteFrames de assets/sprites/
   Cuando el juego carga las animaciones de Etsa, Yápankam e Iwia v16
-  Entonces cada una tiene su número de cuadros (9; 3 y 3; 2 y 4)
+  Entonces Etsa tiene 1, 4 y 4 cuadros, Yápankam 3 y 3, e Iwia v16 al menos 1 por animación
   Y todos sus cuadros miden lo mismo (Etsa 23 × 32 px, Iwia v16 46 × 53 px)
   Y ningún cuadro está vacío y todos tienen fondo transparente
   ```
 - **Verificación:** Automática (`test_sprites.gd`).
 - **Fidelidad:** los PNG parten de los sprites de la Page, pero se pueden redibujar; ya no se exige que sean idénticos.
-- **Cambio (2026-12-08):** antes los sprites se construían al arrancar desde las cadenas de píxeles (`spr()` L316, `src/data/sprite_data.gd`) y la prueba los comparaba píxel por píxel con la Page. Se pasaron a PNG para poder editarlos con un editor de imágenes, y el criterio pasó a número de cuadros, tamaño y transparencia.
+- **Cambio (2026-12-08):** antes los sprites se construían al arrancar desde las cadenas de píxeles (`spr()` L316, `src/data/sprite_data.gd`) y la prueba los comparaba píxel por píxel con la Page. Se pasaron a PNG para poder editarlos con un editor de imágenes, y el criterio pasó a número de cuadros, tamaño y transparencia. Después los PNG se agruparon en `SpriteFrames` para editar las animaciones en Godot, con una escena de vista previa (`assets/vista_previa_sprites.tscn`) que el juego no usa.
 
 ### REQ-TEC-026 · Destello blanco y parpadeo de Etsa
 - **EARS:** Mientras Etsa fue herida hace menos de 0,1 s (destello > 0,15 de 0,25), el juego deberá dibujarla en blanco sólido; y mientras es invulnerable sin estar en dash, ocultarla en cuadros alternos de 0,05 s.

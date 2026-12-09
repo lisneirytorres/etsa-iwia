@@ -1,10 +1,19 @@
 class_name PixelSpriteBuilder
 extends RefCounted
-## Sprites cargados desde PNG en res://assets/sprites/ (REQ-TEC-025), más whiteOf() (L318).
-## Cada animación es una serie <nombre>_00.png, <nombre>_01.png, ... sin huecos.
-## Se cargan una vez y quedan en caché (plan §2.1-7).
+## Sprites cargados desde los SpriteFrames de res://assets/sprites/ (REQ-TEC-025),
+## más whiteOf() (L318).
+## Cada SpriteFrames agrupa los PNG de un personaje en animaciones que se pueden editar
+## en Godot. La velocidad (speed) del SpriteFrames solo se usa en la vista previa: el
+## juego marca el ritmo desde el código. Se cargan una vez y quedan en caché (plan §2.1-7).
 
-const SPRITE_DIR := "res://assets/sprites"
+const ETSA := "res://assets/sprites/etsa.tres"
+const DOVE := "res://assets/sprites/paloma.tres"
+const IWIA := "res://assets/sprites/iwia.tres"
+
+## El juego pide los cuadros de Etsa por número: 0 quieto, 1-4 de lado, 5-8 hacia abajo.
+const ETSA_ANIMS: Array[Array] = [["quieto_lado", 1], ["caminar_lado", 4], ["caminar_abajo", 4]]
+## El juego recorre la paloma con DOVE_CYCLE = [0, 1, 0, 2].
+const DOVE_COUNT := 3
 
 static var _cache: Dictionary = {}
 
@@ -24,7 +33,12 @@ static func white_of(src: Image) -> Image:
 
 ## Etsa: 0 quieto, 1-4 caminar de lado, 5-8 caminar hacia abajo.
 static func etsa_frames() -> Array[Image]:
-	return _frames("etsa")
+	if not _cache.has("etsa"):
+		var out: Array[Image] = []
+		for entry: Array in ETSA_ANIMS:
+			out.append_array(_anim(ETSA, entry[0] as String, entry[1] as int))
+		_cache["etsa"] = out
+	return _cache["etsa"]
 
 
 static func etsa_white_frames() -> Array[Image]:
@@ -38,29 +52,30 @@ static func etsa_white_frames() -> Array[Image]:
 
 ## Yápankam con collar o sin él (L399).
 static func dove_frames(with_collar: bool) -> Array[Image]:
-	return _frames("paloma_collar" if with_collar else "paloma_sin_collar")
+	return _anim(DOVE, "con_collar" if with_collar else "sin_collar", DOVE_COUNT)
 
 
-## Iwia v16 (46 x 53): "idle" (2 cuadros) o "walk" (4 cuadros).
+## Iwia v16 (46 x 53): "idle" o "walk"; el juego admite cualquier número de cuadros.
 static func iwia16_frames(anim: String) -> Array[Image]:
-	return _frames("iwia_" + anim)
+	return _anim(IWIA, anim, 0)
 
 
-static func _frames(sprite_name: String) -> Array[Image]:
-	if not _cache.has(sprite_name):
+## Cuadros de una animación como Image RGBA8. `count` > 0 exige ese número exacto.
+static func _anim(path: String, anim: String, count: int) -> Array[Image]:
+	var key: String = path + ":" + anim
+	if not _cache.has(key):
+		var sf: SpriteFrames = load(path) as SpriteFrames
 		var out: Array[Image] = []
-		var path: String = _frame_path(sprite_name, 0)
-		while ResourceLoader.exists(path):
-			var img: Image = (load(path) as Texture2D).get_image()
+		for i: int in sf.get_frame_count(anim):
+			var img: Image = sf.get_frame_texture(anim, i).get_image()
 			if img.is_compressed():
 				img.decompress()
 			img.convert(Image.FORMAT_RGBA8)
 			out.append(img)
-			path = _frame_path(sprite_name, out.size())
-		assert(not out.is_empty(), "Faltan los PNG de '%s' en %s" % [sprite_name, SPRITE_DIR])
-		_cache[sprite_name] = out
-	return _cache[sprite_name]
-
-
-static func _frame_path(sprite_name: String, i: int) -> String:
-	return "%s/%s_%02d.png" % [SPRITE_DIR, sprite_name, i]
+		assert(not out.is_empty(), "La animación '%s' de %s no tiene cuadros" % [anim, path])
+		assert(
+			count <= 0 or out.size() == count,
+			"La animación '%s' de %s debe tener %d cuadros" % [anim, path, count]
+		)
+		_cache[key] = out
+	return _cache[key]
