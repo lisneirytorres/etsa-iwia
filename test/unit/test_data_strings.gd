@@ -50,7 +50,6 @@ func test_dod_06_texts_are_literal() -> void:
 			Texts.CODEX,
 			Texts.CODEXT,
 			Texts.WHO,
-			Texts.CINE,
 			Texts.TUT,
 			Texts.TUTT,
 			Texts.TUTB,

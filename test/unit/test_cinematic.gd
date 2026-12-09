@@ -110,7 +110,8 @@ func test_req_flu_016_dove_line_sings() -> void:
 
 func test_req_flu_021_amulet_flight() -> void:
 	var c: Cinematic = _cine("c3")
-	c.cine_to(4, 2)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y)
 	assert_bool(c.dove_collar()).is_true()
 	for i: int in 9:
 		c.step(0.05, _f())
@@ -127,24 +128,59 @@ func test_req_flu_021_amulet_flight() -> void:
 
 func test_req_flu_022_confirm_during_flight() -> void:
 	var c: Cinematic = _cine("c3")
-	c.cine_to(4, 2)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y)
 	c.step(0.5, _f())
 	c.step(0.01, _f("confirm"))
 	assert_bool(_run.has_amulet()).is_true()
-	assert_int(c.line_i).is_equal(3)
+	assert_int(c.line_i).is_equal(p.y + 1)
 
 
 func test_req_flu_023_024_back_around_the_amulet() -> void:
 	var c: Cinematic = _cine("c3")
-	c.cine_to(4, 1)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y - 1)
 	assert_bool(_run.has_amulet()).is_false()
 	assert_float(c.amu_fly).is_equal(-1.0)
 	assert_bool(c.dove_collar()).is_true()
-	c.cine_to(4, 3)
+	c.cine_to(p.x, p.y + 1)
 	assert_bool(_run.has_amulet()).is_true()
 	assert_bool(c.dove_collar()).is_false()
 	assert_int(_ev.count("tone")).is_equal(0)
 	c.step(0.01, _f("back"))
-	assert_int(c.line_i).is_equal(2)
+	assert_int(c.line_i).is_equal(p.y)
 	assert_float(c.amu_fly).is_equal(2.0)
 	assert_bool(_run.has_amulet()).is_true()
+
+
+## Red de seguridad para editar diálogos: los textos de Texts.CINE se pueden cambiar
+## (ya no se comparan con el prototipo), pero cada línea debe seguir siendo válida.
+func test_cine_dialogue_lines_are_well_formed() -> void:
+	for id: String in Texts.CINE:
+		for sh: Dictionary in Texts.CINE[id] as Array:
+			for ln: Dictionary in sh.get("L", []) as Array:
+				var where: String = "%s: %s" % [id, str(ln)]
+				(
+					assert_bool(Texts.WHO.has(ln.get("w", "")))
+					. override_failure_message("quien habla no existe en Texts.WHO → " + where)
+					. is_true()
+				)
+				(
+					assert_bool((ln.get("t", "") as String).strip_edges().is_empty())
+					. override_failure_message("línea sin texto → " + where)
+					. is_false()
+				)
+
+
+## La verdad (c3) debe tener una sola línea "amu": true, con una línea antes y otra después
+## en el mismo plano (las pruebas del amuleto avanzan y retroceden alrededor de ella).
+func test_c3_has_exactly_one_amulet_line() -> void:
+	var c: Cinematic = _cine("c3")
+	var count: int = 0
+	for sh: Dictionary in c.shots:
+		for ln: Dictionary in sh.get("L", []) as Array:
+			count += 1 if Cinematic.is_amu(ln) else 0
+	assert_int(count).is_equal(1)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	assert_int(p.y).is_greater(0)
+	assert_int(p.y).is_less((c.shots[p.x]["L"] as Array).size() - 1)

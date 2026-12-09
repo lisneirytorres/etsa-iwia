@@ -68,14 +68,15 @@ func test_saturation_follows_the_shot() -> void:
 
 func test_amulet_visibility_around_its_line() -> void:
 	var c := Cinematic.new("c3", _run, _ev)
-	c.cine_to(4, 1)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y - 1)
 	assert_bool(CineView.amu_worn(c, _run)).is_false()
 	assert_bool(CineView.dove_collar_vis(c, _run)).is_true()
-	c.cine_to(4, 2)
+	c.cine_to(p.x, p.y)
 	c.step(0.5, InputFrame.new())
 	assert_bool(CineView.dove_collar_vis(c, _run)).is_false()
 	assert_bool(CineView.amu_worn(c, _run)).is_false()
-	c.cine_to(4, 3)
+	c.cine_to(p.x, p.y + 1)
 	assert_bool(CineView.after_amu_line(c)).is_true()
 	assert_bool(CineView.amu_worn(c, _run)).is_true()
 	assert_bool(CineView.dove_collar_vis(c, _run)).is_false()
@@ -86,7 +87,8 @@ func test_amulet_visibility_around_its_line() -> void:
 
 func test_amulet_arc_goes_from_the_dove_to_etsa() -> void:
 	var c := Cinematic.new("c3", _run, _ev)
-	c.cine_to(4, 2)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y)
 	assert_vector(CineView.amu_arc_pt(c, 0.0)).is_equal_approx(
 		CineView.dove_neck_pt(c), Vector2(0.01, 0.01)
 	)
@@ -99,7 +101,8 @@ func test_amulet_arc_goes_from_the_dove_to_etsa() -> void:
 
 func test_amulet_flight_is_drawn() -> void:
 	var c := Cinematic.new("c3", _run, _ev)
-	c.cine_to(4, 2)
+	var p: Vector2i = Cinematic.amu_line_pos(c.shots)
+	c.cine_to(p.x, p.y)
 	c.step(1.0, InputFrame.new())
 	c.step(0.1, InputFrame.new())
 	CineView.draw(_g, 1, c, _run, 0.0, false)

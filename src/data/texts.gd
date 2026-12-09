@@ -284,6 +284,8 @@ const CINE: Dictionary = {
 				},
 				{
 					"w": "Y",
+					# "amu" marca la línea que entrega el amuleto; su texto se puede cambiar.
+					"amu": true,
 					"t": "Lleva este amuleto. Cuando de verdad me necesites, llámame y vendré."
 				},
 				{"w": "N", "t": "Recibiste el amuleto de Yápankam."}

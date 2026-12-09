@@ -13,7 +13,6 @@ const AMU_END: float = AMU_GLOW + AMU_FLIGHT
 const AMU_FLASH: float = 0.4
 const AMU_TRAIL_MAX: int = 18
 const AMU_TRAIL_FADE: float = 1.8
-const AMU_LINE_PREFIX: String = "Lleva este amuleto"
 
 var id: String = ""
 var shots: Array[Dictionary] = []
@@ -62,8 +61,23 @@ func line_full() -> bool:
 	return line_t >= _line_len() / CHARS_PER_SECOND
 
 
+## La línea del amuleto se reconoce por "amu": true en Texts.CINE, no por su texto.
+static func is_amu(line: Dictionary) -> bool:
+	return line.get("amu", false) as bool
+
+
+## Posición (plano, línea) de la línea del amuleto; (-1, -1) si no hay.
+static func amu_line_pos(shot_list: Array) -> Vector2i:
+	for i: int in shot_list.size():
+		var lines: Array = (shot_list[i] as Dictionary).get("L", [])
+		for j: int in lines.size():
+			if is_amu(lines[j] as Dictionary):
+				return Vector2i(i, j)
+	return Vector2i(-1, -1)
+
+
 func is_amu_line() -> bool:
-	return id == "c3" and (current_line().get("t", "") as String).begins_with(AMU_LINE_PREFIX)
+	return id == "c3" and is_amu(current_line())
 
 
 func _after_amu_line() -> bool:
@@ -73,8 +87,7 @@ func _after_amu_line() -> bool:
 		var lines: Array = shots[i].get("L", [])
 		var last: int = line_i if i == shot_i else lines.size() - 1
 		for j: int in mini(last + 1, lines.size()):
-			var t: String = (lines[j] as Dictionary)["t"]
-			if t.begins_with(AMU_LINE_PREFIX) and (i < shot_i or j < line_i):
+			if is_amu(lines[j] as Dictionary) and (i < shot_i or j < line_i):
 				return true
 	return false
 

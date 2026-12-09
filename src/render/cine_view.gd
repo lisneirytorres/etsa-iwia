@@ -35,8 +35,7 @@ static func after_amu_line(c: Cinematic) -> bool:
 		var lines: Array = c.shots[i].get("L", [])
 		var last: int = c.line_i if i == c.shot_i else lines.size() - 1
 		for j: int in mini(last + 1, lines.size()):
-			var t: String = (lines[j] as Dictionary)["t"]
-			if t.begins_with(Cinematic.AMU_LINE_PREFIX) and (i < c.shot_i or j < c.line_i):
+			if Cinematic.is_amu(lines[j] as Dictionary) and (i < c.shot_i or j < c.line_i):
 				return true
 	return false
 

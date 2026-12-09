@@ -145,11 +145,12 @@ func test_cine_to_the_amulet_line() -> void:
 	var h: Object = await _start()
 	h.call("go", 2)
 	await _runner.simulate_frames(2, 20)
-	h.call("cine_to", 4, 2)
+	var cine: Cinematic = (_game.get("flow") as GameFlow).cinematic
+	var p: Vector2i = Cinematic.amu_line_pos(cine.shots)
+	h.call("cine_to", p.x, p.y)
 	var c: Dictionary = h.call("cine_st")
-	assert_str(c["t"] as String).is_equal(
-		"Lleva este amuleto. Cuando de verdad me necesites, llámame y vendré."
-	)
+	assert_bool(cine.is_amu_line()).is_true()
+	assert_str(c["t"] as String).is_equal(cine.current_line()["t"] as String)
 	for k: String in [
 		"cineId", "cineI", "lineI", "lineT", "amuFly", "amuDone", "amuFlash", "amu", "collar"
 	]:
