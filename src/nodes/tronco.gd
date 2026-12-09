@@ -34,9 +34,13 @@ func _draw() -> void:
 	var g := Gfx.new(self)
 	g.begin()
 	var h: float = alto
+	# Gfx.rgba(rojo, verde, azul de 0 a 255, alfa de 0 = invisible a 1 = opaco):
+	# sombra azul oscura al 35 % debajo del tronco.
 	g.fill_style = Gfx.rgba(0, 20, 30, 0.35)
 	g.ell(1, h / 2 + 2, 7, h / 2)
 	if canoa:
+		# Color hex "#RRGGBB" (rojo, verde, azul, cada uno de 00 a ff):
+		# marrón oscuro del casco de la canoa; luego interior casi negro.
 		g.fill_style = Color("#5a3418")
 		g.tri(-5, 6, 5, 6, 0, 0)
 		g.tri(-5, h - 6, 5, h - 6, 0, h)
@@ -44,11 +48,13 @@ func _draw() -> void:
 		g.rect(-3, 7, 6, h - 14, Color("#2e1a0c"))
 		g.rect(-3, h / 2, 6, 2, Color("#7a4a22"))
 		return
+	# Corteza marrón, un borde más claro y vetas oscuras cada 7 px.
 	g.rect(-6, 0, 12, h, Color("#6a4424"))
 	g.rect(-6, 0, 3, h, Color("#8a5a30"))
 	var k: float = 5
 	while k < h - 2:
 		g.rect(-4, k, 9, 1, Color("#4a2c14"))
 		k += 7
+	# Marrón claro: el corte de madera en la punta de arriba.
 	g.rect(-6, 0, 12, 3, Color("#a8804a"))
 	g.rect(-4, 1, 8, 1, Color("#6a4424"))

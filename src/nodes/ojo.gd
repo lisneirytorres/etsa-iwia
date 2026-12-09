@@ -34,6 +34,8 @@ func activar() -> void:
 	if fx != null:
 		fx.rafaga(16, Mechanisms.COLOR_EYE, global_position - Vector2(0, 8), 80.0)
 		fx.sacudir(3.0)
+		# tono(Hz, segundos, onda, volumen, desliz en Hz, retraso en s):
+		# 660 Hz y luego 990 Hz (más agudo), onda triangle suave.
 		fx.tono(660.0, 0.15, "triangle", 0.05, 0.0)
 		fx.tono(990.0, 0.3, "triangle", 0.05, 0.0, 0.12)
 	activado.emit()
@@ -47,10 +49,14 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	var g := Gfx.new(self)
 	g.begin()
+	# Color hex "#RRGGBB" (rojo, verde, azul, cada uno de 00 a ff):
+	# verde brillante si está activo; si no, rojo que late con sin().
 	g.fill_style = Color("#7cff7a") if activo else Gfx.rgba(255, 60 + sin(_t * 6) * 40, 40, 1)
 	g.ell(0, 0, 3, 2.5)
+	# Pupila: verde muy claro si está activo, rojo casi negro si no.
 	g.rect(-1, -1, 2, 2, Color("#e8ffe0") if activo else Color("#2a0606"))
 	var etsa: Node2D = get_tree().get_first_node_in_group("etsa") as Node2D
+	# A menos de 90 px de Etsa, un anillo naranja parpadea para avisar.
 	if not activo and etsa != null and etsa.global_position.distance_to(global_position) < 90:
 		g.stroke_style = Gfx.rgba(255, 200, 80, 0.4 + sin(_t * 6) * 0.3)
 		g.line_width = 1

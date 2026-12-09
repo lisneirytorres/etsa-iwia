@@ -53,6 +53,8 @@ func _physics_process(dt: float) -> void:
 			var tipo: String = mezcla[nivel.rng.pick_index(mezcla.size())]
 			var datos := Enemy.make(tipo, p["pos"] as Vector2, nivel.etapa, nivel.reg, nivel.rng)
 			_oleada.append(nivel.agregar_enemigo(datos))
+			# Color hex "#RRGGBB" (rojo, verde, azul, cada uno de 00 a ff):
+			# morado muy oscuro, el humo al aparecer cada enemigo.
 			Efectos.de(self).rafaga(
 				12, Color("#2a1040"), (p["pos"] as Vector2) - Vector2(0, 6), 60.0
 			)
@@ -82,12 +84,14 @@ func cerrar() -> void:
 			if d > radio + Ambush.RING_IN and d <= radio + Ambush.RING_OUT and libre:
 				_casillas.append(i)
 				_originales.append(t)
+				# Casilla 14 = espinas (sólida): cierra el anillo alrededor de la sala.
 				m.tiles[i] = 14
 	nivel.repintar(_casillas)
 	var n: int = 2 if nivel.layout.stage_id == "b1" else 3 + nivel.reg
 	var dist: float = (radio - Ambush.SPAWN_INSET) * TileMapData.TS
 	var fx: Efectos = Efectos.de(self)
 	for k: int in n:
+		# 6.283 = 2π, una vuelta entera en radianes: reparte los n enemigos en círculo.
 		var ang: float = (k * 6.283) / n + Ambush.ANGLE_OFFSET
 		var en := position + Vector2(cos(ang) * dist, sin(ang) * dist * Ambush.SPAWN_Y_SQUASH)
 		var t0: float = Ambush.FIRST_SPAWN + k * Ambush.SPAWN_STEP
@@ -95,6 +99,8 @@ func cerrar() -> void:
 		fx.aviso(en, Ambush.TELEGRAPH_RADIUS, t0)
 	fx.sacudir(6.0)
 	fx.ruido(0.5, 300.0, 1.0, 0.06)
+	# tono(Hz, segundos, onda, volumen, desliz en Hz, retraso en s):
+	# 110 Hz grave con onda sierra (áspera) que sube 60 Hz en 0,6 s.
 	fx.tono(110.0, 0.6, "sawtooth", 0.05, 60.0)
 	nivel.decir("¡Emboscada! Las espinas cerraron la zona: vence a todos para salir", 3.0)
 	cerrada.emit()
@@ -110,6 +116,7 @@ func abrir() -> void:
 	var fx: Efectos = Efectos.de(self)
 	fx.rafaga(20, Color("#ffd21a"), position - Vector2(0, 8), 90.0)
 	fx.ev.emit_event("exp", [Ambush.CLEAR_EXP])
+	# Dos notas suaves (onda triangle): Do (523 Hz) y Sol (784 Hz) 0,12 s después.
 	fx.tono(523.0, 0.2, "triangle", 0.05, 0.0)
 	fx.tono(784.0, 0.3, "triangle", 0.05, 0.0, 0.12)
 	nivel.decir("¡Zona despejada! Las espinas se retiran", 2.6)

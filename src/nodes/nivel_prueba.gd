@@ -13,6 +13,7 @@ extends Node2D
 ## la misma entrada (InputRouter) y la misma pausa al golpear (GameClock).
 ## Se abre con F6; el juego actual (main.tscn) no lo usa.
 
+# TS = tamaño de una casilla del mapa en píxeles (16 x 16).
 const TS: int = TileMapData.TS
 const ESCENA_ENEMIGO: String = "res://assets/personajes/enemigo/enemigo.tscn"
 const ESCENA_PLUMA: String = "res://assets/nivel/pluma.tscn"
@@ -122,6 +123,7 @@ func _ready() -> void:
 	add_child(terreno)
 	move_child(terreno, fondo.get_index() + 1)
 	var margen: float = EnemyAI.FLY_MARGIN
+	# Rectángulo del mapa en píxeles (casillas * TS) con un margen en cada borde.
 	limites = Rect2(margen, margen, mapa.width * TS - margen * 2, mapa.height * TS - margen * 2)
 	etsa.position = layout.player_start
 	etsa.terreno = terreno
@@ -191,6 +193,8 @@ func colocar_objetos() -> void:
 		ojo = Ojo.new()
 		ojo.name = "Ojo"
 		ojo.position = layout.eye_pos
+		# El mapa guarda las casillas en una lista plana; de su número (índice) salen
+		# columna x = índice % ancho (resto de dividir) y fila y = índice / ancho (entera).
 		ojo.celda = Vector2i(
 			layout.eye_index % layout.map.width, layout.eye_index / layout.map.width
 		)
@@ -223,6 +227,8 @@ func colocar_enemigos() -> void:
 		for k: int in nz:
 			var en := Vector2(f.x + rng.randf_range(-20, 20), f.y + rng.randf_range(-14, 14))
 			var e: Enemy = Enemy.make("lazo", en, etapa, reg, rng)
+			# cos y sin reparten a los lazo en un óvalo de 22 x 16 px alrededor de la pluma;
+			# 2.4 es el ángulo (en radianes) entre un lazo y el siguiente.
 			e.anchor = Vector2(f.x + cos(k * 2.4) * 22.0, f.y + sin(k * 2.4) * 16.0)
 			e.ph = (k + fi) % 3
 			e.t = k * 1.3
@@ -277,6 +283,7 @@ func _refuerzos(dt: float) -> void:
 ## Mechanisms.on_enemy_killed(): a veces queda un chontaduro.
 func _al_morir_enemigo(e: EnemigoBody) -> void:
 	if rng.randf() < Mechanisms.DROP_CHANCE:
+		# call_deferred: lo hace al final del cuadro (añadir nodos en mitad de una colisión falla).
 		soltar_chontaduro.call_deferred(e.global_position)
 
 
@@ -290,6 +297,7 @@ func soltar_chontaduro(pos: Vector2) -> void:
 func repintar(ids: PackedInt32Array) -> void:
 	var mapa: TileMapData = layout.map
 	for id: int in ids:
+		# Índice -> (x, y) como en colocar_objetos; atlas.x < 0 = casilla sin colisión.
 		var celda := Vector2i(id % mapa.width, id / mapa.width)
 		var atlas: Vector2i = Terreno.celda_de(mapa.tiles[id])
 		if atlas.x < 0:
@@ -368,7 +376,9 @@ func usar(npc: Npc) -> void:
 		var gen: MapGenResult = layout.gen
 		for i: int in gen.shortcut_gates:
 			layout.map.tiles[i] = gen.shortcut_open_tile
+			# Centro de la casilla en píxeles: x * TS + 8 (8 = media casilla de 16 px).
 			var en := Vector2((i % layout.map.width) * TS + 8, (i / layout.map.width) * TS + 8)
+			# Color("#RRGGBB"): rojo, verde y azul en hexadecimal (00 a ff); es marrón claro.
 			efectos.rafaga(3, Color("#c9a060"), en, 50.0)
 		repintar(gen.shortcut_gates)
 		efectos.tono(220.0, 0.3, "square", 0.04, -80.0)
@@ -394,6 +404,7 @@ func _al_revivir(pluma: Pluma) -> void:
 	if extra > 0 and plumas_pendientes() == 0:
 		run.revived += extra
 		efectos.ev.emit_event("exp", [BirdSystem.REVIVE_EXP * extra])
+	# PEN = 8 notas; % 8 vuelve a la primera tras la octava; * 2.0 = una octava más aguda.
 	efectos.tono((Tuning.PEN[run.revived % 8] as float) * 2.0, 0.6, "sine", 0.04, 0.0, 0.1)
 	var nueva: bool = pluma.es_especie_nueva(run, layout.stage_id)
 	decir(pluma.mensaje(run, layout.stage_id), Tuning.NEW_SPECIES_TOAST_SECONDS if nueva else 2.0)
@@ -531,6 +542,8 @@ func _activar_mundo(activo: bool) -> void:
 	if activo == mundo_activo:
 		return
 	mundo_activo = activo
+	# PROCESS_MODE_DISABLED congela esos nodos y sus hijos (no se mueven ni chocan);
+	# PROCESS_MODE_INHERIT los deja funcionar como su padre (el nivel).
 	var modo: ProcessMode = Node.PROCESS_MODE_INHERIT if activo else Node.PROCESS_MODE_DISABLED
 	for nodo: Node in [rio, objetos, actores, proyectiles, copas]:
 		nodo.process_mode = modo
@@ -552,4 +565,5 @@ func _process(dt: float) -> void:
 ## Volver a empezar la etapa (Reiniciar, derrota o al terminar).
 func reiniciar() -> void:
 	set_physics_process(false)
+	# call_deferred: recarga la escena al terminar el cuadro, no en mitad de él.
 	get_tree().call_deferred("reload_current_scene")

@@ -3,6 +3,7 @@ extends RefCounted
 ## El TileMapLayer "Terreno" de la versión con nodos: paredes, agua, barro y caídas.
 
 ## Celdas del atlas de Terreno.
+## Posición (columna, fila) de cada casilla dentro de la imagen del atlas del TileSet.
 const CELDA_PARED := Vector2i(0, 0)
 const CELDA_AGUA := Vector2i(1, 0)
 const CELDA_BARRO := Vector2i(2, 0)
@@ -14,6 +15,7 @@ const TS: int = TileMapData.TS
 static func celda_de(t: int) -> Vector2i:
 	if TileMapData.is_solid_tile(t):
 		return CELDA_PARED
+	# Números de casilla del mapa: 2 = agua, 10 = barro, 8 = río, 9 = vacío.
 	if t == 2:
 		return CELDA_AGUA
 	if t == 10:
@@ -30,10 +32,12 @@ static func crear(mapa: TileMapData) -> TileMapLayer:
 	var capa := TileMapLayer.new()
 	capa.name = "Terreno"
 	capa.tile_set = crear_tile_set()
+	# De -1 a ancho/alto incluidos: una fila y columna más por cada lado (borde sólido).
 	for y: int in range(-1, mapa.height + 1):
 		for x: int in range(-1, mapa.width + 1):
 			var atlas: Vector2i = celda_de(mapa.tile(x, y))
 			if atlas.x >= 0:
+				# set_cell(casilla, fuente 0 del TileSet, casilla del atlas).
 				capa.set_cell(Vector2i(x, y), 0, atlas)
 	return capa
 
@@ -42,19 +46,24 @@ static func crear_tile_set() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TS, TS)
 	ts.add_physics_layer()
+	# Capa física 0 = paredes y capa física 1 = caídas; mask 0 = las casillas no buscan
+	# chocar con nada (son los cuerpos los que chocan con ellas).
 	ts.set_physics_layer_collision_layer(0, Capas.PAREDES)
 	ts.set_physics_layer_collision_mask(0, 0)
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(1, Capas.CAIDA)
 	ts.set_physics_layer_collision_mask(1, 0)
+	# Dato propio "velocidad" en cada casilla: multiplica la velocidad de quien la pisa.
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "velocidad")
 	ts.set_custom_data_layer_type(0, TYPE_FLOAT)
 	var atlas := TileSetAtlasSource.new()
+	# Imagen vacía de 4 casillas de ancho (pared, agua, barro, caída): Terreno es invisible.
 	var img := Image.create_empty(TS * 4, TS, false, Image.FORMAT_RGBA8)
 	atlas.texture = ImageTexture.create_from_image(img)
 	atlas.texture_region_size = Vector2i(TS, TS)
 	ts.add_source(atlas, 0)
+	# Cuadrado de colisión de la casilla, medido desde su centro (de -8 a +8 px).
 	var mitad: float = TS / 2.0
 	var cuadrado := PackedVector2Array(
 		[

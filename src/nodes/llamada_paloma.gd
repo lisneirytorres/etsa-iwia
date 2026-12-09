@@ -59,6 +59,7 @@ static func abrir_camino(n: NivelPrueba) -> void:
 			mejor = d
 			meta = pluma.global_position
 	var m: TileMapData = layout.map
+	# Píxeles -> casilla: dividir entre TS (16) y redondear hacia abajo (floori).
 	var x0: int = floori(p.x / TS)
 	var y0: int = floori(p.y / TS)
 	var x1: int = floori(meta.x / TS)
@@ -67,17 +68,22 @@ static func abrir_camino(n: NivelPrueba) -> void:
 	var abiertas := PackedInt32Array()
 	n.camino.clear()
 	for i: int in pasos + 1:
+		# Avanza en línea recta de (x0, y0) a (x1, y1): fracción i / pasos del recorrido.
 		var x: int = GameRng.js_round(x0 + float((x1 - x0) * i) / pasos)
 		var y: int = GameRng.js_round(y0 + float((y1 - y0) * i) / pasos)
+		# Centro de la casilla en píxeles (+8 = media casilla de 16 px).
 		n.camino.append(Vector2(x * TS + 8, y * TS + 8))
 		for dy: int in 2:
 			for dx: int in 2:
 				var xx: int = x + dx
 				var yy: int = y + dy
+				# No toca las 2 filas y columnas del borde del mapa.
 				if xx <= 1 or yy <= 1 or xx >= m.width - 2 or yy >= m.height - 2:
 					continue
+				# (x, y) -> índice en la lista plana de casillas: fila * ancho + columna.
 				var id: int = yy * m.width + xx
 				var t: int = m.tiles[id]
+				# Sólidas -> 1 (suelo de tierra), salvo 14 (espinas) y 15 (ojo de piedra).
 				if TileMapData.is_solid_tile(t) and t != 14 and t != 15:
 					m.tiles[id] = 1
 					abiertas.append(id)

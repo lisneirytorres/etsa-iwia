@@ -71,6 +71,8 @@ func _ready() -> void:
 	sombra.draw.connect(
 		func() -> void: sombra.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 1.0 / 3.0))
 	)
+	# Color(rojo, verde, azul, alfa) de 0 a 1: negro con alfa 0,35 (alfa = opacidad:
+	# 0 invisible, 1 opaco), o sea una sombra negra semitransparente.
 	sombra.draw.connect(func() -> void: sombra.draw_circle(Vector2.ZERO, 6, Color(0, 0, 0, 0.35)))
 	add_child(sombra)
 	move_child(sombra, 0)
@@ -214,6 +216,8 @@ func cambiar_arma() -> void:
 	arma = 1 - arma
 	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
 	if fx != null:
+		# tono(frecuencia Hz, duración s, onda, volumen, desliz Hz). Más Hz = más agudo.
+		# "square" (onda cuadrada) suena áspero, a videojuego antiguo; desliz 0 = tono fijo.
 		fx.tono(400.0 if arma == 1 else 800.0, 0.06, "square", 0.02, 0.0)
 		if arma == 1:
 			fx.ev.emit_event("codex", ["nanki"])
@@ -230,6 +234,7 @@ func recargar() -> void:
 	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
 	if fx != null:
 		fx.rafaga(8, Combat.COLOR_GOLD, global_position - Vector2(0, 12), 55.0)
+		# Dos pitidos que suben (880 Hz y luego 1175 Hz); el último número es el retraso (s).
 		fx.tono(880.0, 0.06, "square", 0.025, 200.0)
 		fx.tono(1175.0, 0.07, "square", 0.02, 0.0, 0.04)
 
@@ -268,6 +273,8 @@ func atacar(dir: Vector2) -> void:
 		dardo.veneno = run.poison > 0
 		(proyectiles if proyectiles != null else get_parent()).add_child(dardo)
 		if fx != null:
+			# "triangle" = onda suave, como un silbido; desliz negativo = baja de tono.
+			# ruido() = soplido de ruido blanco (dur, frecuencia Hz, q, vol).
 			fx.tono(1400.0, 0.05, "triangle", 0.03, -700.0)
 			fx.ruido(0.05, 3000.0, 2.0, 0.02)
 		return
@@ -283,6 +290,8 @@ func atacar(dir: Vector2) -> void:
 		var delta := Vector2(
 			e.global_position.x - global_position.x, e.global_position.y - 6.0 - origen.y
 		)
+		# Ángulos en radianes (PI = 180 grados). Golpea si el enemigo está dentro del arco
+		# del tajo: diferencia con la dirección del corte menor que NANKI_ARC (~60 grados).
 		var ang: float = absf(angle_difference(_corte_angulo, delta.angle()))
 		if delta.length() < Combat.NANKI_REACH + e.datos.r and ang < Combat.NANKI_ARC:
 			e.recibir_golpe(Combat.NANKI_DAMAGE, delta.normalized() * Combat.NANKI_KNOCK, "n")
@@ -293,6 +302,7 @@ func atacar(dir: Vector2) -> void:
 		)
 		if a_espina.length() < Combat.NANKI_BREAK_RADIUS:
 			if fx != null:
+				# Color hexadecimal "#RRGGBB" (rojo, verde, azul de 00 a ff): lila claro.
 				fx.rafaga(4, Color("#c080ff"), espina.global_position, 50.0)
 			espina.queue_free()
 
@@ -301,6 +311,7 @@ func atacar(dir: Vector2) -> void:
 ## detiene y, si lo levantó hace menos de 0,3 s, rebota (parada). Devuelve "parada",
 ## "bloqueo" o "herida".
 func recibir_espina(espina: Proyectil) -> String:
+	# El escudo para la espina si su ángulo se parece al de facing (menos de 1,3 rad ≈ 75°).
 	var a: float = (espina.global_position - global_position).angle()
 	if escudo and absf(angle_difference(a, facing.angle())) < Combat.BLOCK_ARC:
 		bloqueos += 1
@@ -348,6 +359,7 @@ func recibir_dano(cantidad: float, desde: Vector2) -> bool:
 		fx.sacudir(Player.HURT_SHAKE)
 		fx.ev.hit_stop(GameClock.HIT_STOP_HURT)
 		fx.texto("-%d" % perdida, Player.COLOR_DAMAGE, global_position - Vector2(0, 30))
+		# "sawtooth" (onda de sierra) = sonido zumbón y áspero; 150 Hz es grave.
 		fx.tono(150.0, 0.18, "sawtooth", 0.05, -70.0)
 	if run.hp <= 0.0:
 		run.hp = 0.0
@@ -403,6 +415,7 @@ func cuadro() -> int:
 ## Parpadea mientras es invulnerable y brilla al recibir daño, como en drawPlayerTop().
 func _parpadeo() -> void:
 	sprite.visible = not (inv > 0.0 and floori(inv * 20) % 2 == 0)
+	# modulate multiplica los colores: Color(4, 4, 4) los cuadruplica (Etsa blanca).
 	sprite.modulate = Color(4, 4, 4) if rojo > 0.15 else Color.WHITE
 
 
@@ -434,6 +447,7 @@ func comer() -> bool:
 	run.cht -= 1
 	_comer_cd = Mechanisms.EAT_COOLDOWN
 	curar(Mechanisms.EAT_HEAL)
+	# "sine" (onda senoidal) = el sonido más suave y limpio.
 	Efectos.sonar(self, 660.0, 0.1, "sine", 0.04, 200.0)
 	return true
 
@@ -449,6 +463,7 @@ func _draw() -> void:
 	var f: int = cuadro()
 	var a: float = facing.angle()
 	if arma == 0 and f >= 5:
+		# Marrón oscuro (madera).
 		g.stroke_style = Color("#563822")
 		g.line_width = 1.5
 		g.line(0, y - 18, cos(a) * 14, y - 18 + sin(a) * 14)
@@ -457,6 +472,7 @@ func _draw() -> void:
 		g.save()
 		g.translate(0, y - 14)
 		g.rotate(a)
+		# Mango marrón, hoja gris claro, y adornos rojo y azul.
 		g.rect(-4 + ex, -1, 18, 2, Color("#7a4a24"))
 		g.rect(14 + ex, -2, 4, 4, Color("#d8d0c0"))
 		g.rect(-2 + ex, 1, 2, 3, Color("#e8262b"))
@@ -466,6 +482,7 @@ func _draw() -> void:
 		var atras: bool = facing.y < 0 and absf(facing.x) < absf(facing.y) * Player.SIDE_RATIO
 		Sprites.draw_worn_collar(g, Vector2(0, y), f, sprite.scale.x < 0, atras)
 	if _corte > 0.0:
+		# rgba(rojo, verde, azul de 0 a 255, alfa de 0 a 1): crema que se desvanece.
 		g.stroke_style = Gfx.rgba(255, 240, 200, _corte * 6)
 		g.line_width = 2
 		g.stroke_arc(0, y - 12, 22, _corte_angulo - 1, _corte_angulo + 1)
@@ -473,6 +490,7 @@ func _draw() -> void:
 		g.save()
 		g.translate(facing.x * 9, y - 12 + facing.y * 7)
 		g.rotate(a)
+		# Óvalo marrón con rayas rojo oscuro (#b5201c) y negro (#111111).
 		g.fill_style = Color("#5a3418")
 		g.ell(0, 0, 3, 9)
 		for i: int in range(-6, 7, 3):
@@ -480,6 +498,7 @@ func _draw() -> void:
 		g.restore()
 	if recarga_manual and recarga_brillo > 0:
 		g.save()
+		# global_alpha = transparencia (0 a 1) del brillo, que se apaga en 0,28 s.
 		g.global_alpha = clampf(recarga_brillo / 0.28, 0, 1)
 		g.stroke_style = TopView.C_GOLD
 		g.line_width = 1

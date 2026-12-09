@@ -21,12 +21,16 @@ func _draw() -> void:
 	var g := Gfx.new(self)
 	g.begin()
 	if (Stages.LCF[nivel.layout.stage_id] as Dictionary).get("mech", "") == "rio":
+		# Gfx.rgba(rojo, verde, azul de 0 a 255, alfa de 0 = invisible a 1 = opaco):
+		# tinte azul casi transparente (7 %) sobre toda la pantalla.
 		g.fill_style = Gfx.rgba(60, 120, 170, 0.07)
 		g.fill_rect(0, 0, w, h)
 		for i: int in 10:
+			# Blanco azulado al 6 %: bancos de niebla que se mueven despacio.
 			g.fill_style = Gfx.rgba(220, 240, 255, 0.06)
 			g.ell(fmod(i * 67 + _t * 8, w + 60) - 30, (i * 41) % int(h), 24, 5)
 	if nivel.etsa.rojo > 0:
+		# Rojo que se apaga según etsa.rojo (como mucho 50 % de opacidad).
 		g.rect(0, 0, w, h, Gfx.rgba(255, 30, 30, nivel.etsa.rojo * 0.5))
 	var a_pantalla: Transform2D = get_viewport().get_canvas_transform()
 	_paloma(g, nivel, a_pantalla)
@@ -40,6 +44,7 @@ func _draw() -> void:
 	if meta == null:
 		return
 	var m: Vector2 = a_pantalla * (meta as Vector2)
+	# 8 px de margen: si la meta queda fuera de la pantalla (320x180), flecha al borde.
 	if m.x < 8 or m.y < 8 or m.x > w - 8 or m.y > h - 8:
 		var borde: Vector2 = TopView.edge_point(m.x, m.y)
 		g.save()
@@ -68,6 +73,8 @@ func _paloma(g: Gfx, nivel: NivelPrueba, a_pantalla: Transform2D) -> void:
 	for nodo: Node in get_tree().get_nodes_in_group("npcs"):
 		var npc: Npc = nodo as Npc
 		if npc.tipo == "cofre" and not npc.hecho:
+			# Color hex "#RRGGBB" (rojo, verde, azul, cada uno de 00 a ff):
+			# turquesa = cofre; más abajo, naranja "#ff8a4a" = ojo de piedra.
 			_flecha(g, a_pantalla * npc.global_position, Color("#5ae8d0"))
 	if nivel.ojo_pendiente():
 		_flecha(g, a_pantalla * nivel.ojo.global_position, Color("#ff8a4a"))

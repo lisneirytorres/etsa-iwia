@@ -32,9 +32,11 @@ func _ready() -> void:
 		datos = Enemy.make(tipo, position, etapa, reg, rng)
 	tipo = datos.kind
 	var cuerpo := CircleShape2D.new()
+	# 0.7: el cuerpo que choca es más chico que el dibujo (como mucho 6 px de radio).
 	cuerpo.radius = minf(6.0, datos.r * 0.7)
 	($Colision as CollisionShape2D).shape = cuerpo
 	var zona := CircleShape2D.new()
+	# +3: la zona donde recibe golpes es 3 px más grande que el enemigo.
 	zona.radius = datos.r + 3.0
 	var forma: CollisionShape2D = $Herida/Forma
 	forma.shape = zona
@@ -78,6 +80,7 @@ func _physics_process(dt: float) -> void:
 		elif e.kind == "espinero":
 			_espinero(d, delta, etsa)
 	_mover(mv, dt)
+	# Empujón: pow(0.002, dt) deja solo el 0,2 % por segundo, así se frena muy rápido.
 	e.knock *= pow(EnemyAI.KNOCK_DECAY, dt)
 	e.pos = global_position
 	var contacto: bool = d < e.r + EnemyAI.CONTACT_PAD and e.hc <= 0 and e.stun <= 0
@@ -119,6 +122,7 @@ func _murcielago(d: float, u: Vector2) -> Vector2:
 		return e.aim * EnemyAI.BAT_DIVE_SPEED
 	var mv: Vector2 = Vector2.ZERO
 	if d < EnemyAI.BAT_RANGE:
+		# Zigzag: sin(t * 4) oscila entre -1 y 1 y se suma de lado (perpendicular a u).
 		var wv: float = sin(e.t * 4.0) * EnemyAI.BAT_WEAVE
 		mv = Vector2(u.x * e.spd - u.y * wv, u.y * e.spd + u.x * wv)
 	if d < EnemyAI.BAT_DIVE_RANGE and e.cd <= 0:
@@ -134,6 +138,7 @@ func _espinero(d: float, delta: Vector2, etsa: EtsaBody) -> void:
 	if e.st == "w":
 		if e.t > EnemyAI.THORN_WINDUP:
 			var n: int = 3 if reg != 0 else 1
+			# Ángulo en radianes hacia el pecho de Etsa (10 px arriba) desde la boca (8 px arriba).
 			var a0: float = atan2(
 				etsa.global_position.y - 10.0 - (global_position.y - 8.0), delta.x
 			)
@@ -146,6 +151,8 @@ func _espinero(d: float, delta: Vector2, etsa: EtsaBody) -> void:
 				(proyectiles if proyectiles != null else get_parent()).add_child(espina)
 			e.st = ""
 			e.cd = rng.randf_range(2.0, 2.8)
+			# Sonido: 500 Hz (más alto = más agudo), 0,08 s, onda cuadrada, volumen 0,02,
+			# y baja 200 Hz mientras suena.
 			Efectos.sonar(self, 500.0, 0.08, "square", 0.02, -200.0)
 	elif d < EnemyAI.THORN_RANGE and e.cd <= 0:
 		e.st = "w"
@@ -177,9 +184,11 @@ func recibir_golpe(
 		if crit:
 			fx.ev.hit_stop(GameClock.HIT_STOP_CRIT)
 			fx.sacudir(2.0)
+			# Tono de crítico: 1200 Hz, 0,08 s, onda cuadrada, volumen 0,02 y sube 400 Hz.
 			fx.tono(1200.0, 0.08, "square", 0.02, 400.0)
 		if fuente == "n":
 			fx.ev.hit_stop(GameClock.HIT_STOP_NANKI)
+		# Sangre: verde (#5a8a3a, hex "#rrggbb") si es espinero; si no, morado oscuro.
 		var sangre: Color = Color("#5a8a3a") if e.kind == "espinero" else Color("#3a2050")
 		fx.rafaga(4, sangre, global_position - Vector2(0, 6), 60.0)
 		fx.tono(rng.randf_range(260.0, 340.0), 0.05, "square", 0.018, -120.0)
@@ -209,6 +218,7 @@ func morir() -> void:
 		fx.ev.emit_event("exp", [GameRng.js_round(xp)])
 		fx.rafaga(14, Color("#1a1024"), global_position - Vector2(0, 6), 90.0)
 		fx.rafaga(6, Color("#8a5ad0"), global_position - Vector2(0, 6), 120.0)
+		# Ruido de la muerte: 0,2 s, 400 Hz, filtro q 2 y volumen 0,04.
 		fx.ruido(0.2, 400.0, 2.0, 0.04)
 	murio.emit(self)
 	queue_free()
@@ -248,6 +258,7 @@ func _dano_lento(d: float, color: Color) -> void:
 func _lazo(d: float, u: Vector2, soplando: bool) -> Vector2:
 	var e: Enemy = datos
 	var ta: float = e.t * (1.1 + e.ph * 0.25)
+	# Ronda su pluma en un ocho: 26 px a los lados y 12 px arriba y abajo.
 	var meta := Vector2(e.anchor.x + sin(ta) * 26.0, e.anchor.y + sin(ta * 2.0) * 12.0)
 	var cerca: bool = d < EnemyAI.LAZO_NEAR or (soplando and d < EnemyAI.LAZO_BLOW_NEAR)
 	if e.st != "c" and e.cd <= 0 and cerca:
@@ -257,4 +268,5 @@ func _lazo(d: float, u: Vector2, soplando: bool) -> Vector2:
 			e.st = ""
 			e.cd = EnemyAI.LAZO_COOLDOWN
 		return u * e.spd * EnemyAI.LAZO_CHASE_MULT
+	# * 3.0: va hacia su punto de ronda más rápido cuanto más lejos esté.
 	return (meta - global_position) * 3.0

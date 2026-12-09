@@ -20,6 +20,7 @@ var _rng := GameRng.new()
 func _ready() -> void:
 	add_to_group("plumas")
 	collision_layer = 0
+	# Capa 0: nadie lo detecta a él. Máscara Capas.ETSA (bit 2): solo detecta a Etsa.
 	collision_mask = Capas.ETSA
 	monitorable = false
 
@@ -38,6 +39,7 @@ func soplar(dt: float) -> void:
 	var pasos: float = BirdSystem.BLOW_STEPS
 	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
 	if fx != null and floori(progreso * pasos) != floori(antes * pasos):
+		# ruido(segundos, Hz, q, volumen): soplido que sube de 900 a 1800 Hz con el progreso.
 		fx.ruido(0.2, 900.0 + progreso * 900.0, 1.2, 0.04)
 	if progreso >= 1.0:
 		revivir()
@@ -90,6 +92,8 @@ func _draw() -> void:
 		return
 	var g := Gfx.new(self)
 	g.begin()
+	# Gfx.rgba(rojo, verde, azul de 0 a 255, alfa de 0 = invisible a 1 = opaco):
+	# brillo crema que late entre 15 % y 35 % con sin().
 	g.fill_style = Gfx.rgba(255, 240, 180, 0.25 + sin(_t * 3 + global_position.x) * 0.1)
 	g.ell(0, -4, 9, 7)
 	var temblor: float = _rng.randf_range(-0.2, 0.2) if progreso > 0 else 0.0
@@ -102,4 +106,5 @@ func _draw() -> void:
 	if progreso > 0:
 		g.stroke_style = TopView.C_CREAM
 		g.line_width = 2
+		# Arco de progreso: empieza arriba (-1.57 rad = -90°); TAU = vuelta entera.
 		g.stroke_arc(0, -26, 5, -1.57, -1.57 + TAU * progreso)

@@ -4,6 +4,7 @@ extends Node2D
 ## Cada copa es un Sprite2D (o una Palmera) hijo de este nodo. Si una tapa a Etsa se
 ## vuelve transparente y Etsa se ve encima en silueta, como TopView._canopies().
 
+# Opacidad de la copa cuando tapa a Etsa (0 = invisible, 1 = opaca).
 const ALFA_ENCIMA: float = 0.35
 
 var etsa: EtsaBody
@@ -27,8 +28,10 @@ func preparar(pintor: MapPainter, reg: int, ancho: int, cuerpo: EtsaBody) -> voi
 			var copa := Sprite2D.new()
 			copa.texture = Gfx.texture_of(MapPainter.canopy(reg, c["v"] as int))
 			copa.centered = false
+			# Mueve el dibujo 18 px a la izquierda y 26 px arriba: la copa queda sobre el tronco.
 			copa.offset = Vector2(-18, -26)
 			nodo = copa
+		# id = y * ancho + x, así que id % ancho = columna (x) e id / ancho = fila (y).
 		nodo.name = "Copa_%d_%d" % [id % ancho, id / ancho]
 		nodo.position = pos
 		nodo.set_meta("casilla", id)
@@ -47,6 +50,7 @@ func repintar(mapa: TileMapData, ids: PackedInt32Array) -> void:
 			continue
 		var id: int = nodo.get_meta("casilla")
 		var t: int = mapa.tiles[id]
+		# Casillas 3 y 16 = árbol, 6 = palmera.
 		if ids.has(id) and t != 3 and t != 16 and t != 6:
 			nodo.queue_free()
 
@@ -80,6 +84,7 @@ func _dibujar_silueta(silueta: Node2D) -> void:
 	var tex: Texture2D = s.sprite_frames.get_frame_texture(s.animation, s.frame)
 	var p: Vector2 = etsa.global_position
 	silueta.draw_set_transform(p, 0.0, s.scale)
+	# Color(1, 1, 1, 0.55): blanco (no cambia los colores) al 55 % de opacidad.
 	silueta.draw_texture(tex, s.offset, Color(1, 1, 1, 0.55))
 	silueta.draw_set_transform(Vector2.ZERO)
 	var g := Gfx.new(silueta)

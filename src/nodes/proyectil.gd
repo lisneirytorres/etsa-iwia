@@ -29,6 +29,8 @@ static func dardo(origen: Vector2, dir: Vector2, capa: TileMapLayer) -> Proyecti
 	p.position = origen + dir * Combat.DART_MUZZLE
 	p.vel = dir * Combat.DART_SPEED
 	p.terreno = capa
+	# La máscara dice qué capas "ve" el dardo: solo la herida de los enemigos (valor 8 =
+	# capa 4; cada capa es un bit: 1, 2, 4, 8, 16...).
 	p.collision_mask = Capas.HERIDA_ENEMIGO
 	return p
 
@@ -42,12 +44,14 @@ static func espina(origen: Vector2, dir: Vector2, dano: float, capa: TileMapLaye
 	p.vida = EnemyAI.THORN_LIFE
 	p.enemigo = true
 	p.terreno = capa
+	# Valor 16 = capa 5: la herida de Etsa.
 	p.collision_mask = Capas.HERIDA_ETSA
 	p.add_to_group("espinas")
 	return p
 
 
 func _init() -> void:
+	# Capa 0 = no está en ninguna capa: nadie lo detecta, solo él detecta a otros.
 	collision_layer = 0
 	monitorable = false
 	var forma := CollisionShape2D.new()
@@ -72,6 +76,7 @@ func _physics_process(delta: float) -> void:
 		if not ojo:
 			var fx: Efectos = Efectos.de(self)
 			if fx != null:
+				# Color hexadecimal "#RRGGBB" (rojo, verde, azul de 00 a ff): marrón claro.
 				fx.rafaga(3, Color("#a08060"), global_position, 40.0)
 		queue_free()
 	queue_redraw()
@@ -99,6 +104,8 @@ func _al_tocar(zona: Area2D) -> void:
 func rebotar() -> void:
 	enemigo = false
 	remove_from_group("espinas")
+	# Godot no deja cambiar colisiones en medio de un choque: set_deferred lo hace al
+	# final del cuadro.
 	set_deferred("collision_mask", Capas.HERIDA_ENEMIGO)
 	vel = -vel * Combat.PARRY_SPEED_MULT
 	vida = Combat.PARRY_LIFE
@@ -115,6 +122,8 @@ static func es_pared(capa: TileMapLayer, punto: Vector2) -> bool:
 
 ## Igual que TopView._projectiles().
 func _draw() -> void:
+	# Espina: cuadro morado muy oscuro con centro lila. Dardo: palito crema con punta
+	# verde chillón (veneno) o rojo ladrillo.
 	if enemigo:
 		draw_rect(Rect2(-2, -2, 4, 4), Color("#3a1050"))
 		draw_rect(Rect2(-1, -1, 2, 2), Color("#e080ff"))

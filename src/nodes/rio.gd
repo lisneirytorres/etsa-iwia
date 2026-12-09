@@ -42,6 +42,7 @@ func preparar(layout: LevelLayout, cuerpo: EtsaBody) -> void:
 
 func _cae(x: float, y: float) -> bool:
 	var t: int = mapa.tile_at(x, y)
+	# Casilla 8 = agua del río y 9 = vacío: si Etsa pisa una, se cae.
 	return t == 8 or t == 9
 
 
@@ -74,6 +75,7 @@ func _physics_process(dt: float) -> void:
 			caer()
 		return
 	_caer_t = 0.0
+	# Casilla 11 = losa gris (trampa que se hunde): no es lugar seguro.
 	var seco: bool = not en_tronco and mapa.tile_at(p.x, p.y) != 11
 	seco = seco and not _cae(p.x - f, p.y) and not _cae(p.x + f, p.y)
 	seco = seco and not _cae(p.x, p.y - f) and not _cae(p.x, p.y + f)
@@ -110,9 +112,13 @@ func _draw() -> void:
 		return
 	var vista: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
 	var ts: int = TileMapData.TS
+	# TS = 16 px por casilla: píxeles / 16 = número de casilla.
 	var x0: int = floori(vista.position.x / ts)
 	var y0: int = floori(vista.position.y / ts)
+	# Gfx.rgba(rojo, verde, azul de 0 a 255, alfa de 0 = invisible a 1 = opaco):
+	# brillo dorado al 30 % sobre el agua baja (casilla 2).
 	var col: Color = Gfx.rgba(220, 180, 110, 0.3)
+	# Azul muy claro al 35 %: rayas de la corriente del río (casilla 8).
 	var corriente: Color = Gfx.rgba(210, 235, 245, 0.35)
 	for ty: int in range(maxi(y0, 0), mini(y0 + 14, mapa.height)):
 		for tx: int in range(maxi(x0, 0), mini(x0 + 23, mapa.width)):

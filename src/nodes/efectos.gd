@@ -5,6 +5,8 @@ extends Node2D
 ## ScreenShake que el juego actual y dibuja como TopView (_particles, _floats,
 ## _telegraphs y los "flys"). Se busca con Efectos.de(nodo).
 
+# Colores hexadecimales "#RRGGBB" (rojo, verde, azul de 00 a ff): crema casi blanco
+# para el golpe normal y amarillo dorado para el crítico.
 const COLOR_GOLPE: Color = Color("#f4ead8")
 const COLOR_CRITICO: Color = Color("#ffd21a")
 
@@ -146,10 +148,12 @@ func _dibujar_avisos(g: Gfx) -> void:
 		var r: float = a["r"]
 		if mx < 0:
 			var k: float = tt / -mx
+			# rgba(rojo, verde, azul de 0 a 255, alfa de 0 a 1): crema que se desvanece.
 			g.stroke_style = Gfx.rgba(255, 240, 180, 1 - k)
 			g.line_width = 2
 			g.stroke_ellipse(p.x, p.y, r * k + 2, (r * k + 2) * 0.6)
 			continue
+		# Rojo anaranjado que parpadea: sin() oscila entre -1 y 1, así el alfa va de 0,3 a 0,9.
 		g.stroke_style = Gfx.rgba(255, 60, 30, 0.6 + 0.3 * sin(tt * 25))
 		g.line_width = 1
 		for i: int in 12:
@@ -164,12 +168,16 @@ func _dibujar_avisos(g: Gfx) -> void:
 
 
 ## Sonidos del juego actual (GameEvents): los toca el Synth del nivel.
+# freq en Hz (más alto = más agudo); onda: "sine" suave, "triangle" silbido, "square"
+# áspero de videojuego, "sawtooth" zumbón; vol 0 a 1 (se usan ~0,02-0,06); desliz = Hz
+# que sube (+) o baja (-) durante el sonido; retraso = segundos antes de empezar.
 func tono(
 	freq: float, dur: float, onda: String, vol: float, desliz: float, retraso: float = 0.0
 ) -> void:
 	ev.tone(freq, dur, onda, vol, desliz, retraso)
 
 
+# Ráfaga de ruido blanco (soplido, golpe de aire); freq y q eligen la zona del ruido.
 func ruido(dur: float, freq: float, q: float, vol: float, retraso: float = 0.0) -> void:
 	ev.emit_event("noise", [dur, freq, q, vol, retraso])
 
