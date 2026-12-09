@@ -9,7 +9,8 @@ extends TileMapLayer
 ##
 ## Paleta: la columna de la casilla en el atlas es su tipo de casilla del mapa.
 ## Una celda sin pintar cuenta como pasto (0).
-## Rehacer el atlas o volver a guardar el mapa generado: ver herramientas/hornear_terreno.gd.
+## Botones del Inspector (grupo "Generar mapa"): un mapa nuevo al azar o el de siempre.
+## Rehacer la paleta: ver herramientas/hornear_terreno.gd.
 
 const TS: int = TileMapData.TS
 const TILE_SET: String = "res://assets/nivel/terreno.tres"
@@ -47,6 +48,41 @@ const TIPOS_CAIDA: Array[int] = [8, 9]
 	set(v):
 		alto = v
 		queue_redraw()
+
+@export_group("Generar mapa")
+## Semilla del próximo mapa nuevo. -1 = al azar (cada clic da un mapa distinto).
+@export var semilla_mapa: int = -1
+## Semilla del mapa que está ahora en la escena (-1 = el mapa de siempre de la etapa).
+## La usa el juego para saber dónde van los puentes de la palanca.
+@export var semilla_usada: int = -1
+## Borra todo lo del nivel (suelo, obstáculos, objetos, enemigos, troncos y zonas) y pone
+## un mapa nuevo del generador. Para deshacerlo: Escena > Revertir escena (sin guardar).
+@export_tool_button("Generar mapa nuevo", "RandomNumberGenerator")
+var boton_generar: Callable = generar_mapa_nuevo
+## Igual, pero con el mapa de siempre de la etapa.
+@export_tool_button("Volver al mapa original", "Reload")
+var boton_original: Callable = volver_al_mapa_original
+
+
+func generar_mapa_nuevo() -> void:
+	_generar(semilla_mapa if semilla_mapa >= 0 else randi_range(0, 99999))
+
+
+func volver_al_mapa_original() -> void:
+	_generar(-1)
+
+
+func _generar(semilla: int) -> void:
+	var nivel: Node = owner if owner != null else get_parent()
+	var texto: String = HorneadoMapa.generar(nivel, semilla)
+	semilla_usada = semilla
+	print("%s (semilla %d). Guarda la escena para quedártelo." % [texto, semilla])
+	# En el editor, la escena queda marcada con cambios sin guardar (*). Se busca por
+	# nombre porque EditorInterface no existe en el juego exportado.
+	if Engine.is_editor_hint() and Engine.has_singleton("EditorInterface"):
+		var editor: Object = Engine.get_singleton("EditorInterface")
+		if editor != null:
+			editor.call("mark_scene_as_unsaved")
 
 
 ## Celda del atlas para un tipo de casilla del mapa.

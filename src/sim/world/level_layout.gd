@@ -40,11 +40,16 @@ static func stage_info(id: String) -> Dictionary:
 	return {}
 
 
-static func build(id: String, run: RunState, rng: GameRng) -> LevelLayout:
+## semilla_mapa >= 0 genera otro mapa con esa semilla en vez de la de la etapa (lo usa el
+## botón "Generar mapa nuevo" de la versión con nodos; el juego no la pasa).
+static func build(id: String, run: RunState, rng: GameRng, semilla_mapa: int = -1) -> LevelLayout:
 	var lay := LevelLayout.new()
 	lay.stage_id = id
 	var st: Dictionary = stage_info(id)
 	var lc: Dictionary = Stages.LCF[id]
+	if semilla_mapa >= 0:
+		lc = lc.duplicate()
+		lc["seed"] = semilla_mapa
 	var reg: int = st["reg"]
 	var lv: Dictionary = Stages.LV.get(id, {})
 	if lv.is_empty():

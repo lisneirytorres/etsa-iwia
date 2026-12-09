@@ -118,7 +118,7 @@ func _ready() -> void:
 	flow.player = _jugador
 	flow.stage_started.connect(func(_i: int) -> void: reiniciar())
 	efectos.ev.event.connect(_al_evento)
-	layout = LevelLayout.build(id, run, rng)
+	layout = LevelLayout.build(id, run, rng, terreno.semilla_usada)
 	_copas = MapaEscena.leer_mapa(self)
 	MapaEscena.leer_objetos(self)
 	var mapa: TileMapData = layout.map

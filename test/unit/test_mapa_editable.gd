@@ -97,3 +97,49 @@ func test_las_espinas_que_abre_el_ojo_son_las_del_nodo_espinas() -> void:
 	var id: int = c.y * nivel.layout.map.width + c.x
 	assert_array(Array(nivel.layout.gen.sealed_gates)).is_equal([id])
 	remove_child(nivel)
+
+
+func test_generar_mapa_nuevo_cambia_el_mapa_y_el_juego_lo_usa() -> void:
+	var nivel: NivelPrueba = _nivel_sin_empezar()
+	var terreno: Terreno = nivel.get_node("Terreno")
+	var original: PackedByteArray = terreno.leer().tiles
+	terreno.semilla_mapa = 25
+	terreno.generar_mapa_nuevo()
+	assert_int(terreno.semilla_usada).is_equal(25)
+	add_child(nivel)
+	var nuevo := LevelLayout.build(nivel.layout.stage_id, nivel.run, null, 25)
+	assert_array(Array(nivel.layout.map.tiles)).is_equal(Array(nuevo.map.tiles))
+	assert_array(Array(nivel.layout.map.tiles)).is_not_equal(Array(original))
+	assert_int(nivel.get_node("Obstaculos").get_child_count()).is_greater(0)
+	assert_array(nivel.layout.feathers).is_equal(nuevo.feathers)
+	assert_int(nivel.rio.get_child_count()).is_equal(nuevo.logs.size())
+	remove_child(nivel)
+
+
+func test_volver_al_mapa_original() -> void:
+	var nivel: NivelPrueba = _nivel_sin_empezar()
+	var terreno: Terreno = nivel.get_node("Terreno")
+	terreno.semilla_mapa = 7
+	terreno.generar_mapa_nuevo()
+	terreno.volver_al_mapa_original()
+	assert_int(terreno.semilla_usada).is_equal(-1)
+	add_child(nivel)
+	var original := LevelLayout.build(nivel.layout.stage_id, nivel.run, null)
+	assert_array(Array(nivel.layout.map.tiles)).is_equal(Array(original.map.tiles))
+	remove_child(nivel)
+
+
+func test_varios_mapas_nuevos_se_pueden_jugar() -> void:
+	for semilla: int in [1, 2, 3, 500, 99999]:
+		var nivel: NivelPrueba = _nivel_sin_empezar()
+		nivel.con_enemigos = true
+		var terreno: Terreno = nivel.get_node("Terreno")
+		terreno.semilla_mapa = semilla
+		terreno.generar_mapa_nuevo()
+		add_child(nivel)
+		(
+			assert_bool(nivel.layout.map.solid_at(nivel.etsa.position.x, nivel.etsa.position.y))
+			. is_false()
+		)
+		assert_int(get_tree().get_nodes_in_group("plumas").size()).is_equal(2)
+		remove_child(nivel)
