@@ -1,3 +1,4 @@
+@tool
 class_name Pluma
 extends Area2D
 ## Pluma de un ave en el suelo (versión con nodos, fase 3). Etsa la revive soplando:
@@ -7,7 +8,10 @@ extends Area2D
 signal revivida(pluma: Pluma)
 
 ## Especie del ave (Birds.BC): guacamayo, mirlo, perico...
-@export var especie: String = "perico"
+@export var especie: String = "perico":
+	set(v):
+		especie = v
+		queue_redraw()
 
 var progreso: float = 0.0
 var hecha: bool = false
@@ -18,6 +22,11 @@ var _rng := GameRng.new()
 
 
 func _ready() -> void:
+	# En el editor solo se dibuja (con @tool el script corre también ahí).
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		queue_redraw()
+		return
 	add_to_group("plumas")
 	collision_layer = 0
 	# Capa 0: nadie lo detecta a él. Máscara Capas.ETSA (bit 2): solo detecta a Etsa.

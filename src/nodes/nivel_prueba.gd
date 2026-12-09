@@ -1,14 +1,15 @@
 class_name NivelPrueba
 extends Node2D
-## La etapa 4.1 (Baja: Río crecido) con nodos de Godot. El mapa es el que está pintado en
-## el nodo Terreno de la escena; lo pinta igual que el juego (MapPainter) y lo arma con nodos:
+## La etapa 4.1 (Baja: Río crecido) con nodos de Godot. El mapa y los objetos son los que
+## están en la escena (se mueven en el editor; ver MapaEscena). Lo pinta igual que el juego
+## (MapPainter) y lo arma con nodos:
 ## - "Terreno": TileMapLayer que se pinta en el editor, con colisiones en paredes, dato
 ##   "velocidad" en agua y barro y casillas de caída que solo frenan a los enemigos.
 ## - "Obstaculos": árboles, rocas, palmeras y espinas que se arrastran en el editor.
-##   El resto (plumas, salida, cofre...) lo sigue ubicando el generador (LevelLayout).
 ## - "Rio": troncos y canoas que bajan con la corriente; caer al agua.
-## - "Objetos": plumas, salida, ojo de piedra, chontaduros, emboscada.
-## - "Actores": Etsa, enemigos, cofre y palanca ordenados por profundidad.
+## - "Objetos": plumas, salida, ojo de piedra, emboscada y chontaduros.
+## - "Actores": Etsa, cofre, palanca y enemigos ordenados por profundidad.
+## - "Enemigos": dónde aparece cada enemigo al empezar (InicioEnemigo).
 ## - "Copas": copas de árboles y palmeras por encima de los personajes.
 ## - "Efectos" (partículas, textos, temblor y sonidos), "Synth" (sonido y música) y "HUD".
 ## El flujo (pausa, derrota, subir de nivel, códice) es el GameFlow del juego actual, con
@@ -18,9 +19,6 @@ extends Node2D
 # TS = tamaño de una casilla del mapa en píxeles (16 x 16).
 const TS: int = TileMapData.TS
 const ESCENA_ENEMIGO: String = "res://assets/personajes/enemigo/enemigo.tscn"
-const ESCENA_PLUMA: String = "res://assets/nivel/pluma.tscn"
-const ESCENA_SALIDA: String = "res://assets/nivel/salida.tscn"
-const ESCENA_NPC: String = "res://assets/nivel/npc.tscn"
 const ESCENA_CHONTADURO: String = "res://assets/nivel/chontaduro.tscn"
 const TEXTO_SELLADO: String = (
 	"Sellado por espinas de Iwia: " + "dispara al ojo de piedra con la cerbatana"
@@ -121,7 +119,8 @@ func _ready() -> void:
 	flow.stage_started.connect(func(_i: int) -> void: reiniciar())
 	efectos.ev.event.connect(_al_evento)
 	layout = LevelLayout.build(id, run, rng)
-	_usar_mapa_del_terreno()
+	_copas = MapaEscena.leer_mapa(self)
+	MapaEscena.leer_objetos(self)
 	var mapa: TileMapData = layout.map
 	pintor = MapPainter.new(mapa, id, reg)
 	for c: Dictionary in pintor.cans:
@@ -130,7 +129,6 @@ func _ready() -> void:
 	var margen: float = EnemyAI.FLY_MARGIN
 	# Rectángulo del mapa en píxeles (casillas * TS) con un margen en cada borde.
 	limites = Rect2(margen, margen, mapa.width * TS - margen * 2, mapa.height * TS - margen * 2)
-	etsa.position = layout.player_start
 	etsa.terreno = terreno
 	etsa.run = run
 	etsa.municion = run.ammo_max
@@ -162,32 +160,6 @@ func _ready() -> void:
 	_entrada_a_la_etapa(id)
 
 
-## El mapa del juego pasa a ser el que está pintado en el nodo Terreno. Si el Terreno está
-## vacío, se pinta con el mapa generado.
-func _usar_mapa_del_terreno() -> void:
-	if terreno.ancho <= 0 or terreno.alto <= 0:
-		terreno.escribir(layout.map)
-	elif terreno.ancho != layout.map.width or terreno.alto != layout.map.height:
-		push_warning(
-			(
-				"El Terreno mide %d x %d y el mapa generado %d x %d: plumas y objetos pueden quedar mal"
-				% [terreno.ancho, terreno.alto, layout.map.width, layout.map.height]
-			)
-		)
-	layout.map = terreno.leer()
-	layout.gen.map = layout.map
-	_copas = terreno.poner_obstaculos(obstaculos, layout.map)
-	# Las espinas que sella el ojo de piedra son las que haya en el mapa (casilla 14).
-	layout.gen.sealed_gates = PackedInt32Array()
-	for i: int in layout.map.tiles.size():
-		if layout.map.tiles[i] == 14:
-			layout.gen.sealed_gates.append(i)
-	terreno.poner_borde()
-	# El dibujo lo hace Fondo (MapPainter); Terreno y Obstaculos no se ven en el juego.
-	terreno.visible = false
-	obstaculos.visible = false
-
-
 ## StageIntro.begin() y BirdSystem.begin_stage(): cartel "AMAZONÍA BAJA", aviso con las
 ## plumas, consejo a los 3,3 s y fichas del códice de la paloma y las aves.
 func _entrada_a_la_etapa(id: String) -> void:
@@ -208,50 +180,24 @@ func _entrada_a_la_etapa(id: String) -> void:
 		efectos.ev.emit_event("codex", ["aves"])
 
 
-## Plumas, salida, ojo de piedra, cofre, palanca y emboscada de LevelLayout.
+## Señales de las plumas, la salida y el ojo de piedra de la escena; prepara la emboscada.
 func colocar_objetos() -> void:
-	for f: Dictionary in layout.feathers:
-		var pluma: Pluma = (load(ESCENA_PLUMA) as PackedScene).instantiate()
-		pluma.position = f["pos"]
-		pluma.especie = f["sp"]
-		pluma.revivida.connect(_al_revivir)
-		objetos.add_child(pluma)
-	salida = (load(ESCENA_SALIDA) as PackedScene).instantiate()
-	salida.position = layout.exit_pos
+	for nodo: Node in objetos.get_children():
+		if nodo is Pluma:
+			(nodo as Pluma).revivida.connect(_al_revivir)
 	salida.alcanzada.connect(_al_salir)
-	objetos.add_child(salida)
-	if layout.eye_index >= 0:
-		ojo = Ojo.new()
-		ojo.name = "Ojo"
-		ojo.position = layout.eye_pos
-		# El mapa guarda las casillas en una lista plana; de su número (índice) salen
-		# columna x = índice % ancho (resto de dividir) y fila y = índice / ancho (entera).
-		ojo.celda = Vector2i(
-			layout.eye_index % layout.map.width, layout.eye_index / layout.map.width
-		)
+	if ojo != null:
 		ojo.activado.connect(_al_activar_ojo)
-		objetos.add_child(ojo)
-	for n: Dictionary in layout.npcs:
-		var npc: Npc = (load(ESCENA_NPC) as PackedScene).instantiate()
-		npc.tipo = n["k"]
-		npc.name = (n["k"] as String).capitalize()
-		npc.position = n["pos"]
-		actores.add_child(npc)
-	emboscada = Emboscada.new()
-	emboscada.name = "Emboscada"
-	emboscada.preparar(layout, self)
-	objetos.add_child(emboscada)
+	emboscada.preparar(self)
 
 
-## Enemies.begin_level(): n0 enemigos de la mezcla en lugares libres y los lazo
+## Enemies.begin_level(): un enemigo en cada InicioEnemigo de la escena y los lazo
 ## alrededor de cada pluma (Stages.LZ).
 func colocar_enemigos() -> void:
-	var lc: Dictionary = Stages.LCF[layout.stage_id]
-	for i: int in lc["n0"] as int:
-		var lugar: Array = _buscador.free_spot(Enemies.INITIAL_MIN, Enemies.INITIAL_MAX)
-		if lugar.is_empty():
-			continue
-		agregar_enemigo(Enemy.make(_tipo_al_azar(), lugar[0] as Vector2, etapa, reg, rng))
+	for nodo: Node in $Enemigos.get_children():
+		var inicio: InicioEnemigo = nodo as InicioEnemigo
+		if inicio != null:
+			agregar_enemigo(Enemy.make(inicio.tipo, inicio.position, etapa, reg, rng))
 	var nz: int = Stages.LZ.get(layout.stage_id, 0)
 	for fi: int in layout.feathers.size():
 		var f: Vector2 = layout.feathers[fi]["pos"]

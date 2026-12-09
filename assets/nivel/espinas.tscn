@@ -1,7 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/nodes/obstaculo.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/nivel/terreno_atlas.png" id="2"]
 
 [node name="Espinas" type="Node2D"]
 script = ExtResource("1")
 tipo = 14
+
+[node name="Casilla" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 16)

@@ -1,3 +1,4 @@
+@tool
 class_name Npc
 extends Node2D
 ## Objeto con el que Etsa interactúa con E (versión con nodos, fase 3): el cofre secreto
@@ -7,7 +8,10 @@ extends Node2D
 signal usado(npc: Npc)
 
 ## "cofre" o "palanca".
-@export var tipo: String = "cofre"
+@export_enum("cofre", "palanca") var tipo: String = "cofre":
+	set(v):
+		tipo = v
+		queue_redraw()
 
 var hecho: bool = false
 ## El cofre no se ve hasta que Etsa se acerca (CHEST_REVEAL).
@@ -17,6 +21,12 @@ var _t: float = 0.0
 
 
 func _ready() -> void:
+	# En el editor solo se dibuja, y el cofre se ve aunque esté escondido.
+	if Engine.is_editor_hint():
+		set_process(false)
+		visto = true
+		queue_redraw()
+		return
 	add_to_group("npcs")
 	visto = tipo != "cofre"
 

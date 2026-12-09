@@ -1,3 +1,4 @@
+@tool
 class_name Salida
 extends Area2D
 ## Salida del nivel (versión con nodos, fase 3): se abre al revivir todas las plumas y,
@@ -11,6 +12,11 @@ var _t: float = 0.0
 
 
 func _ready() -> void:
+	# En el editor solo se dibuja, como si estuviera abierta (con @tool el script corre ahí).
+	if Engine.is_editor_hint():
+		set_process(false)
+		queue_redraw()
+		return
 	collision_layer = 0
 	# Capa 0: nadie lo detecta a él. Máscara Capas.ETSA (bit 2): solo detecta a Etsa.
 	collision_mask = Capas.ETSA
@@ -37,7 +43,7 @@ func _process(dt: float) -> void:
 
 ## TopView._exit().
 func _draw() -> void:
-	if not abierta:
+	if not abierta and not Engine.is_editor_hint():
 		return
 	var g := Gfx.new(self)
 	g.begin()

@@ -2,16 +2,14 @@
 class_name Obstaculo
 extends Node2D
 ## Árbol, roca, palmera o espinas del nivel con nodos (hijos del nodo Obstaculos). Se arrastra
-## en el editor y se queda pegado al centro de la casilla de 16 px más cercana.
+## en el editor y se queda pegado al centro de la casilla de 16 px más cercana. Se dibuja
+## con Sprite2D (Casilla y Copa) para poder seleccionarlo con un clic en el tronco o la copa.
 ## Al empezar, el juego pone su tipo en esa casilla del mapa: las colisiones, el dibujo, las
 ## copas y la IA de los enemigos salen de ahí, igual que en el juego actual. En el juego el
-## nodo no se ve; solo se dibuja en el editor.
+## nodo no se ve; solo se ve en el editor.
 
 const TS: int = TileMapData.TS
-const ATLAS: Texture2D = preload("res://assets/nivel/terreno_atlas.png")
 const COPA_PNG: String = "res://assets/nivel/copa_%d.png"
-## Tipos con copa de árbol encima: árbol (3) y árbol sin choque (16).
-const CON_COPA: Array[int] = [3, 16]
 const PALMERA: int = 6
 
 ## Tipo de casilla del mapa (nombres en Terreno.NOMBRES): 3 árbol, 4 roca, 6 palmera,
@@ -19,12 +17,12 @@ const PALMERA: int = 6
 @export var tipo: int = 3:
 	set(v):
 		tipo = v
-		queue_redraw()
+		_actualizar()
 ## Dibujo de la copa del árbol (0, 1 o 2).
 @export_range(0, 2) var variante: int = 0:
 	set(v):
 		variante = v
-		queue_redraw()
+		_actualizar()
 
 
 ## Centro en píxeles de una casilla.
@@ -37,6 +35,7 @@ func casilla() -> Vector2i:
 
 
 func _ready() -> void:
+	_actualizar()
 	if Engine.is_editor_hint():
 		set_notify_transform(true)
 
@@ -48,15 +47,19 @@ func _notification(que: int) -> void:
 			position = pegada
 
 
+## Casilla del atlas (columna = tipo) y copa elegida.
+func _actualizar() -> void:
+	var dibujo: Sprite2D = get_node_or_null("Casilla")
+	if dibujo != null:
+		dibujo.region_rect = Rect2(tipo * TS, 0, TS, TS)
+	var copa: Sprite2D = get_node_or_null("Copa")
+	if copa != null:
+		copa.texture = load(COPA_PNG % variante)
+	queue_redraw()
+
+
 func _draw() -> void:
-	# La casilla del atlas (columna = tipo), centrada en el nodo.
-	draw_texture_rect_region(
-		ATLAS, Rect2(-TS / 2.0, -TS / 2.0, TS, TS), Rect2(tipo * TS, 0, TS, TS)
-	)
-	if tipo in CON_COPA:
-		# Misma posición que en Copas: 18 px a la izquierda y 32 px arriba del centro.
-		draw_texture(load(COPA_PNG % variante) as Texture2D, Vector2(-18, -32))
-	elif tipo == PALMERA:
+	if tipo == PALMERA:
 		_dibujar_palmera(Vector2(0, -14))
 
 

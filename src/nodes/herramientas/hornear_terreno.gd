@@ -7,10 +7,20 @@ extends SceneTree
 ##     Después hay que correr: godot --headless --path . --import
 ##   ... -- escena
 ##     Guarda assets/nivel/terreno.tres y pinta el mapa generado. Borra lo hecho a mano.
+##     También hace los pasos "obstaculos" y "objetos".
 ##   ... -- obstaculos
 ##     Pasa a nodos los árboles, rocas, palmeras y espinas que estén pintados en el Terreno.
+##   ... -- objetos
+##     Pone a Etsa, plumas, salida, ojo de piedra, emboscada, cofre, palanca y enemigos del
+##     comienzo donde los ubica el generador. Borra los que hubiera.
 
 const ESCENA: String = "res://src/nodes/nivel_prueba.tscn"
+const PLUMA: String = "res://assets/nivel/pluma.tscn"
+const SALIDA: String = "res://assets/nivel/salida.tscn"
+const OJO: String = "res://assets/nivel/ojo.tscn"
+const EMBOSCADA: String = "res://assets/nivel/emboscada.tscn"
+const NPC: String = "res://assets/nivel/npc.tscn"
+const INICIO_ENEMIGO: String = "res://assets/personajes/enemigo/inicio_enemigo.tscn"
 ## Escena de cada tipo de casilla que se vuelve nodo.
 const OBSTACULOS: Dictionary = {
 	3: "res://assets/nivel/arbol.tscn",
@@ -50,12 +60,84 @@ func _init() -> void:
 		terreno.escribir(LevelLayout.build(id, GameFlow.preset(nivel.etapa), null).map)
 	if "escena" in pasos or "obstaculos" in pasos:
 		var n: int = _sacar_obstaculos(nivel, terreno, id, reg)
+		print("Mapa de %d x %d con %d obstáculos" % [terreno.ancho, terreno.alto, n])
+	if "escena" in pasos or "objetos" in pasos:
+		_poner_objetos(nivel, terreno, id)
+	if "escena" in pasos or "obstaculos" in pasos or "objetos" in pasos:
 		var nueva := PackedScene.new()
 		nueva.pack(nivel)
 		ResourceSaver.save(nueva, ESCENA)
-		print("Mapa de %d x %d con %d obstáculos guardado" % [terreno.ancho, terreno.alto, n])
+		print("Guardado en ", ESCENA)
 	nivel.free()
 	quit()
+
+
+## Instancia una escena como hija de padre, en una posición, para guardarla en el nivel.
+func _agregar(
+	ruta: String, padre: Node, lugar: Vector2, nivel: Node, nombre: String = ""
+) -> Node2D:
+	var nodo: Node2D = (load(ruta) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	nodo.position = lugar
+	if not nombre.is_empty():
+		nodo.name = nombre
+	# true: nombre legible y sin repetir (Pluma, Pluma2...).
+	padre.add_child(nodo, true)
+	# owner = nodo raíz: sin esto el nodo no se guarda en la escena.
+	nodo.owner = nivel
+	return nodo
+
+
+## Etsa, objetos y enemigos del comienzo donde los ubica el generador.
+func _poner_objetos(nivel: NivelPrueba, terreno: Terreno, id: String) -> void:
+	var lay := LevelLayout.build(id, GameFlow.preset(nivel.etapa), null)
+	var objetos: Node = nivel.get_node("Objetos")
+	var actores: Node = nivel.get_node("Actores")
+	var enemigos: Node2D = nivel.get_node_or_null("Enemigos")
+	if enemigos == null:
+		enemigos = Node2D.new()
+		enemigos.name = "Enemigos"
+		nivel.add_child(enemigos)
+		nivel.move_child(enemigos, actores.get_index() + 1)
+		enemigos.owner = nivel
+	for padre: Node in [objetos, actores, enemigos]:
+		for hijo: Node in padre.get_children():
+			if hijo.name != "Etsa":
+				hijo.free()
+	(actores.get_node("Etsa") as Node2D).position = lay.player_start
+	for f: Dictionary in lay.feathers:
+		(_agregar(PLUMA, objetos, f["pos"] as Vector2, nivel) as Pluma).especie = f["sp"]
+	_agregar(SALIDA, objetos, lay.exit_pos, nivel)
+	if lay.eye_index >= 0:
+		_agregar(OJO, objetos, lay.eye_pos, nivel)
+		# La roca del ojo la pone el nodo Ojo; en el Terreno queda pasto.
+		terreno.poner(Vector2i((lay.eye_pos / TileMapData.TS).floor()), 0)
+	var arena: Emboscada = _agregar(EMBOSCADA, objetos, lay.arena_pos, nivel)
+	arena.radio = lay.arena_radius
+	arena.estado = lay.arena_state
+	for n: Dictionary in lay.npcs:
+		var npc: Npc = _agregar(
+			NPC, actores, n["pos"] as Vector2, nivel, (n["k"] as String).capitalize()
+		)
+		npc.tipo = n["k"]
+	# Enemigos del comienzo como en Enemies.begin_level(): n0 de la mezcla en lugares libres.
+	var rng := GameRng.new()
+	rng.set_seed(maxi(nivel.semilla, 0))
+	var mundo := EnemyWorld.new()
+	mundo.map = lay.map
+	mundo.rng = rng
+	mundo.player = Player.new()
+	mundo.player.pos = lay.player_start
+	var buscador := Enemies.new(mundo)
+	var lc: Dictionary = Stages.LCF[id]
+	var mezcla: Array = lc["mix"]
+	for i: int in lc["n0"] as int:
+		var lugar: Array = buscador.free_spot(Enemies.INITIAL_MIN, Enemies.INITIAL_MAX)
+		if not lugar.is_empty():
+			var inicio: InicioEnemigo = _agregar(
+				INICIO_ENEMIGO, enemigos, (lugar[0] as Vector2).round(), nivel
+			)
+			inicio.tipo = mezcla[rng.pick_index(mezcla.size())]
+	print("Objetos y %d enemigos del comienzo puestos" % enemigos.get_child_count())
 
 
 ## Cambia cada casilla de obstáculo del Terreno por un nodo y deja pasto en su lugar.

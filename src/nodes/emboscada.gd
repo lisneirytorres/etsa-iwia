@@ -1,3 +1,4 @@
+@tool
 class_name Emboscada
 extends Node2D
 ## Emboscada de la 4.1 con nodos (fase 3), con las reglas de Ambush: al entrar Etsa en la
@@ -7,10 +8,13 @@ extends Node2D
 signal cerrada
 signal abierta
 
-## 0 esperando, 1 activa, 2 terminada.
-var estado: int = 2
-## Radio de la sala en casillas.
-var radio: float = 0.0
+## 0 esperando, 1 activa, 2 terminada (2 = sin emboscada).
+@export_enum("esperando", "activa", "terminada") var estado: int = 0
+## Radio de la sala en casillas (16 px). En el editor se ve como un círculo rojo.
+@export var radio: float = 5.0:
+	set(v):
+		radio = v
+		queue_redraw()
 var nivel: NivelPrueba
 
 var _casillas := PackedInt32Array()
@@ -21,11 +25,25 @@ var _pendientes: Array[Dictionary] = []
 var _oleada: Array = []
 
 
-func preparar(layout: LevelLayout, n: NivelPrueba) -> void:
+func preparar(n: NivelPrueba) -> void:
 	nivel = n
-	estado = layout.arena_state
-	position = layout.arena_pos
-	radio = layout.arena_radius
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		queue_redraw()
+
+
+## Solo en el editor: la sala (radio) y por dónde se cierra el anillo de espinas.
+func _draw() -> void:
+	if not Engine.is_editor_hint():
+		return
+	var ts: float = TileMapData.TS
+	# Color(rojo, verde, azul, alfa) de 0 a 1: rojo semitransparente.
+	draw_arc(Vector2.ZERO, radio * ts, 0, TAU, 48, Color(1, 0.3, 0.2, 0.8), 1.0)
+	draw_arc(Vector2.ZERO, (radio + Ambush.RING_OUT) * ts, 0, TAU, 48, Color(1, 0.3, 0.2, 0.3))
+	draw_rect(Rect2(-3, -3, 6, 6), Color(1, 0.3, 0.2))
 
 
 func activa() -> bool:

@@ -1,7 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/nodes/obstaculo.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/nivel/terreno_atlas.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/nivel/copa_0.png" id="3"]
 
 [node name="ArbolSinChoque" type="Node2D"]
 script = ExtResource("1")
 tipo = 16
+
+[node name="Casilla" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(256, 0, 16, 16)
+
+[node name="Copa" type="Sprite2D" parent="."]
+position = Vector2(-18, -32)
+texture = ExtResource("3")
+centered = false
