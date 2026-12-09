@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde los SpriteFrames de assets/sprites/.
+## REQ-TEC-025: sprites de Etsa, Yápankam e Iwia v16 desde sus escenas en assets/personajes/.
 ## No se comparan píxel por píxel con el prototipo: los PNG se pueden redibujar.
 ## Se comprueba lo que el juego necesita: cuántos cuadros hay, su tamaño, que no
 ## estén vacíos y que tengan fondo transparente.

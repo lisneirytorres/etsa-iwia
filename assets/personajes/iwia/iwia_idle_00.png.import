@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i72hw1tfygrm"
-path="res://.godot/imported/iwia_idle_01.png-3aad3df32f5193bad250d7bbcfba7314.ctex"
+uid="uid://pndgp5d561lp"
+path="res://.godot/imported/iwia_idle_00.png-76f6e61a3df05165e74f207dedbba55b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/iwia_idle_01.png"
-dest_files=["res://.godot/imported/iwia_idle_01.png-3aad3df32f5193bad250d7bbcfba7314.ctex"]
+source_file="res://assets/personajes/iwia/iwia_idle_00.png"
+dest_files=["res://.godot/imported/iwia_idle_00.png-76f6e61a3df05165e74f207dedbba55b.ctex"]
 
 [params]
 

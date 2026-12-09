@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by2el5pxdewu"
-path="res://.godot/imported/etsa_08.png-da7a348ff48e2469090bc7fa0e3b2862.ctex"
+uid="uid://c1au2i78buump"
+path="res://.godot/imported/etsa_06.png-a2aa868689dc9b22660b053f36ff7695.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/etsa_08.png"
-dest_files=["res://.godot/imported/etsa_08.png-da7a348ff48e2469090bc7fa0e3b2862.ctex"]
+source_file="res://assets/personajes/etsa/etsa_06.png"
+dest_files=["res://.godot/imported/etsa_06.png-a2aa868689dc9b22660b053f36ff7695.ctex"]
 
 [params]
 

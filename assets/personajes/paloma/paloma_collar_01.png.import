@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfqpg1mw38efm"
-path="res://.godot/imported/etsa_04.png-30853248590def73a222436d18a9ca14.ctex"
+uid="uid://dnig0ih75bv7r"
+path="res://.godot/imported/paloma_collar_01.png-18a8c13440e3cc2ba213cfe697ff0858.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/etsa_04.png"
-dest_files=["res://.godot/imported/etsa_04.png-30853248590def73a222436d18a9ca14.ctex"]
+source_file="res://assets/personajes/paloma/paloma_collar_01.png"
+dest_files=["res://.godot/imported/paloma_collar_01.png-18a8c13440e3cc2ba213cfe697ff0858.ctex"]
 
 [params]
 

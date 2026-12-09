@@ -6,9 +6,9 @@ extends RefCounted
 ## La posición del personaje, el ritmo de las animaciones y el orden de dibujo siguen en el
 ## código. Se leen una vez y quedan en caché (plan §2.1-7).
 
-const ETSA := "res://assets/personajes/etsa.tscn"
-const DOVE := "res://assets/personajes/paloma.tscn"
-const IWIA := "res://assets/personajes/iwia.tscn"
+const ETSA := "res://assets/personajes/etsa/etsa.tscn"
+const DOVE := "res://assets/personajes/paloma/paloma.tscn"
+const IWIA := "res://assets/personajes/iwia/iwia.tscn"
 
 ## El juego pide los cuadros de Etsa por número: 0 quieto, 1-4 de lado, 5-8 hacia abajo.
 const ETSA_ANIMS: Array[Array] = [["quieto_lado", 1], ["caminar_lado", 4], ["caminar_abajo", 4]]

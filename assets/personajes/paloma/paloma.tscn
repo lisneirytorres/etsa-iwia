@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="SpriteFrames" path="res://assets/sprites/paloma.tres" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/personajes/paloma/paloma.tres" id="1"]
 
 [node name="Paloma" type="Node2D"]
 

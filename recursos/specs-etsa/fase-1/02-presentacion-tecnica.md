@@ -307,11 +307,11 @@
 - **Fidelidad:** misma suavidad de cámara que la Page.
 
 ### REQ-TEC-025 · Sprites desde PNG
-- **EARS:** El juego deberá cargar los sprites de Etsa (9 cuadros), Yápankam (3 cuadros, con y sin collar) e Iwia v16 (quieto y caminando, 46 × 53 px) desde las escenas de `assets/personajes/` (`etsa.tscn`, `paloma.tscn`, `iwia.tscn`), y dibujarlos según su nodo `Sprite` (`AnimatedSprite2D`): cuadros, `position`, `scale`, `offset` y `modulate`. Los cuadros salen de los `SpriteFrames` de `assets/sprites/` (`etsa.tres`, `paloma.tres`, `iwia.tres`), que agrupan los PNG exportados una vez de las cadenas de píxeles y paletas `EF`/`EPAL`, `DOVE`/`DPAL` e `IW16_DAT`/`IW16_PAL` de la Page. La silueta blanca de Etsa se sigue generando por código (`whiteOf()`). La velocidad de los `SpriteFrames` no se usa: el ritmo de cada animación sigue en el código.
+- **EARS:** El juego deberá cargar los sprites de Etsa (9 cuadros), Yápankam (3 cuadros, con y sin collar) e Iwia v16 (quieto y caminando, 46 × 53 px) desde sus escenas en `assets/personajes/<personaje>/` (`etsa.tscn`, `paloma.tscn`, `iwia.tscn`), y dibujarlos según su nodo `Sprite` (`AnimatedSprite2D`): cuadros, `position`, `scale`, `offset` y `modulate`. Los cuadros salen de los `SpriteFrames` de esas mismas carpetas (`etsa.tres`, `paloma.tres`, `iwia.tres`), que agrupan los PNG exportados una vez de las cadenas de píxeles y paletas `EF`/`EPAL`, `DOVE`/`DPAL` e `IW16_DAT`/`IW16_PAL` de la Page. La silueta blanca de Etsa se sigue generando por código (`whiteOf()`). La velocidad de los `SpriteFrames` no se usa: el ritmo de cada animación sigue en el código.
 - **Fuente:** `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 · **Prioridad:** Alta · **Estado:** Vigente
 - **Criterio de aceptación:**
   ```gherkin
-  Dados los SpriteFrames de assets/sprites/
+  Dadas las escenas de assets/personajes/
   Cuando el juego carga las animaciones de Etsa, Yápankam e Iwia v16
   Entonces Etsa tiene 1, 4 y 4 cuadros, Yápankam 3 y 3, e Iwia v16 al menos 1 por animación
   Y todos sus cuadros miden lo mismo (Etsa 23 × 32 px, Iwia v16 46 × 53 px)
@@ -522,7 +522,7 @@
 | REQ-TEC-022 | `drawTop()` L2981–L2987 | Gherkin REQ-TEC-022 | — | Automática |
 | REQ-TEC-023 | `drawTop()` L2995–L3004 | Gherkin REQ-TEC-023 | — | Manual |
 | REQ-TEC-024 | `updTop()` L1332, `loadLevel()` L1037 | Gherkin REQ-TEC-024 | — | Automática |
-| REQ-TEC-025 | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 (exportados a `assets/sprites/`) | Gherkin REQ-TEC-025 | — | Automática |
+| REQ-TEC-025 | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 (exportados a `assets/personajes/`) | Gherkin REQ-TEC-025 | — | Automática |
 | REQ-TEC-026 | `drawPlayerTop()` L2650–L2653, `EWH` L322 | Gherkin REQ-TEC-026 | — | Manual |
 | REQ-TEC-027 | `window.__etsa` L3849–L3850; decisión de Luis 2026-12-06 (PEND-01) | Gherkin REQ-TEC-027 | P-TEC-06 | Automática |
 | REQ-TEC-028 | `state()` L3849 | Gherkin REQ-TEC-028 | P-TEC-07 | Automática |

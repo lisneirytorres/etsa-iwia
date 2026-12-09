@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="SpriteFrames" path="res://assets/sprites/iwia.tres" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/personajes/iwia/iwia.tres" id="1"]
 
 [node name="Iwia" type="Node2D"]
 

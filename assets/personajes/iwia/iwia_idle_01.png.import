@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bboo7ho1f0rb4"
-path="res://.godot/imported/paloma_collar_00.png-5147e7a01770958c309429d54e88d7b7.ctex"
+uid="uid://i72hw1tfygrm"
+path="res://.godot/imported/iwia_idle_01.png-ec41619ecff19a411fbfb056f21dded4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/paloma_collar_00.png"
-dest_files=["res://.godot/imported/paloma_collar_00.png-5147e7a01770958c309429d54e88d7b7.ctex"]
+source_file="res://assets/personajes/iwia/iwia_idle_01.png"
+dest_files=["res://.godot/imported/iwia_idle_01.png-ec41619ecff19a411fbfb056f21dded4.ctex"]
 
 [params]
 

@@ -179,7 +179,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 **Decisiones técnicas:**
 
 - **Resolución interna de 320 × 180.** En escritorio se escala por un factor entero y en táctil por uno fraccional, siempre sin suavizado.
-- **Personajes como escenas de Godot.** Etsa, la paloma e Iwia tienen cada uno su escena en `assets/personajes/` (`etsa.tscn`, `paloma.tscn`, `iwia.tscn`): un nodo raíz en los pies y un hijo `Sprite` (`AnimatedSprite2D`). El juego dibuja a cada personaje según su `Sprite`: los cuadros (`sprite_frames`), `position`, `scale`, `offset` y `modulate` (tinte). Dónde está el personaje, el ritmo de sus animaciones y el orden de dibujo siguen en el código, así que la velocidad del `SpriteFrames` y mover el nodo raíz no cambian el juego. Los dibujos son PNG en `assets/sprites/` y se editan con cualquier editor de imágenes; los cuadros de cada animación se eligen en `etsa.tres`, `paloma.tres` e `iwia.tres`. Etsa debe tener 1, 4 y 4 cuadros, y la paloma 3 por animación; Iwia admite cualquier número. Los retratos y la Etsa a 2x de la primera cinemática usan los cuadros, pero no el resto del nodo. `assets/vista_previa_sprites.tscn` muestra a los personajes animados (F6) y el juego no la usa. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
+- **Personajes como escenas de Godot.** Etsa, la paloma e Iwia tienen cada uno su carpeta en `assets/personajes/` (`etsa/`, `paloma/`, `iwia/`), con su escena (`etsa.tscn`…), su `SpriteFrames` (`etsa.tres`…) y sus PNG. La escena tiene un nodo raíz en los pies y un hijo `Sprite` (`AnimatedSprite2D`). El juego dibuja a cada personaje según su `Sprite`: los cuadros (`sprite_frames`), `position`, `scale`, `offset` y `modulate` (tinte). Dónde está el personaje, el ritmo de sus animaciones y el orden de dibujo siguen en el código, así que la velocidad del `SpriteFrames` y mover el nodo raíz no cambian el juego. Los PNG se editan con cualquier editor de imágenes; los cuadros de cada animación se eligen en `etsa.tres`, `paloma.tres` e `iwia.tres`. Etsa debe tener 1, 4 y 4 cuadros, y la paloma 3 por animación; Iwia admite cualquier número. Los retratos y la Etsa a 2x de la primera cinemática usan los cuadros, pero no el resto del nodo. `assets/vista_previa_sprites.tscn` muestra a los personajes animados (F6) y el juego no la usa. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
 - **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
 - **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
 
@@ -190,8 +190,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | Ruta | Contenido |
 |---|---|
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
-| `assets/personajes/` | Escenas de Etsa, la paloma e Iwia. El juego dibuja a cada personaje según su nodo `Sprite`. |
-| `assets/sprites/` | Sprites en PNG de Etsa, la paloma (con y sin collar) e Iwia, a tamaño real, y sus `SpriteFrames`. |
+| `assets/personajes/` | Una carpeta por personaje (Etsa, la paloma, Iwia) con su escena, su `SpriteFrames` y sus PNG a tamaño real. El juego dibuja a cada personaje según el nodo `Sprite` de su escena. |
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |

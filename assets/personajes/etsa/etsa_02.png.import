@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bysp7cflokc31"
-path="res://.godot/imported/iwia_walk_02.png-b10e5d02265cf683375ceca5152f68e2.ctex"
+uid="uid://ck5g10wmpjve8"
+path="res://.godot/imported/etsa_02.png-5715e22f9247ba19f7ca71cbd2a7c579.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/iwia_walk_02.png"
-dest_files=["res://.godot/imported/iwia_walk_02.png-b10e5d02265cf683375ceca5152f68e2.ctex"]
+source_file="res://assets/personajes/etsa/etsa_02.png"
+dest_files=["res://.godot/imported/etsa_02.png-5715e22f9247ba19f7ca71cbd2a7c579.ctex"]
 
 [params]
 

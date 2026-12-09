@@ -176,7 +176,7 @@ No aplica: cada archivo tiene la suya; la prueba completa de punta a punta está
 | REQ-TEC-022 | Orden de dibujo por profundidad | 02-presentacion-tecnica.md | `drawTop()` L2981–L2987 | Gherkin REQ-TEC-022 | — | Automática | Alta | Vigente |
 | REQ-TEC-023 | Copas de árboles encima de los personajes | 02-presentacion-tecnica.md | `drawTop()` L2995–L3004 | Gherkin REQ-TEC-023 | — | Manual | Alta | Vigente |
 | REQ-TEC-024 | Cámara que sigue a Etsa | 02-presentacion-tecnica.md | `updTop()` L1332, `loadLevel()` L1037 | Gherkin REQ-TEC-024 | — | Automática | Alta | Vigente |
-| REQ-TEC-025 | Sprites desde PNG | 02-presentacion-tecnica.md | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 (exportados a `assets/sprites/`) | Gherkin REQ-TEC-025 | — | Automática | Alta | Vigente |
+| REQ-TEC-025 | Sprites desde PNG | 02-presentacion-tecnica.md | `EF` L43, `DOVE` L53, `DPAL` L54, `EPAL` L55, `IW16_DAT` L1595–L1597, `spr()` L316 (exportados a `assets/personajes/`) | Gherkin REQ-TEC-025 | — | Automática | Alta | Vigente |
 | REQ-TEC-026 | Destello blanco y parpadeo de Etsa | 02-presentacion-tecnica.md | `drawPlayerTop()` L2650–L2653, `EWH` L322 | Gherkin REQ-TEC-026 | — | Manual | Alta | Vigente |
 | REQ-TEC-027 | Sin ganchos de prueba en el build de release | 02-presentacion-tecnica.md | `window.__etsa` L3849–L3850; decisión de Luis 2026-12-06 (PEND-01) | Gherkin REQ-TEC-027 | P-TEC-06 | Automática | Alta | Pendiente de reflejar en el prototipo |
 | REQ-TEC-028 | Gancho: leer el estado de la partida | 02-presentacion-tecnica.md | `state()` L3849 | Gherkin REQ-TEC-028 | P-TEC-07 | Automática | Alta | Vigente |

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/personajes/etsa.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://assets/personajes/paloma.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://assets/personajes/iwia.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/personajes/etsa/etsa.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/personajes/paloma/paloma.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/personajes/iwia/iwia.tscn" id="3"]
 
 [node name="VistaPreviaSprites" type="Node2D"]
 
