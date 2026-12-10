@@ -3,7 +3,7 @@
 [![CI](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml/badge.svg)](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)
 ![GDScript tipado](https://img.shields.io/badge/GDScript-tipado-355570)
-![Pruebas: 420](https://img.shields.io/badge/pruebas-420%20GdUnit4-2e7d32)
+![Pruebas: 456](https://img.shields.io/badge/pruebas-456%20GdUnit4-2e7d32)
 
 **Etsa y el demonio Iwia** es un juego de acción y aventura 2D en pixel art, vista desde arriba, basado en una
 leyenda shuar. Lo hizo el **Equipo Pluma viva** para el **PyWeekend 19 (ESPOL)** con **Godot 4.7.2** y GDScript.
@@ -72,7 +72,7 @@ pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
 | Aspecto | Estado |
 |---|---|
 | Desarrollo de la fase 1 | **Terminado.** Se hicieron las 18 iteraciones y la revisión de cierre. |
-| Pruebas automáticas | 420 casos: 411 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
+| Pruebas automáticas | 456 casos: 447 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
 | Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
 
