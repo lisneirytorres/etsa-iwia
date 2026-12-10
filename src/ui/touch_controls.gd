@@ -122,8 +122,13 @@ func _refresh_metrics() -> void:
 	var vp: Viewport = get_viewport()
 	if vp == null or not auto_metrics:
 		return
+	layout.dpr = pixel_ratio(OS.has_feature("web"), DisplayServer.screen_get_scale())
 	layout.css_size = vp.get_visible_rect().size / layout.dpr
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+	# En la web, la pantalla completa menos el lienzo son las barras del navegador, que ya
+	# quedan fuera del lienzo; sin viewport-fit=cover la página no llega a la muesca.
+	if OS.has_feature("web"):
+		layout.insets = {"l": 0.0, "t": 0.0, "r": 0.0, "b": 0.0}
+	elif OS.has_feature("mobile"):
 		var safe: Rect2i = DisplayServer.get_display_safe_area()
 		var scr: Vector2i = DisplayServer.screen_get_size()
 		layout.insets = {
@@ -132,6 +137,12 @@ func _refresh_metrics() -> void:
 			"r": maxf(0.0, scr.x - safe.end.x) / layout.dpr,
 			"b": maxf(0.0, scr.y - safe.end.y) / layout.dpr
 		}
+
+
+## dpr del prototipo (window.devicePixelRatio). En la web la ventana de Godot mide en px
+## físicos y screen_get_scale() da el devicePixelRatio; fuera de la web se deja en 1.
+static func pixel_ratio(is_web: bool, screen_scale: float) -> float:
+	return maxf(1.0, screen_scale) if is_web else 1.0
 
 
 ## Rectángulo del juego en px de la ventana (para colocar el SubViewport).

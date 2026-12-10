@@ -98,6 +98,23 @@ func test_vertical_ignores_touches() -> void:
 	assert_bool(_tc.is_vertical()).is_true()
 
 
+## REQ-CTL-020: en la web, dpr es el devicePixelRatio del navegador (que Godot da como
+## screen_get_scale()); sin él los botones salen 2 o 3 veces más chicos en un celular.
+func test_req_ctl_020_pixel_ratio_comes_from_the_screen_on_web() -> void:
+	assert_float(TouchControls.pixel_ratio(true, 2.625)).is_equal(2.625)
+	assert_float(TouchControls.pixel_ratio(true, 0.0)).is_equal(1.0)
+	assert_float(TouchControls.pixel_ratio(false, 1.5)).is_equal(1.0)
+
+
+## REQ-CTL-020: con dpr 3, un botón sigue midiendo al menos TMIN px CSS y se toca en px físicos.
+func test_req_ctl_020_buttons_keep_css_size_on_high_density_screens() -> void:
+	_tc.layout.dpr = 3.0
+	for b: Dictionary in _tc.layout.ui()["buttons"] as Array:
+		assert_float(b["r"] as float).is_greater_equal(TouchLayout.TMIN / 2)
+	_touch(0, _button("atk") * 3.0, true)
+	assert_bool(_router.build_frame(0.016).attack).is_true()
+
+
 func test_hl_expires() -> void:
 	_tc.hl("e", 0.1)
 	assert_str(_tc.layout.highlight_id(-1, _tc.hl_b, _tc.hl_t)).is_equal("e")
