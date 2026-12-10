@@ -6,12 +6,12 @@ extends RefCounted
 ## eso lo hace LayeredCanvas: el escenario se pinta en la capa de atrás, se desatura a
 ## saturation(o) y lo que sigue (scenery_dark() y personajes) va en la capa de adelante.
 ## o = SC(...) como Dictionary: sat, dark, birds, huts, fire, sky, ruin.
+## Los elementos fijos de las cinemáticas (cielo, astros, casas, fuego, árboles, arbustos,
+## suelo e interior) son sprites de res://assets/escenario/ (ver SceneryArt). Los efectos
+## (brasas, plumas, aves, humo, motas, oscurecido) siguen dibujándose aquí.
 
 const W: int = 320
 const H: int = 180
-const SKIES: Array = [
-	["#07070f", "#3a0e10"], ["#24304a", "#e8945a"], ["#5aa8c8", "#d8ecc0"], ["#0e0e16", "#3a2838"]
-]
 const C_FIRE_WASH: Color = Color(1.0, 90 / 255.0, 20 / 255.0, 0.16)
 const GROUND_Y: int = 126
 
@@ -40,38 +40,11 @@ static func scenery_dark(g: Gfx, o: Dictionary) -> void:
 		g.fill_rect(0, 0, W, H)
 
 
-## jea(x, y, ruin, fire, t): casa shuar.
+## jea(x, y, ruin, fire, t): casa shuar (assets/escenario/casa y fuego).
 static func jea(g: Gfx, at: Vector2, ruin: bool, fire: bool, t: float) -> void:
-	var x: float = at.x
-	var y: float = at.y
-	g.rect(x - 22, y - 14, 44, 14, Color("#3a281a") if ruin else Color("#6a4424"))
-	var i: int = -20
-	while i < 22:
-		g.rect(x + i, y - 14, 1, 14, Color("#24180e") if ruin else Color("#4a2e18"))
-		i += 4
-	g.rect(x - 4, y - 10, 8, 10, Color("#120a06"))
-	g.fill_style = Color("#4a3a20") if ruin else Color("#8a6a34")
-	g.ell(x, y - 18, 28, 11)
-	g.fill_style = Color("#3a2c18") if ruin else Color("#a8844a")
-	g.ell(x, y - 21, 22, 7)
-	i = -24
-	while i < 24:
-		var odd: bool = (i / 3) % 2 != 0
-		g.rect(
-			x + i, y - 12 + (1 if odd else 0), 2, 1, Color("#ffd21a") if odd else Color("#b5201c")
-		)
-		i += 3
-	if ruin:
-		g.fill_style = Color("#0a0a12")
-		g.tri(x + 4, y - 29, x + 18, y - 26, x + 10, y - 14)
+	SceneryArt.draw(g, SceneryArt.CASA, "ruina" if ruin else "normal", at)
 	if fire:
-		for k: int in 5:
-			var fx: float = x - 18 + k * 9
-			var h: float = 8 + sin(t * 9 + k * 2) * 4 + (k % 2) * 4
-			g.fill_style = Color("#ff6a1a")
-			g.tri(fx - 4, y - 18, fx + 4, y - 18, fx + sin(t * 6 + k) * 2, y - 18 - h)
-			g.fill_style = Color("#ffd21a")
-			g.tri(fx - 2, y - 18, fx + 2, y - 18, fx, y - 18 - h * 0.55)
+		SceneryArt.draw(g, SceneryArt.FUEGO, "fuego", at, t)
 
 
 ## sceneryTrees(layer): "all", "back" (sin el árbol de adelante) o "front" (solo ese).
@@ -112,18 +85,17 @@ static func scenery_fx(g: Gfx, o: Dictionary, t: float, wash: bool) -> void:
 		)
 
 
-## Cielo en degradado; sol del atardecer (sun1), sol de día (sun2) y luna (moon).
+## Cielo (assets/escenario/cielo); sol del atardecer (sun1), sol de día (sun2) y luna
+## (moon), de assets/escenario/astros.
 static func _sky(g: Gfx, o: Dictionary, sun1: Vector2, sun2: Vector2, moon: Vector2) -> void:
 	var sky: int = _i(o, "sky")
-	var sk: Array = SKIES[sky]
-	g.vgradient(Rect2(0, 0, W, H), 0, 140, Gfx.css(sk[0] as String), Gfx.css(sk[1] as String))
-	if sky == 1 or sky == 2:
-		g.fill_style = Color("#ffd27a") if sky == 1 else Color("#fff6c8")
-		var sun: Vector2 = sun1 if sky == 1 else sun2
-		g.ell(sun.x, sun.y, 13, 13)
+	SceneryArt.draw(g, SceneryArt.CIELO, SceneryArt.CIELOS[sky], Vector2.ZERO)
+	if sky == 1:
+		SceneryArt.draw(g, SceneryArt.ASTROS, "sol_atardecer", sun1)
+	elif sky == 2:
+		SceneryArt.draw(g, SceneryArt.ASTROS, "sol_dia", sun2)
 	if sky == 0 and not _b(o, "fire"):
-		g.fill_style = Color("#d8d8c8")
-		g.ell(moon.x, moon.y, 8, 8)
+		SceneryArt.draw(g, SceneryArt.ASTROS, "luna", moon)
 
 
 static func _flying_birds(g: Gfx, o: Dictionary, t: float, top: int, span: int) -> void:
@@ -197,60 +169,66 @@ static func _jea_inside(g: Gfx, t: float, door: int, beam: int, left: Vector2i) 
 	g.ell(left.y, 70, 10, 16)
 	for k: int in 5:
 		g.rect(left.y - 6, 60 + k * 5, 12, 1, Color("#b5201c") if k % 2 else Color("#111"))
+	_motes(g, t, door)
+
+
+## Motas de luz que caen frente a la puerta.
+static func _motes(g: Gfx, t: float, door: int) -> void:
 	for k: int in 4:
 		var a: float = sin(t * 2 + k) * 0.5 + 0.5
 		g.fill_style = Gfx.rgba(255, 230, 180, 0.15 + a * 0.15)
 		g.fill_rect(door + 4 + k * 12, 70 + fmod(t * 10 + k * 20, 70.0), 1, 1)
 
 
-## cineTree(x, h, c0, c1): árbol fijo de las cinemáticas.
-static func cine_tree(g: Gfx, x: float, h: float, c0: Color, c1: Color) -> void:
-	g.rect(x, GROUND_Y - h, 5, h, Color("#2a1a10"))
-	g.fill_style = c0
-	g.ell(x + 2, GROUND_Y - h, 22, 13)
-	g.fill_style = c1
-	g.ell(x - 4, GROUND_Y - 4 - h, 9, 4)
+## Árbol fijo de las cinemáticas (assets/escenario/arbol), de alto h. anim: "dia_1",
+## "dia_2", "noche_1" o "noche_2".
+static func cine_tree(g: Gfx, x: float, h: float, anim: String) -> void:
+	SceneryArt.tree(g, anim, x, h, GROUND_Y)
 
 
-## jeaInCine(t): interior de la casa con hueco para Iwia v16.
+## jeaInCine(t): interior de la casa con hueco para Iwia v16 (assets/escenario/interior).
 static func jea_in_cine(g: Gfx, t: float) -> void:
-	_jea_inside(g, t, 248, 222, Vector2i(16, 44))
+	SceneryArt.draw(g, SceneryArt.INTERIOR, "interior", Vector2.ZERO)
+	_motes(g, t, 248)
 
 
 ## sceneryCine(o, t, sh): selva y aldea de las cinemáticas c1-c3. Sin la desaturación.
 static func scenery_cine(g: Gfx, o: Dictionary, t: float, sh: Dictionary) -> void:
 	_sky(g, o, Vector2(268, 100), Vector2(250, 28), Vector2(48, 28))
-	var night: bool = _f(o, "dark") > 0.2 or _i(o, "sky") == 0
-	var leaf0 := Color("#163820") if night else Color("#1a4a24")
-	var leaf1 := Color("#1a4a24") if night else Color("#2a6a30")
-	var bush := Color("#0c2416") if night else Color("#14341e")
-	var bush2 := Color("#102c1a") if night else Color("#1a4022")
+	var vez: String = "noche_" if _f(o, "dark") > 0.2 or _i(o, "sky") == 0 else "dia_"
 	var huts: int = _i(o, "huts")
 	var has_iw: bool = sh.has("iw")
+	# [x, y, animación sin "dia_" ni "noche_"]: arbustos de assets/escenario/arbusto.
 	var bushes: Array = (
-		[[14, 118, 18]]
+		[[14, 118, "mediano_1"]]
 		if has_iw
 		else (
-			[[14, 118, 18], [310, 120, 16]]
+			[[14, 118, "mediano_1"], [310, 120, "chico_1"]]
 			if huts
-			else [[16, 118, 20], [48, 121, 16], [292, 119, 20], [318, 121, 16]]
+			else [
+				[16, 118, "grande_2"],
+				[48, 121, "chico_2"],
+				[292, 119, "grande_2"],
+				[318, 121, "chico_1"]
+			]
 		)
 	)
 	for b: Array in bushes:
-		g.fill_style = bush if (int(Gfx.num(b[0])) & 2) else bush2
-		g.ell(b[0] as int, b[1] as int, b[2] as int, (b[2] as int) * 0.65)
+		SceneryArt.draw(
+			g, SceneryArt.ARBUSTO, vez + (b[2] as String), Vector2(b[0] as int, b[1] as int)
+		)
 	if huts:
 		if has_iw:
-			cine_tree(g, 8, 86, leaf0, leaf1)
+			cine_tree(g, 8, 86, vez + "1")
 		else:
-			cine_tree(g, 12, 88, leaf0, leaf1)
-			cine_tree(g, 104, 80, leaf0, leaf1)
-			cine_tree(g, 214, 76, leaf1, leaf0)
+			cine_tree(g, 12, 88, vez + "1")
+			cine_tree(g, 104, 80, vez + "1")
+			cine_tree(g, 214, 76, vez + "2")
 	else:
-		cine_tree(g, 24, 92, leaf0, leaf1)
-		cine_tree(g, 58, 76, leaf1, leaf0)
-		cine_tree(g, 276, 84, leaf0, leaf1)
-		cine_tree(g, 308, 68, leaf1, leaf0)
+		cine_tree(g, 24, 92, vez + "1")
+		cine_tree(g, 58, 76, vez + "2")
+		cine_tree(g, 276, 84, vez + "1")
+		cine_tree(g, 308, 68, vez + "2")
 	_cine_ground(g, o, t, has_iw)
 	_flying_birds(g, o, t, 14, 70)
 	if _b(o, "fire"):
@@ -260,13 +238,7 @@ static func scenery_cine(g: Gfx, o: Dictionary, t: float, sh: Dictionary) -> voi
 
 
 static func _cine_ground(g: Gfx, o: Dictionary, t: float, has_iw: bool) -> void:
-	g.rect(0, GROUND_Y, W, H - GROUND_Y, Color("#24502a"))
-	var rng := SeededRng.new(13)
-	for i: int in 60:
-		var gx: float = rng.next_range(0, 320)
-		var gy: float = rng.next_range(GROUND_Y, 178)
-		g.rect(gx, gy, 2, 2, Color("#2e6232") if i % 2 else Color("#1c4222"))
-	g.rect(0, GROUND_Y + 10, W, 6, Color("#5a4026"))
+	SceneryArt.draw(g, SceneryArt.SUELO, "suelo", Vector2(0, GROUND_Y))
 	var huts: int = _i(o, "huts")
 	if huts:
 		var hx: Array[int] = [48, 160, 270]

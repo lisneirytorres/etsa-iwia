@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/escenario/cielo/cielo.tres" id="1"]
+
+[node name="Cielo" type="Node2D"]
+editor_description = "Fondo de 320 x 180. Una animación por cielo: noche, atardecer, dia, tormenta."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"noche"
+autoplay = "noche"
+centered = false
+offset = Vector2(0, 0)

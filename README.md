@@ -3,7 +3,7 @@
 [![CI](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml/badge.svg)](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)
 ![GDScript tipado](https://img.shields.io/badge/GDScript-tipado-355570)
-![Pruebas: 462](https://img.shields.io/badge/pruebas-462%20GdUnit4-2e7d32)
+![Pruebas: 467](https://img.shields.io/badge/pruebas-467%20GdUnit4-2e7d32)
 
 **Etsa y el demonio Iwia** es un juego de acción y aventura 2D en pixel art, vista desde arriba, basado en una
 leyenda shuar. Lo hizo el **Equipo Pluma viva** para el **PyWeekend 19 (ESPOL)** con **Godot 4.7.2** y GDScript.
@@ -72,7 +72,7 @@ pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
 | Aspecto | Estado |
 |---|---|
 | Desarrollo de la fase 1 | **Terminado.** Se hicieron las 18 iteraciones y la revisión de cierre. |
-| Pruebas automáticas | 462 casos: 453 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
+| Pruebas automáticas | 467 casos: 458 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
 | Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
 
@@ -180,6 +180,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 
 - **Resolución interna de 320 × 180.** En escritorio se escala por un factor entero y en táctil por uno fraccional, siempre sin suavizado.
 - **Personajes como escenas de Godot.** Etsa, la paloma e Iwia tienen cada uno su carpeta en `assets/personajes/` (`etsa/`, `paloma/`, `iwia/`), con su escena (`etsa.tscn`…), su `SpriteFrames` (`etsa.tres`…) y sus PNG. La escena tiene un nodo raíz en los pies y un hijo `Sprite` (`AnimatedSprite2D`). El juego dibuja a cada personaje según su `Sprite`: los cuadros (`sprite_frames`), `position`, `scale`, `offset` y `modulate` (tinte). Dónde está el personaje, el ritmo de sus animaciones y el orden de dibujo siguen en el código, así que la velocidad del `SpriteFrames` y mover el nodo raíz no cambian el juego. Los PNG se editan con cualquier editor de imágenes; los cuadros de cada animación se eligen en `etsa.tres`, `paloma.tres` e `iwia.tres`. Etsa debe tener 1, 4 y 4 cuadros, y la paloma 3 por animación; Iwia admite cualquier número. Los retratos y la Etsa a 2x de la primera cinemática usan los cuadros, pero no el resto del nodo. `assets/vista_previa_sprites.tscn` muestra a los personajes animados (F6) y el juego no la usa. La fuente, el sonido y la música se siguen generando por código a partir de los datos del prototipo.
+- **Escenario de las cinemáticas como escenas de Godot.** El cielo, el sol y la luna, los árboles, los arbustos, las casas, el fuego, el suelo, el interior de la casa, la guarida y el haz de luz están en `assets/escenario/`, una carpeta por elemento con su escena, su `SpriteFrames` y sus PNG, igual que los personajes. Cada variante es una animación del `SpriteFrames` (por ejemplo, `dia_1` y `noche_1` en el árbol, o `normal` y `ruina` en la casa). Para cambiar un elemento basta con redibujar su PNG o cambiar los cuadros en su `.tres`. El nodo raíz marca el punto que el código pone en su lugar (la descripción del nodo en el editor lo explica), y `offset`, `scale`, `modulate` y la velocidad de la animación del `Sprite` sí se respetan. El fuego tiene 24 cuadros. Los efectos (brasas, plumas que caen, aves, humo, motas de luz y oscurecido) siguen en el código. `tools/hornear_escenario.gd` vuelve a generar los PNG originales, pero pisa los que se hayan redibujado.
 - **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
 - **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
 
@@ -234,6 +235,7 @@ silenciar.
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
 | `src/nodes/` | Versión con nodos de Godot de la etapa 4.1 (ver [Versión con nodos](#versión-con-nodos-srcnodes)). Su escena es `nivel_prueba.tscn` y el juego actual no la usa. |
 | `assets/nivel/` | Escenas de los objetos del nivel con nodos: tronco, pluma, salida, cofre o palanca (`npc.tscn`) y chontaduro. Los obstáculos: árbol, árbol sin choque, roca, palmera y espinas (`obstaculo.gd`). También `ojo.tscn`, `emboscada.tscn`, `tronco.tscn` y `zona_nombre.tscn`; el lugar de un enemigo al empezar es `assets/personajes/enemigo/inicio_enemigo.tscn`. También la paleta del Terreno (`terreno.tres` y `terreno_atlas.png`, una casilla por tipo) y las copas (`copa_0.png` a `copa_2.png`), que se rehacen con `src/nodes/herramientas/hornear_terreno.gd -- atlas`. |
+| `assets/escenario/` | Elementos del escenario de las cinemáticas (cielo, astros, árbol, arbusto, casa, fuego, suelo, interior, guarida y haz), cada uno con su escena, su `SpriteFrames` y sus PNG. El juego los dibuja con `src/render/scenery_art.gd`. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
 | `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |

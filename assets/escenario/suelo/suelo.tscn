@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/escenario/suelo/suelo.tres" id="1"]
+
+[node name="Suelo" type="Node2D"]
+editor_description = "Suelo de las cinemáticas: de y = 126 al borde de abajo (320 x 54)."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"suelo"
+autoplay = "suelo"
+centered = false
+offset = Vector2(0, 0)

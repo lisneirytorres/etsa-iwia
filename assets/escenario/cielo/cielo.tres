@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/escenario/cielo/cielo_noche.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/escenario/cielo/cielo_atardecer.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/escenario/cielo/cielo_dia.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/escenario/cielo/cielo_tormenta.png" id="4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
+"loop": true,
+"name": &"noche",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"atardecer",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"dia",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4")
+}],
+"loop": true,
+"name": &"tormenta",
+"speed": 0.0
+}]

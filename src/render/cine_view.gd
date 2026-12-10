@@ -140,22 +140,20 @@ static func _card(g: Gfx, c: Cinematic, sh: Dictionary) -> void:
 	g.global_alpha = 1
 
 
-## Guarida (bg "lair") y haz de luz (beam).
+## Guarida (bg "lair") y haz de luz (beam): assets/escenario/guarida y haz.
 static func _props(g: Gfx, sh: Dictionary, t: float) -> void:
 	if sh.get("bg", "") == "lair":
-		g.fill_style = Color("#16121a")
-		g.tri(0, 160, 40, 120, 90, 160)
-		g.tri(170, 160, 200, 132, 230, 160)
-		for i: int in 6:
-			g.rect(20 + i * 30, 156, 6, 2, Color("#c8bca8"))
+		SceneryArt.draw(g, SceneryArt.GUARIDA, "guarida", Vector2.ZERO)
 		if sin(t * 1.3) > 0.985:
 			g.fill_style = Color(1, 1, 1, 0.35)
 			g.fill_rect(0, 0, W, H)
 	if sh.get("beam", false):
 		var bx: float = Gfx.num((sh["dove"] as Array)[0]) if sh.has("dove") else 214.0
-		g.fill_style = Gfx.rgba(255, 250, 230, 0.12 + sin(t * 2) * 0.03)
-		g.tri(bx - 24, 0, bx + 26, 0, bx + 14, 150)
-		g.tri(bx - 24, 0, bx - 14, 150, bx + 14, 150)
+		var ga: float = g.global_alpha
+		# El PNG del haz es opaco: aquí se vuelve casi transparente y pulsa (12 % ± 3 %).
+		g.global_alpha = ga * (0.12 + sin(t * 2) * 0.03)
+		SceneryArt.draw(g, SceneryArt.HAZ, "haz", Vector2(bx, 0))
+		g.global_alpha = ga
 
 
 static func _actors(g: Gfx, c: Cinematic, sh: Dictionary, t: float) -> void:

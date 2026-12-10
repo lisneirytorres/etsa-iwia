@@ -151,8 +151,11 @@ func test_scenery_variants() -> void:
 			assert_int(_g.calls.size()).is_greater(0)
 	_g.begin()
 	Scenery.jea_in(_g, 1.0)
+	assert_int(_g.of("gradient").size()).is_equal(1)
+	_g.begin()
 	Scenery.jea_in_cine(_g, 1.0)
-	assert_int(_g.of("gradient").size()).is_equal(2)
+	# El interior de las cinemáticas es una imagen de 320 x 180 (assets/escenario/interior).
+	assert_vector(_g.of("image")[0]["size"] as Vector2).is_equal(Vector2(320, 180))
 
 
 func test_scenery_is_deterministic() -> void:

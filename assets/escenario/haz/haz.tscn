@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/escenario/haz/haz.tres" id="1"]
+
+[node name="Haz" type="Node2D"]
+editor_description = "Haz de luz sobre la paloma. El nodo raíz es la parte de arriba del haz. El código lo dibuja casi transparente (12 % y pulsando)."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"haz"
+autoplay = "haz"
+centered = false
+offset = Vector2(-24, 0)

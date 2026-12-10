@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/escenario/casa/casa.tres" id="1"]
+
+[node name="Casa" type="Node2D"]
+editor_description = "Casa shuar (jea). El nodo raíz es el centro de la base, en el suelo."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"normal"
+autoplay = "normal"
+centered = false
+offset = Vector2(-30, -31)

@@ -244,6 +244,12 @@ func image_tinted(img: Image, dst: Rect2, mod: Color) -> void:
 	_ci.draw_texture_rect_region(texture_of(img), dst, Rect2(Vector2.ZERO, img.get_size()), c)
 
 
+## La parte `src` de una imagen en `dst`, teñida con `mod`.
+func image_part(img: Image, src: Rect2, dst: Rect2, mod: Color) -> void:
+	var c: Color = Color(mod.r, mod.g, mod.b, mod.a * global_alpha)
+	_ci.draw_texture_rect_region(texture_of(img), dst, src, c)
+
+
 # ---------------------------------------------------------------- texto
 ## tx(s, x, y, c, sz, al, n): al 0 izquierda, 1 centro, 2 derecha; n letras visibles.
 ## Devuelve el ancho de la imagen del texto.

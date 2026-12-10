@@ -20,7 +20,7 @@ static var _cache: Dictionary = {}
 
 ## Cómo se dibuja un personaje según el nodo Sprite de su escena:
 ## {"frames": SpriteFrames, "position": Vector2, "scale": Vector2, "offset": Vector2,
-##  "modulate": Color}.
+##  "modulate": Color, "centered": bool}.
 static func look(scene_path: String) -> Dictionary:
 	var key: String = "look:" + scene_path
 	if not _cache.has(key):
@@ -33,6 +33,7 @@ static func look(scene_path: String) -> Dictionary:
 			"scale": spr.scale,
 			"offset": spr.offset,
 			"modulate": spr.modulate * spr.self_modulate,
+			"centered": spr.centered,
 		}
 		root.free()
 	return _cache[key]
@@ -99,3 +100,9 @@ static func _anim(scene_path: String, anim: String, count: int) -> Array[Image]:
 		)
 		_cache[key] = out
 	return _cache[key]
+
+
+## Todos los cuadros de una animación de cualquier escena con nodo Sprite (por ejemplo,
+## los elementos del escenario de SceneryArt).
+static func frames_of(scene_path: String, anim: String) -> Array[Image]:
+	return _anim(scene_path, anim, 0)

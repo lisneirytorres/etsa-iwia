@@ -115,6 +115,11 @@ func image_tinted(img: Image, dst: Rect2, mod: Color) -> void:
 	assert(img != null)
 
 
+func image_part(img: Image, _src: Rect2, dst: Rect2, mod: Color) -> void:
+	_rec("image", dst.position, _xf.basis_xform(dst.size).abs(), mod)
+	assert(img != null)
+
+
 func vgradient(r: Rect2, _gy0: float, _gy1: float, c0: Color, _c1: Color) -> void:
 	_rec("gradient", r.position, r.size, c0)
 

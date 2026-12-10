@@ -1,0 +1,77 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_dia_chico_1.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_dia_chico_2.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_dia_mediano_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_dia_grande_2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_noche_chico_1.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_noche_chico_2.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_noche_mediano_1.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbusto/arbusto_noche_grande_2.png" id="8"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
+"loop": true,
+"name": &"dia_chico_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"dia_chico_2",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"dia_mediano_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4")
+}],
+"loop": true,
+"name": &"dia_grande_2",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5")
+}],
+"loop": true,
+"name": &"noche_chico_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6")
+}],
+"loop": true,
+"name": &"noche_chico_2",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7")
+}],
+"loop": true,
+"name": &"noche_mediano_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8")
+}],
+"loop": true,
+"name": &"noche_grande_2",
+"speed": 0.0
+}]

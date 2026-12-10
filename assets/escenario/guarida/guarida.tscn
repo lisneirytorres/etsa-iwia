@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/escenario/guarida/guarida.tres" id="1"]
+
+[node name="Guarida" type="Node2D"]
+editor_description = "Rocas y huesos de la guarida de Iwia, encima del escenario (320 x 180)."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"guarida"
+autoplay = "guarida"
+centered = false
+offset = Vector2(0, 0)

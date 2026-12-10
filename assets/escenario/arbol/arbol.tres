@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/escenario/arbol/arbol_dia_1.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbol/arbol_dia_2.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbol/arbol_noche_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/escenario/arbol/arbol_noche_2.png" id="4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
+"loop": true,
+"name": &"dia_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"dia_2",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"noche_1",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4")
+}],
+"loop": true,
+"name": &"noche_2",
+"speed": 0.0
+}]
