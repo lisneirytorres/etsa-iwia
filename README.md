@@ -169,7 +169,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | Capa | Carpeta | Responsabilidad |
 |---|---|---|
 | Núcleo | `src/core/` | Reloj con pausas de impacto, azar con semilla, temblor de cámara y pools de partículas y de textos flotantes. |
-| Datos | `src/data/` | Etapas, aves, mejoras, tienda, textos y ajustes. Se extraen del prototipo con `tools/extract_data.py`, para que ningún texto ni valor se copie a mano. |
+| Datos | `src/data/` | Etapas, aves, mejoras, tienda, textos y ajustes. Se extraen del prototipo con `tools/extract_data.py`, para que ningún texto ni valor se copie a mano. La excepción son los diálogos de las cinemáticas (`Texts.CINE`), que se pueden editar. |
 | Entrada | `src/input/` | Teclas, mouse, flancos de pulsación y una guarda de 0,25 s entre pantallas. Cada cuadro produce un `InputFrame` inmutable. |
 | Flujo | `src/flow/` | `GameFlow`: título, cinemáticas, etapas, campamento y capas (pausa, diálogo, códice, subida de nivel, derrota). |
 | Simulación | `src/sim/` | Etsa, combate, proyectiles, enemigos, aves, río, emboscada, mecanismos, tutorial, cinemáticas, campamento y progresión. Todo sin nodos de Godot. |
@@ -183,6 +183,46 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 - **Web de un solo hilo.** No necesita SharedArrayBuffer ni cabeceras especiales, así que funciona en GitHub Pages.
 - **Determinismo.** `GameRng` acepta semilla. Las pruebas de punta a punta y los bots repiten exactamente la misma partida.
 
+### Versión con nodos (`src/nodes/`)
+
+Junto al juego hay una segunda versión de la etapa **4.1 Baja: Río crecido**, armada con nodos de Godot. Para
+probarla se abre `src/nodes/nivel_prueba.tscn` y se pulsa F6. El juego actual no la usa.
+
+En esta versión la simulación no va aparte: Etsa y los enemigos son `CharacterBody2D`, el mapa es un
+`TileMapLayer` y los objetos son nodos de la escena. Lo demás se reutiliza de la arquitectura principal: `Gfx`
+y las vistas (`TopView`, `HudView`, `OverlayView`) para dibujar, `Stages` y `Birds` para los datos, `GameRng`
+para el azar, `Synth` para el sonido e `InputRouter` para la entrada.
+
+Tiene lo mismo que el juego en esa etapa: sonido y música, HUD con minimapa, cartel de entrada, experiencia y
+mejoras al subir de nivel, refuerzos, llamada a Yápankam, parada con el Tantar, pausa al golpear, códice, pausa
+y derrota.
+
+| Parte | Cómo está hecha |
+|---|---|
+| Etsa | `CharacterBody2D` con cerbatana, Nanki, Tantar, vida, soplar y comer. |
+| Enemigos | `CharacterBody2D`: sombra, murciélago, espinero y lazo. |
+| Río | Troncos y canoas como nodos. |
+| Objetos | Plumas, salida, ojo de piedra, cofre, palanca, palmeras, chontaduros, emboscada y copas de los árboles. Sus escenas están en `assets/nivel/`. |
+
+**Cómo se edita el mapa en el editor:**
+
+- **Terreno.** El mapa es el `TileMapLayer` «Terreno», guardado en la escena. Se pinta en el nodo Terreno,
+  pestaña TileMap, y da las colisiones. El recuadro amarillo es el borde del mapa.
+- **Obstáculos.** Árboles, rocas, palmeras y espinas son hijos de «Obstaculos». Se arrastran y se pegan a la
+  casilla; se eligen con un clic en el tronco o en la copa.
+- **Objetos y enemigos.** Etsa, plumas, salida, ojo de piedra, cofre, palanca, emboscada (con su radio) y los
+  enemigos del comienzo (nodo «Enemigos») están en la escena y se mueven ahí.
+- **Río.** El cauce se pinta con la casilla «río». Los troncos y canoas son hijos de «Rio» y se arrastran por su
+  columna; la velocidad, el alto y si es canoa se cambian en el Inspector.
+- **Zonas.** Las zonas con nombre son hijas de «Zonas».
+- **Generar mapa.** En el Inspector del nodo Terreno, el grupo «Generar mapa» tiene los botones «Generar mapa
+  nuevo» (al azar o con la semilla elegida) y «Volver al mapa original». Los dos borran lo hecho a mano; se
+  deshace con Escena > Revertir escena.
+
+**Teclas:** flechas o WASD, J o clic para atacar, Q para cambiar de arma, F, K o clic derecho para el escudo, C
+para recargar, E para soplar o usar, R para comer, V para llamar a Yápankam, P o Esc para pausar y M para
+silenciar.
+
 ---
 
 ## Estructura del repositorio
@@ -192,7 +232,7 @@ audio y táctil. Así casi toda la lógica se prueba sin abrir una ventana.
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
 | `assets/personajes/` | Una carpeta por personaje (Etsa, la paloma, Iwia) con su escena, su `SpriteFrames` y sus PNG a tamaño real. El juego dibuja a cada personaje según el nodo `Sprite` de su escena. |
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
-| `src/nodes/` | Versión con nodos de Godot de la etapa 4.1 (Baja: Río crecido). `nivel_prueba.tscn` (abrir y pulsar F6): mapa como `TileMapLayer` "Terreno" guardado en la escena, que se pinta en el editor (nodo Terreno, pestaña TileMap; el recuadro amarillo es el borde del mapa) y da las colisiones; árboles, rocas, palmeras y espinas como nodos hijos de "Obstaculos" que se arrastran en el editor y se pegan a la casilla (se eligen con un clic en el tronco o la copa); Etsa, plumas, salida, ojo de piedra, cofre, palanca, emboscada (con su radio) y los enemigos del comienzo (nodo "Enemigos") también están en la escena y se mueven ahí; el cauce del río se pinta con la casilla "río" y los troncos y canoas son hijos de "Rio" (se arrastran por su columna; velocidad, alto y canoa en el Inspector); las zonas con nombre son hijas de "Zonas"; en el Inspector del nodo Terreno, el grupo "Generar mapa" tiene los botones "Generar mapa nuevo" (al azar o con la semilla elegida) y "Volver al mapa original", que borran lo hecho a mano (se deshace con Escena > Revertir escena); Etsa como `CharacterBody2D` (cerbatana, Nanki, Tantar, vida, soplar y comer); enemigos como `CharacterBody2D` (sombra, murciélago, espinero y lazo); río con troncos y canoas; plumas, salida, ojo de piedra, cofre, palanca, palmeras, chontaduros, emboscada y copas de los árboles como nodos. Tiene lo mismo que el juego actual en esa etapa: sonido y música, HUD con minimapa, cartel de entrada, experiencia y mejoras al subir de nivel, refuerzos, llamada a Yápankam, parada con el Tantar, pausa al golpear, códice, pausa y derrota. Teclas: flechas o WASD, J o clic para atacar, Q para cambiar de arma, F, K o clic derecho para el escudo, C para recargar, E para soplar o usar, R para comer, V para llamar a Yápankam, P o Esc para pausar y M para silenciar. El juego actual no la usa. |
+| `src/nodes/` | Versión con nodos de Godot de la etapa 4.1 (ver [Versión con nodos](#versión-con-nodos-srcnodes)). Su escena es `nivel_prueba.tscn` y el juego actual no la usa. |
 | `assets/nivel/` | Escenas de los objetos del nivel con nodos: tronco, pluma, salida, cofre o palanca (`npc.tscn`) y chontaduro. Los obstáculos: árbol, árbol sin choque, roca, palmera y espinas (`obstaculo.gd`). También `ojo.tscn`, `emboscada.tscn`, `tronco.tscn` y `zona_nombre.tscn`; el lugar de un enemigo al empezar es `assets/personajes/enemigo/inicio_enemigo.tscn`. También la paleta del Terreno (`terreno.tres` y `terreno_atlas.png`, una casilla por tipo) y las copas (`copa_0.png` a `copa_2.png`), que se rehacen con `src/nodes/herramientas/hornear_terreno.gd -- atlas`. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
@@ -230,7 +270,7 @@ las pruebas.
 | Tipo | Ejemplos |
 |---|---|
 | Unitarias | Combate, enemigos, aves, río, mecanismos, tutorial, progresión, HUD, menús y entrada. |
-| Fidelidad al prototipo | `test_data_strings.gd` compara cada texto del juego con el código fuente del prototipo. Los sprites, la fuente y el mapa se comparan con datos de referencia (golden) sacados del prototipo. |
+| Fidelidad al prototipo | `test_data_strings.gd` compara cada texto del juego con el código fuente del prototipo, menos los diálogos de las cinemáticas, que se pueden editar. De esos diálogos, `test_cinematic.gd` revisa la estructura: cada línea tiene texto y un hablante válido, y en la tercera cinemática hay una sola línea marcada con `"amu": true` (la que entrega el amuleto). Los sprites, la fuente y el mapa se comparan con datos de referencia (golden) sacados del prototipo. |
 | Propiedades | 59 de las 63 propiedades de la spec (invariantes, por ejemplo que la vida nunca supere su máximo). |
 | Punta a punta | `test_game_scene.gd` recorre del título al campamento. Hay bots «decent» y «mediocre» que deben ganar la 4.1 en tiempos parecidos a los del prototipo. |
 | Robustez | `test_long_random_run.gd`: 10 minutos de teclas al azar sin errores y sin romper invariantes. |
@@ -308,7 +348,7 @@ entrega su resultado a la siguiente.
 | [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
 | [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
 | [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
-| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-13). |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-14). |
 | [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
 | [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
 | [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |
