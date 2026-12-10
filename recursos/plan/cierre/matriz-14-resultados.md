@@ -1,7 +1,7 @@
 # Matriz 14 con resultados (Fase D)
 
 Generada por `tools/matriz_resultados.py` a partir de la matriz 14, de las citas de
-requisitos en los comentarios de `test/` y del último reporte de GdUnit4 (`reports/report_131`).
+requisitos en los comentarios de `test/` y del último reporte de GdUnit4 (`reports/report_196`).
 Un caso no probado cuenta como no pasa (DOD-01). Las pruebas manuales quedan pendientes:
 las hace una persona que no hizo el desarrollo (DOD-05), también en un celular real (DOD-09).
 
