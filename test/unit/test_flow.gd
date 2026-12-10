@@ -183,6 +183,32 @@ func test_complete_b1_opens_camp_and_continues_to_4_2() -> void:
 	assert_int(_flow.camp.next_stage).is_equal(4)
 
 
+## La entrega llega hasta la 4.1: "Continuar ▸ 4.2" muestra "Próximamente" sin cargar la 4.2.
+func test_after_4_1_continue_shows_coming_soon() -> void:
+	var started: Array[int] = []
+	_flow.stage_started.connect(func(i: int) -> void: started.append(i))
+	_flow.go_stage(GameFlow.SELECTABLE_STAGES)
+	assert_str(_flow.scene).is_equal("soon")
+	assert_array(started).is_empty()
+	assert_int(_flow.stage_index).is_less(GameFlow.SELECTABLE_STAGES)
+
+
+func test_coming_soon_returns_to_title_after_a_pause() -> void:
+	_flow.go_stage(GameFlow.SELECTABLE_STAGES)
+	_press("enter")
+	assert_str(_flow.scene).is_equal("soon")
+	_flow.s_t = GameFlow.SOON_INPUT_DELAY
+	_press("click")
+	assert_str(_flow.scene).is_equal("title")
+	assert_int(_flow.menu_sel).is_equal(0)
+
+
+func test_stages_up_to_4_1_still_start() -> void:
+	_flow.go_stage(GameFlow.SELECTABLE_STAGES - 1)
+	assert_str(_flow.scene).is_equal("top")
+	assert_int(_flow.stage_index).is_equal(GameFlow.SELECTABLE_STAGES - 1)
+
+
 func test_exp_events_feed_progression() -> void:
 	_flow.go_stage(3)
 	_ev.emit_event("exp", [60])

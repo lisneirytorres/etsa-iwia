@@ -194,6 +194,31 @@ static func draw_info(g: Gfx, flow: GameFlow, touch: bool) -> void:
 	)
 
 
+## "Próximamente": la entrega llega hasta la 4.1 y "Continuar" trae aquí en vez de a la 4.2.
+static func draw_soon(g: Gfx, touch: bool) -> void:
+	g.rect(0, 0, W, H, Color("#0e0a08"))
+	Sprites.frame_box(g, 4, 4, 312, 172)
+	g.tx("Próximamente", W / 2.0, 44, C_GOLD, 9, 1)
+	g.tx(
+		(Stages.LIST[GameFlow.SELECTABLE_STAGES] as Dictionary)["n"] as String,
+		W / 2.0,
+		64,
+		C_TEXT2,
+		8,
+		1
+	)
+	g.tx("llegará en la próxima entrega.", W / 2.0, 78, C_TEXT, 8, 1)
+	g.tx("¡Gracias por jugar!", W / 2.0, 104, C_SUB, 8, 1)
+	g.tx(
+		TextVariant.pick("Enter: volver al título", "Toca para volver al título", touch),
+		W / 2.0,
+		162,
+		C_HINT,
+		8,
+		1
+	)
+
+
 ## fmt(t): m:ss.
 static func fmt(t: float) -> String:
 	var s: int = floori(t)

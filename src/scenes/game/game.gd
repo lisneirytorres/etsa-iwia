@@ -226,6 +226,9 @@ func _paint(g: Gfx, layer: int) -> void:
 		"info":
 			if layer == 1:
 				MenuView.draw_info(g, flow, on)
+		"soon":
+			if layer == 1:
+				MenuView.draw_soon(g, on)
 		"credits":
 			MenuView.draw_credits(g, layer, flow, on)
 		"cine":

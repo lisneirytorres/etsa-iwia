@@ -11,7 +11,9 @@ const PAUSE_OPTIONS: int = 6
 const PAUSE_AVES: int = 5
 const DEAD_INPUT_DELAY: float = 0.5
 const CREDITS_CLICK_DELAY: float = 2.0
-## Etapas que se pueden elegir en "Elegir sección" (alcance de la fase 1).
+## Pausa de "Próximamente" antes de aceptar teclas, para que el Enter de "Continuar" no la salte.
+const SOON_INPUT_DELAY: float = 1.0
+## Etapas que se pueden jugar y elegir en "Elegir sección" (alcance de la fase 1: hasta la 4.1).
 const SELECTABLE_STAGES: int = 4
 const OPT_PLAY: String = "Jugar"
 const OPT_SELECT: String = "Elegir sección (para el equipo)"
@@ -19,7 +21,7 @@ const OPT_CONTROLS: String = "Controles"
 const OPT_LEGEND: String = "Leyenda e invención"
 
 var release: bool = false
-## title, select, info, cine, top, camp, credits
+## title, select, info, cine, top, camp, soon, credits
 var scene: String = "title"
 var menu_sel: int = 0
 var info_page: int = 0
@@ -113,6 +115,12 @@ func codex(k: String) -> void:
 
 
 func go_stage(i: int) -> void:
+	# La entrega llega hasta la 4.1: lo que sigue muestra "Próximamente" en vez de cargarse.
+	if i >= SELECTABLE_STAGES:
+		scene = "soon"
+		overlay = ""
+		s_t = 0.0
+		return
 	checkpoint = run.snapshot()
 	start_stage(i)
 
@@ -173,6 +181,9 @@ func update(dt: float, f: InputFrame) -> bool:
 				_to_title(title_options().find(OPT_LEGEND if info_page == 1 else OPT_CONTROLS))
 		"credits":
 			if f.enter or f.escape or (f.click and s_t > CREDITS_CLICK_DELAY):
+				_to_title(0)
+		"soon":
+			if s_t >= SOON_INPUT_DELAY and (f.enter or f.escape or f.space or f.click):
 				_to_title(0)
 		"cine":
 			cinematic.step(dt, f)

@@ -65,6 +65,15 @@ func test_info_pages() -> void:
 			assert_int(_g.of("image").size()).is_greater(8)
 
 
+func test_coming_soon_names_the_next_stage() -> void:
+	for touch: bool in [false, true]:
+		_g.begin()
+		MenuView.draw_soon(_g, touch)
+		assert_bool(_g.has_text("4.2 Baja: La cueva")).is_true()
+		assert_bool(_g.has_text("Próximamente")).is_true()
+	assert_bool(_g.has_text("Toca para volver al título")).is_true()
+
+
 func test_credits_scroll_and_summary() -> void:
 	_flow.s_t = 0.0
 	MenuView.draw_credits(_g, -1, _flow, false)

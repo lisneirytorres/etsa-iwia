@@ -3,7 +3,7 @@
 [![CI](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml/badge.svg)](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)
 ![GDScript tipado](https://img.shields.io/badge/GDScript-tipado-355570)
-![Pruebas: 456](https://img.shields.io/badge/pruebas-456%20GdUnit4-2e7d32)
+![Pruebas: 462](https://img.shields.io/badge/pruebas-462%20GdUnit4-2e7d32)
 
 **Etsa y el demonio Iwia** es un juego de acción y aventura 2D en pixel art, vista desde arriba, basado en una
 leyenda shuar. Lo hizo el **Equipo Pluma viva** para el **PyWeekend 19 (ESPOL)** con **Godot 4.7.2** y GDScript.
@@ -60,7 +60,7 @@ Va desde la pantalla de título hasta el campamento que sigue a la etapa **4.1 B
 | 2 | **Tutorial** | Siete pasos guiados por la paloma blanca: moverse, disparar, el Nanki, el Tantar, soplar plumas, el chontaduro y hablar. |
 | 3 | **La verdad** | Cinemática: Yápankam le cuenta la verdad a Etsa y le da el amuleto. |
 | 4 | **4.1 Baja: Río crecido** | Troncos que flotan en el río, puente y palanca, un cofre sellado por espinas con su ojo de piedra, una emboscada, dos plumas para revivir aves y las llamadas a Yápankam. |
-| 5 | **Campamento** | Las aves rescatadas, las mejoras que se compran con chontaduros y «Continuar ▸ 4.2 Baja: La cueva». |
+| 5 | **Campamento** | Las aves rescatadas, las mejoras que se compran con chontaduros y «Continuar ▸ 4.2 Baja: La cueva», que lleva a una pantalla «Próximamente» y de ahí al título: la 4.2 y lo que sigue no se pueden jugar en esta entrega. |
 
 Además tiene un códice, que explica cada objeto y cada personaje la primera vez que aparecen; pausa, sonido y
 pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
@@ -72,7 +72,7 @@ pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
 | Aspecto | Estado |
 |---|---|
 | Desarrollo de la fase 1 | **Terminado.** Se hicieron las 18 iteraciones y la revisión de cierre. |
-| Pruebas automáticas | 456 casos: 447 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
+| Pruebas automáticas | 462 casos: 453 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
 | Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
 
@@ -348,7 +348,7 @@ entrega su resultado a la siguiente.
 | [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
 | [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
 | [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
-| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-14). |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-15). |
 | [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
 | [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
 | [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |
