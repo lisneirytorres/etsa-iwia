@@ -116,11 +116,14 @@ func step(dt: float, p: Player, run: RunState) -> void:
 
 
 ## Tecla E: hablar con personajes u objetos y, si no hay ninguno, cosechar.
-func interact(p: Player, run: RunState, touch: bool) -> void:
-	for n: Dictionary in npcs:
-		if not n["done"] and (n["pos"] as Vector2).distance_to(p.pos) < TALK_RADIUS:
-			talk_npc(n, run, touch)
-			return
+## E habla con quien esté cerca; G (cosechar) cosecha las palmeras (edits51: teclas separadas).
+func interact(p: Player, run: RunState, touch: bool, cosechar: bool = false) -> void:
+	if not cosechar:
+		for n: Dictionary in npcs:
+			if not n["done"] and (n["pos"] as Vector2).distance_to(p.pos) < TALK_RADIUS:
+				talk_npc(n, run, touch)
+				return
+		return
 	for c: Dictionary in palms:
 		if _palm_ready(c, p):
 			harvested.append(c["id"] as int)

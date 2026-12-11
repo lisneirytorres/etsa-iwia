@@ -9,7 +9,7 @@ const SPEED_BASE: Dictionary = {
 	"sombra": 30.0, "murci": 42.0, "espinero": 0.0, "guardian": 22.0, "jaguar": 50.0, "lazo": 34.0
 }
 const RADIUS: Dictionary = {
-	"sombra": 6.0, "murci": 5.0, "espinero": 6.0, "guardian": 8.0, "jaguar": 11.0, "lazo": 5.0
+	"sombra": 6.0, "murci": 5.0, "espinero": 6.0, "guardian": 8.0, "jaguar": 13.0, "lazo": 5.0
 }
 const TUTORIAL_STAGE: int = 1
 
@@ -37,6 +37,12 @@ var dead: bool = false
 var elite: bool = false
 var oc: float = 0.0
 var ph: int = 0
+## Emboscado de corteza: largo de la lengua, destino del camuflaje y si mira a la izquierda.
+var tongue: float = 0.0
+var camo_to: Vector2 = Vector2.ZERO
+var face_left: bool = false
+## Subregión del meganivel donde espera (-1 = ninguna; nlShoot).
+var zone: int = -1
 
 
 ## mkEnt(k, x, y): vida y velocidad según región, élite y tutorial.

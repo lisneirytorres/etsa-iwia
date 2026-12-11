@@ -25,7 +25,7 @@ func before_test() -> void:
 
 func _run(sec: float) -> void:
 	for i: int in maxi(1, int(sec / FRAME)):
-		_g.call("_process", FRAME)
+		_g.call("_physics_process", FRAME)
 
 
 func _start_41() -> StageWorld:

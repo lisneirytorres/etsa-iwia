@@ -1,3 +1,4 @@
+# gdlint: disable=max-file-lines
 class_name EtsaBody
 extends CharacterBody2D
 ## Etsa como nodo de Godot (versión con nodos de la 4.1): se mueve con move_and_slide,
@@ -13,12 +14,22 @@ signal interactua
 ## Mensaje para el jugador (como say del juego).
 signal dice(texto: String, segundos: float)
 
+## Dash (edits51): 0,16 s a 250 px/s; cruza el agua y los troncos bajos.
+const DASH_SEGUNDOS: float = 0.16
+const DASH_VELOCIDAD: float = 250.0
+## Racha: +3 % de crítico por punto (tope 60 %) y +0,1 al multiplicador (x2 a x3).
+const RACHA_MAX: int = 10
+const ESCUDO_PLUMAS: int = 3
+const ESCUDO_REGEN: float = 12.0
+
 ## Velocidad en píxeles por segundo (Player.BASE_SPEED).
 @export var velocidad: float = Player.BASE_SPEED
 ## Capa de mapa con colisiones y el dato "velocidad" (agua y barro).
 @export var terreno: TileMapLayer
 ## Recarga con la tecla C (como en la 4.1); si no, los dardos vuelven solos.
 @export var recarga_manual: bool = true
+## Etapa (id de Stages.LIST): decide si C recarga (manRel).
+@export var etapa_id: String = "b1"
 
 ## Vida, vida máxima, dardos máximos, daño, crítico y mejoras (RunState del juego actual).
 var run: RunState = GameFlow.preset(3)
@@ -49,6 +60,17 @@ var recarga_brillo: float = 0.0
 var recarga_fija: bool = false
 var recarga_ensenada: bool = false
 var recarga_consejo: float = Combat.RELOAD_TIP_SECONDS
+## Dash en curso (segundos que quedan), espera hasta el próximo y dirección.
+var dash: float = 0.0
+var dash_cd: float = 0.0
+var dash_dir: Vector2 = Vector2.RIGHT
+## Golpes seguidos sin recibir daño (REQ-CMB-022..025).
+var racha: int = 0
+## Plumas del guacamayo que giran alrededor de Etsa y paran un golpe cada una (sh3).
+var escudo_plumas: int = 0
+var _escudo_regen: float = 0.0
+## Ángulo de las plumas que giran (orbA).
+var _orbita: float = 0.0
 
 var _comer_cd: float = 0.0
 var _cd: float = 0.0
@@ -65,6 +87,8 @@ var _anim: float = 0.0
 func _ready() -> void:
 	add_to_group("etsa")
 	municion = run.ammo_max
+	escudo_plumas = ESCUDO_PLUMAS if run.has_bird("guacamayo") else 0
+	collision_mask = Capas.PAREDES | Capas.TRONCOS
 	var sombra := Node2D.new()
 	sombra.name = "Sombra"
 	sombra.show_behind_parent = true
@@ -94,23 +118,40 @@ func _physics_process(dt: float) -> void:
 	_comer_cd -= dt
 	recarga_brillo -= dt
 	recarga_consejo -= dt
+	dash_cd -= dt
+	_orbita += dt * 5
+	_regenerar_plumas(dt)
 	var dir: Vector2 = f.move
 	if f.mouse_used > 0.0:
 		facing = apuntar_raton()
 	elif dir != Vector2.ZERO:
 		facing = dir
-	_actualizar_escudo(f.shield, dt)
-	_soplar(f.blow, dt)
+	_actualizar_escudo(f.shield and dash <= 0, dt)
+	_soplar(f.blow and dash <= 0, dt)
 	if soplando:
 		dir = Vector2.ZERO
+	if f.dash and run.has_bird("ermitano") and dash_cd <= 0 and not soplando:
+		empezar_dash(dir)
 	moviendose = dir != Vector2.ZERO
 	_anim += dt
 	var mult: float = multiplicador_terreno() * Player.speed_mult(run)
 	mult *= Player.SHIELD_SPEED_MULT if escudo else 1.0
 	velocity = dir * velocidad * mult
+	if dash > 0:
+		dash -= dt
+		velocity = dash_dir * DASH_VELOCIDAD
+		var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+		# 80 % de los cuadros deja una estela verde menta detrás de Etsa.
+		if fx != null and randf() < 0.8:
+			fx.particulas.spawn(
+				global_position - Vector2(0, 12), Vector2.ZERO, 0.2, Color("#2fd39a"), 2, 0.0
+			)
+	# Durante el dash los troncos bajos no chocan (passLog).
+	collision_mask = Capas.PAREDES | (0 if dash > 0 else Capas.TRONCOS)
 	move_and_slide()
-	if f.interact:
-		interactua.emit()
+	if dash <= 0 and _dentro_de_tronco():
+		# Para no quedar dentro de un tronco al terminar el dash, lo alarga un poco.
+		dash = 0.03
 	if f.eat:
 		comer()
 	_armas(f, dt)
@@ -152,7 +193,9 @@ func _pecho() -> Vector2:
 
 
 func apuntar_raton() -> Vector2:
-	var v: Vector2 = get_global_mouse_position() - _pecho()
+	# El ratón llega en píxeles de la pantalla de 320 x 180: se pasa al mundo con la cámara.
+	var raton: Vector2 = get_canvas_transform().affine_inverse() * _f().mouse_pos
+	var v: Vector2 = raton - _pecho()
 	return v.normalized() if v != Vector2.ZERO else facing
 
 
@@ -199,14 +242,14 @@ func _armas(f: InputFrame, dt: float) -> void:
 	if f.weapon_switch:
 		cambiar_arma()
 	if recarga_manual:
-		if f.reload_pressed("b1"):
+		if f.reload_pressed(etapa_id):
 			recargar()
 	else:
 		_municion_t += dt
 		if _municion_t > Combat.AUTO_RELOAD_EVERY and municion < run.ammo_max:
 			municion += 1
 			_municion_t = 0.0
-	var puede: bool = f.attack_allowed and _cd <= 0.0 and not escudo and not soplando
+	var puede: bool = f.attack_allowed and _cd <= 0.0 and not escudo and not soplando and dash <= 0
 	if f.attack and puede:
 		atacar(apuntar())
 
@@ -330,9 +373,11 @@ func recibir_espina(espina: Proyectil) -> String:
 
 ## Player.hurt(): el Tantar de frente reduce el daño; devuelve true si perdió vida.
 func recibir_dano(cantidad: float, desde: Vector2) -> bool:
-	if inv > 0.0:
+	if inv > 0.0 or dash > 0.0:
 		return false
 	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if _parar_con_plumas(fx):
+		return false
 	var d: float = cantidad
 	var de_frente: bool = (
 		absf(angle_difference(facing.angle(), (desde - global_position).angle()))
@@ -352,6 +397,7 @@ func recibir_dano(cantidad: float, desde: Vector2) -> bool:
 		d * (Player.MIRLO_DAMAGE_MULT if run.has_bird("mirlo") else 1.0)
 	)
 	soplando = false
+	racha_perdida()
 	run.hp -= perdida
 	inv = Player.HURT_INVULNERABILITY
 	rojo = Player.HURT_FLASH
@@ -367,6 +413,93 @@ func recibir_dano(cantidad: float, desde: Vector2) -> bool:
 			fx.tono(110.0, 1.0, "sawtooth", 0.06, -60.0)
 		murio.emit()
 	return true
+
+
+## Espacio o Shift con el ermitaño: hacia donde se mueve o, quieta, hacia donde mira.
+func empezar_dash(dir: Vector2) -> void:
+	dash_dir = dir if dir != Vector2.ZERO else facing
+	dash = DASH_SEGUNDOS
+	# Espera: 0,85 s por la mejora de dash (dashMul) y x0,7 por el ermitaño.
+	dash_cd = dash_espera()
+	inv = maxf(inv, 0.2)
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if fx != null:
+		fx.tono(900.0, 0.1, "sine", 0.03, 700.0)
+		fx.ruido(0.12, 2000.0, 1.0, 0.03)
+
+
+func dash_espera() -> float:
+	return 0.85 * run.dash_mul * 0.7
+
+
+func _dentro_de_tronco() -> bool:
+	if terreno == null:
+		return false
+	var celda: Vector2i = terreno.local_to_map(terreno.to_local(global_position))
+	return terreno.get_cell_atlas_coords(celda).x == Terreno.TIPO_TRONCO
+
+
+func prob_critico() -> float:
+	return minf(0.6, run.crit + 0.03 * racha)
+
+
+func mult_critico() -> float:
+	return 2.0 + 0.1 * racha
+
+
+## Un golpe que acierta suma 1 a la racha (rachaUp).
+func racha_sube() -> void:
+	if racha >= RACHA_MAX:
+		return
+	racha += 1
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if fx == null:
+		return
+	if racha == 5 or racha == RACHA_MAX:
+		var texto: String = "¡Racha máxima! x3" if racha == RACHA_MAX else "¡Racha x5!"
+		fx.texto(texto, Color("#ffb21a"), global_position - Vector2(0, 40))
+	if racha >= 3 and not run.flags.has("tipRacha"):
+		run.flags.append("tipRacha")
+		dice.emit("¡Racha! Golpes seguidos sin recibir daño suben tu crítico", 3.2)
+
+
+func racha_perdida() -> void:
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if racha >= 3 and fx != null:
+		fx.texto("Racha perdida", Color("#c9b48c"), global_position - Vector2(0, 46))
+	racha = 0
+
+
+## Escudo de plumas del guacamayo: para el golpe entero y deja 0,6 s de invulnerabilidad.
+func _parar_con_plumas(fx: Efectos) -> bool:
+	if escudo_plumas <= 0 or not run.has_bird("guacamayo"):
+		return false
+	escudo_plumas -= 1
+	_escudo_regen = 0.0
+	inv = 0.6
+	if fx != null:
+		var en: Vector2 = global_position - Vector2(0, 14)
+		# Azul y amarillo: los colores del guacamayo.
+		fx.rafaga(12, Color("#2a6ad8"), en, 70.0)
+		fx.rafaga(6, Color("#ffc21a"), en, 60.0)
+		var texto: String = "Escudo %d" % escudo_plumas if escudo_plumas > 0 else "¡Escudo roto!"
+		fx.texto(texto, Color("#8ac8ff"), en - Vector2(0, 20))
+		fx.tono(700.0, 0.08, "triangle", 0.04, -300.0)
+	return true
+
+
+func _regenerar_plumas(dt: float) -> void:
+	if not run.has_bird("guacamayo") or escudo_plumas >= ESCUDO_PLUMAS:
+		return
+	_escudo_regen += dt
+	if _escudo_regen > ESCUDO_REGEN:
+		_escudo_regen = 0.0
+		escudo_plumas += 1
+		var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+		if fx != null:
+			fx.texto(
+				"Escudo %d" % escudo_plumas, Color("#8ac8ff"), global_position - Vector2(0, 34)
+			)
 
 
 ## Player.heal(): cura con número verde y destellos.
@@ -439,7 +572,7 @@ func comer() -> bool:
 	if _comer_cd > 0.0:
 		return false
 	if run.cht <= 0:
-		dice.emit("No tienes chontaduros. Cosecha en las palmeras de chonta (E)", 2.4)
+		dice.emit("No tienes chontaduros. Cosecha en las palmeras de chonta (G)", 2.4)
 		return false
 	if run.hp >= run.max_hp:
 		dice.emit("Ya tienes la vida llena", 1.4)
@@ -478,6 +611,10 @@ func _draw() -> void:
 		g.rect(-2 + ex, 1, 2, 3, Color("#e8262b"))
 		g.rect(1 + ex, 1, 2, 3, Color("#2a74e8"))
 		g.restore()
+	for k: int in escudo_plumas:
+		# Plumas que giran en un óvalo de 12 x 8 px alrededor del pecho.
+		var ao: float = _orbita * 0.6 + k * TAU / escudo_plumas
+		BirdsDraw.feather_ico(g, Vector2(cos(ao) * 12, y - 12 + sin(ao) * 8), "guacamayo", ao)
 	if run.has_amulet():
 		var atras: bool = facing.y < 0 and absf(facing.x) < absf(facing.y) * Player.SIDE_RATIO
 		Sprites.draw_worn_collar(g, Vector2(0, y), f, sprite.scale.x < 0, atras)

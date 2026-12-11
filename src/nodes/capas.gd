@@ -17,3 +17,5 @@ const HERIDA_ENEMIGO: int = 8
 const HERIDA_ETSA: int = 16
 ## Casillas de caída del Terreno (río 8 y vacío 9): solo los enemigos que caminan chocan.
 const CAIDA: int = 32
+## Troncos bajos (21): chocan Etsa (salvo durante el dash) y los enemigos que caminan.
+const TRONCOS: int = 64

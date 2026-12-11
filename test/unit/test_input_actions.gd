@@ -37,6 +37,8 @@ func test_req_ctl_016_press_lasts_one_frame() -> void:
 	_tap("KeyE")
 	assert_bool(_frame().interact).is_true()
 	assert_bool(_frame().interact).is_false()
+	# edits51: R mantenida sopla la pluma (E solo habla).
+	_hold("KeyR")
 	assert_bool(_frame().blow).is_true()
 
 
@@ -55,8 +57,11 @@ func test_req_ctl_006_switch_with_q_or_wheel() -> void:
 	assert_bool(_frame().weapon_switch).is_false()
 
 
-func test_req_ctl_007_shield_with_right_click_f_or_k() -> void:
-	for code: String in ["KeyF", "KeyK"]:
+func test_req_ctl_007_shield_with_right_click_or_k() -> void:
+	_hold("KeyF")
+	assert_bool(_frame().shield).is_false()
+	_release("KeyF")
+	for code: String in ["KeyK"]:
 		_hold(code)
 		assert_bool(_frame().shield).is_true()
 		_release(code)
@@ -66,20 +71,23 @@ func test_req_ctl_007_shield_with_right_click_f_or_k() -> void:
 
 
 func test_req_ctl_008_to_011_action_keys() -> void:
-	_tap("KeyR")
+	_tap("KeyZ")
 	_tap("KeyV")
+	_tap("KeyF")
+	_tap("KeyG")
 	var f: InputFrame = _frame()
 	assert_bool(f.eat).is_true()
 	assert_bool(f.call_dove).is_true()
+	assert_bool(f.open).is_true()
+	assert_bool(f.harvest).is_true()
 
 
-func test_req_ctl_010_p_ctl_02_reload_only_in_b1() -> void:
-	_tap("KeyC")
-	assert_bool(_frame().reload_pressed("b1")).is_true()
+func test_req_cmb_019_reload_in_levels_and_mini_not_tutorial() -> void:
 	_tap("KeyC")
 	var f: InputFrame = _frame()
+	for id: String in ["b1", "b2", "b3", "mini", "a1", "a2"]:
+		assert_bool(f.reload_pressed(id)).is_true()
 	assert_bool(f.reload_pressed("tut")).is_false()
-	assert_bool(f.reload_pressed("b2")).is_false()
 
 
 func test_req_ctl_012_dash_keys() -> void:

@@ -6,11 +6,10 @@ extends RefCounted
 
 const GUARD_SECONDS: float = 0.25
 const GUARDED_CODES: Array[String] = [
-	"Space", "ShiftLeft", "ShiftRight", "Enter", "KeyE", "KeyW", "ArrowUp"
+	"Space", "ShiftLeft", "ShiftRight", "Enter", "KeyE", "KeyF", "KeyG", "KeyW", "ArrowUp"
 ]
 const JOYSTICK_DEADZONE: float = 0.22
-const MOUSE_USED_ON_MOVE: float = 3.0
-const MOUSE_USED_DECAY: float = 0.5
+const MOUSE_USED_ON_MOVE: float = 2.0
 
 var guard_left: float = 0.0
 
@@ -73,18 +72,22 @@ func start_guard() -> void:
 
 func build_frame(dt: float) -> InputFrame:
 	_apply_guard(dt)
+	if _mouse_used > 0.0:
+		_mouse_used -= dt
 	var f := InputFrame.new(_hit("KeyC"))
-	f.move = _move_vector(dt)
+	f.move = _move_vector()
 	f.mouse_pos = _mouse_pos
 	f.mouse_used = _mouse_used
 	f.attack = _mouse_left or _down("KeyJ")
 	f.attack_allowed = guard_left <= 0.0
-	f.shield = _mouse_right or _down("KeyF") or _down("KeyK")
-	f.blow = _down("KeyE")
+	f.shield = _mouse_right or _down("KeyK")
+	f.blow = _down("KeyR")
 	f.fast = _down("ShiftLeft") or _down("ShiftRight")
 	f.weapon_switch = _hit("KeyQ") or _wheel != 0
 	f.interact = _hit("KeyE")
-	f.eat = _hit("KeyR")
+	f.open = _hit("KeyF")
+	f.harvest = _hit("KeyG")
+	f.eat = _hit("KeyZ")
 	f.call_dove = _hit("KeyV")
 	f.dash = _hit("Space") or _hit("ShiftLeft") or _hit("ShiftRight")
 	f.pause = _hit("KeyP") or _hit("Escape")
@@ -127,7 +130,7 @@ func _apply_guard(dt: float) -> void:
 	_mouse_click = false
 
 
-func _move_vector(dt: float) -> Vector2:
+func _move_vector() -> Vector2:
 	var v := Vector2.ZERO
 	if _down("KeyA") or _down("ArrowLeft"):
 		v.x -= 1.0
@@ -141,7 +144,6 @@ func _move_vector(dt: float) -> Vector2:
 		v = _joy
 	if v.length() > 0.0:
 		v = v.normalized()
-		_mouse_used -= dt * MOUSE_USED_DECAY
 	return v
 
 

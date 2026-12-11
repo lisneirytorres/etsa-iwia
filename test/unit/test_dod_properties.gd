@@ -37,10 +37,10 @@ func test_p_alc_03_camp_only_after_the_4_1(
 	var flow: GameFlow = g.get("flow")
 	h.call("go", 3)
 	for i: int in 600:
-		g.call("_process", FRAME)
+		g.call("_physics_process", FRAME)
 		assert_str(flow.scene).is_not_equal("camp")
 	h.call("done")
-	g.call("_process", FRAME)
+	g.call("_physics_process", FRAME)
 	assert_str(flow.scene).is_equal("camp")
 
 
@@ -54,10 +54,10 @@ func test_p_tec_01_buffer_size_in_every_scene(
 	var vp: SubViewport = g.get("_viewport")
 	for i: int in [0, 1, 2, 3]:
 		h.call("go", i)
-		g.call("_process", FRAME)
+		g.call("_physics_process", FRAME)
 		assert_vector(Vector2(vp.size)).is_equal(Vector2(320, 180))
 	h.call("done")
-	g.call("_process", FRAME)
+	g.call("_physics_process", FRAME)
 	assert_str(flow.scene).is_equal("camp")
 	assert_vector(Vector2(vp.size)).is_equal(Vector2(320, 180))
 

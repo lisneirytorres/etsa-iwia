@@ -82,8 +82,12 @@ static func attack_mult(run: RunState) -> float:
 	return CARPINTERO_ATTACK_MULT if run.has_bird("carpintero") else 1.0
 
 
+## manRel(): recarga manual con C en los niveles y el mini jefe; automática en el tutorial.
 static func manual_reload(stage_id: String) -> bool:
-	return stage_id == RELOAD_STAGE
+	for st: Dictionary in Stages.LIST:
+		if st["id"] == stage_id:
+			return st["k"] == "lvl" or st["k"] == "mini"
+	return false
 
 
 ## Al cargar una etapa (L1028).

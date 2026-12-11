@@ -285,6 +285,8 @@ func _actions(f: InputFrame) -> void:
 		birds.call_dove(p, run, enemies.list, combat, mech)
 	if f.interact:
 		mech.interact(p, run, touch)
+	if f.harvest:
+		mech.interact(p, run, touch, true)
 
 
 func _finish() -> void:

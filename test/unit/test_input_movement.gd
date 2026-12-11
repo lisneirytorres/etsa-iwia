@@ -69,15 +69,16 @@ func test_p_ctl_01_move_magnitude_never_above_1() -> void:
 func test_req_ctl_002_mouse_motion_marks_mouse_use() -> void:
 	_in.mouse_motion(Vector2(100, 50))
 	var f: InputFrame = _frame()
-	assert_float(f.mouse_used).is_equal(3.0)
+	# mUsed = 2 al mover el mouse y baja 1 por segundo (el cuadro ya restó dt).
+	assert_float(f.mouse_used).is_less_equal(2.0)
+	assert_float(f.mouse_used).is_greater(1.9)
 	assert_vector(f.mouse_pos).is_equal(Vector2(100, 50))
 
 
-func test_req_ctl_002_keyboard_movement_lowers_mouse_use() -> void:
+func test_req_ctl_003_auto_aim_returns_two_seconds_after_mouse() -> void:
 	_in.mouse_motion(Vector2(10, 10))
-	_frame()
-	_hold("KeyD")
-	assert_float(_frame(0.5).mouse_used).is_equal_approx(2.75, 0.000001)
+	assert_float(_frame(1.0).mouse_used).is_equal_approx(1.0, 0.000001)
+	assert_float(_frame(1.0).mouse_used).is_less_equal(0.0)
 
 
 func test_focus_loss_releases_everything() -> void:

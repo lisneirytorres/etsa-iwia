@@ -29,3 +29,4 @@ build/
 
 # Reportes de GdUnit4
 reports/
+.claude/worktrees/

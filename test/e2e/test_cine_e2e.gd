@@ -23,7 +23,7 @@ func before_test() -> void:
 
 func _run(sec: float) -> void:
 	for i: int in int(sec / FRAME):
-		_g.call("_process", FRAME)
+		_g.call("_physics_process", FRAME)
 
 
 func _press(code: String) -> void:

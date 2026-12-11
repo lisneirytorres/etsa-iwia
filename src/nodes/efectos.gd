@@ -71,6 +71,11 @@ func aviso(pos: Vector2, radio: float, duracion: float) -> void:
 	avisos.append({"pos": pos, "r": radio, "t": 0.0, "max": duracion})
 
 
+## Franja roja que avisa una carga o un ataque en línea (tels con len de edits51).
+func aviso_linea(pos: Vector2, ang: float, largo: float, duracion: float) -> void:
+	avisos.append({"pos": pos, "r": 0.0, "t": 0.0, "max": duracion, "a": ang, "len": largo})
+
+
 ## StageWorld._revive_fx(): plumas de colores, anillo y el ave que sale volando.
 func revivir(sp: String, pos: Vector2) -> void:
 	var cols: Array = Birds.BC[sp]
@@ -152,6 +157,21 @@ func _dibujar_avisos(g: Gfx) -> void:
 			g.stroke_style = Gfx.rgba(255, 240, 180, 1 - k)
 			g.line_width = 2
 			g.stroke_ellipse(p.x, p.y, r * k + 2, (r * k + 2) * 0.6)
+			continue
+		var largo: float = a.get("len", 0.0)
+		if largo > 0:
+			g.save()
+			g.translate(p.x, p.y - 6)
+			g.rotate(a["a"] as float)
+			# Franja roja que late (alfa 0 a 0,6) y crece hasta el largo del ataque.
+			g.rect(
+				0,
+				-7,
+				largo * minf(1, tt / mx + 0.3),
+				14,
+				Gfx.rgba(255, 40, 30, 0.3 + 0.3 * sin(tt * 25))
+			)
+			g.restore()
 			continue
 		# Rojo anaranjado que parpadea: sin() oscila entre -1 y 1, así el alfa va de 0,3 a 0,9.
 		g.stroke_style = Gfx.rgba(255, 60, 30, 0.6 + 0.3 * sin(tt * 25))

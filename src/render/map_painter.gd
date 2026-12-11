@@ -2,7 +2,7 @@ class_name MapPainter
 extends RefCounted
 ## Pintado del mapa a una imagen (paintMap/paintT L926-L969, canSpr L959-L968): suelo,
 ## casillas, minimapa de 1 px por casilla y la lista de copas de árboles y palmeras.
-## Solo el suelo común (tutorial y 4.1); la cueva y la cascada son de otras etapas.
+## Suelo común de todas las etapas jugables (la cueva y la cascada antiguas no se usan).
 
 const TS: int = TileMapData.TS
 const GRASS: Array = [["#1f4a26", "#22512a", "#26582e"], ["#1d3d33", "#20443a", "#244a3e"]]
@@ -137,6 +137,7 @@ func _paint_kind(t: int, tx: int, ty: int, init: bool) -> void:
 				_fill(x + _ri(13), y + _ri(12), 2, 4, Color("#30586a" if reg else "#367080"))
 		_:
 			_paint_kind_rare(t, x, y)
+			_paint_kind_new(t, tx, ty)
 
 
 func _paint_rock(x: int, y: int, reg: bool) -> void:
@@ -198,6 +199,65 @@ func _paint_kind_rare(t: int, x: int, y: int) -> void:
 			_fill(x + 5, y + 6, 6, 4, Color("#2a2826"))
 
 
+## Casillas de los niveles nuevos (paintT L1252-L1255): cascada 17, tierra 19, espinas del
+## suelo 20 y tronco bajo 21 (vertical si tiene otro tronco arriba o abajo).
+func _paint_kind_new(t: int, tx: int, ty: int) -> void:
+	var x: int = tx * TS
+	var y: int = ty * TS
+	match t:
+		17:
+			_fill(x, y, TS, TS, Color("#2a5470"))
+			for k: int in 4:
+				_fill(x + k * 4, y, 2, TS, Color("#3a7090" if k % 2 else "#1f4560"))
+			_fill(x + _ri(13), y + 12, 3, 2, Color("#cfe8f4"))
+		19:
+			_fill(x, y, TS, TS, Color("#3a2614"))
+			_fill(x + 1, y + 1, 14, 13, Color("#6a4a2c"))
+			_fill(x + 2, y + 1, 11, 3, Color("#8a6a40"))
+			for i: int in 4:
+				var c: String = "#4a3220" if _r() < 0.5 else "#9a8a70"
+				var px: int = x + 2 + _ri(11)
+				var py: int = y + 5 + _ri(8)
+				_fill(px, py, 2 + _ri(2), 2, Color(c))
+			_fill(x, y + 14, TS, 2, Gfx.rgba(0, 0, 0, 0.35))
+		20:
+			_fill(x, y, TS, TS, Color("#2e2a26" if _reg == 1 else "#33281c"))
+			for k: int in 5:
+				var sx: int = x + 1 + _ri(13)
+				var sy: int = y + 5 + _ri(9)
+				# Púa: triángulo de 4 px de base y 6 de alto, punta clara y roja.
+				_tri_on(
+					map_img, Vector2(sx - 2, sy + 2), Vector2(sx + 2, sy + 2), Vector2(sx, sy - 4)
+				)
+				_fill(sx, sy - 3, 1, 3, Color("#e0d0a8"))
+				_fill(sx, sy - 4, 1, 1, Color("#c04a4a"))
+		21:
+			var vt: bool = _map.tile(tx, ty - 1) == 21 or _map.tile(tx, ty + 1) == 21
+			if vt:
+				_fill(x + 10, y, 4, TS, Gfx.rgba(0, 0, 0, 0.3))
+				_fill(x + 4, y, 7, TS, Color("#5a3a1e"))
+				_fill(x + 4, y, 2, TS, Color("#7a5230"))
+				_fill(x + 7, y + 3, 1, 5, Color("#3e2614"))
+			else:
+				_fill(x, y + 11, TS, 4, Gfx.rgba(0, 0, 0, 0.3))
+				_fill(x, y + 5, TS, 7, Color("#5a3a1e"))
+				_fill(x, y + 5, TS, 2, Color("#7a5230"))
+				_fill(x + 3, y + 8, 5, 1, Color("#3e2614"))
+				_fill(x + 10, y + 10, 4, 1, Color("#3e2614"))
+			_fill(x + 7, y + 6, 1, 1, Color("#c8a070"))
+
+
+## Triángulo relleno #1a120c por centro de píxel (aprox. de beginPath/lineTo/fill).
+static func _tri_on(img: Image, a: Vector2, b: Vector2, c: Vector2) -> void:
+	var col := Color("#1a120c")
+	var poly := PackedVector2Array([a, b, c])
+	for yy: int in range(floori(minf(a.y, minf(b.y, c.y))), ceili(maxf(a.y, maxf(b.y, c.y)))):
+		for xx: int in range(floori(minf(a.x, minf(b.x, c.x))), ceili(maxf(a.x, maxf(b.x, c.x)))):
+			var inside: bool = Geometry2D.is_point_in_polygon(Vector2(xx + 0.5, yy + 0.5), poly)
+			if inside and xx >= 0 and yy >= 0 and xx < img.get_width() and yy < img.get_height():
+				img.set_pixel(xx, yy, col)
+
+
 func _paint_thorns(x: int, y: int) -> void:
 	_fill(x, y, TS, TS, Color("#3a2a18"))
 	for k: int in 4:
@@ -211,6 +271,10 @@ func _paint_thorns(x: int, y: int) -> void:
 ## Color del minimapa por casilla.
 static func mini_color(t: int, reg: int) -> String:
 	var table: Dictionary = {
+		19: "#8a6a40",
+		20: "#b06a7a",
+		21: "#9a6a3a",
+		17: "#6aa8c8",
 		14: "#c04a2a",
 		15: "#ffb21a",
 		16: "#0e2a14",

@@ -19,6 +19,8 @@ var terreno: TileMapLayer
 var perfora: int = 0
 ## Punta verde y envenena (run.poison).
 var veneno: bool = false
+## Espina del meganivel que pasa por encima del muro de tierra (19).
+var pasa_tierra: bool = false
 ## Enemigos ya tocados (un dardo perforante no hiere dos veces al mismo).
 var _tocados: Array = []
 
@@ -68,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	var pared: Vector2 = global_position + Vector2(0, PARED_Y)
 	if vida <= 0.0:
 		queue_free()
-	elif es_pared(terreno, pared):
+	elif es_pared(terreno, pared) and not (pasa_tierra and _casilla(pared) == 19):
 		# Un dardo que entra en la casilla del ojo de piedra lo activa (Combat.eye_hit).
 		var ojo: bool = false
 		if not enemigo:
@@ -110,6 +112,10 @@ func rebotar() -> void:
 	vel = -vel * Combat.PARRY_SPEED_MULT
 	vida = Combat.PARRY_LIFE
 	dmg = Combat.PARRY_DAMAGE
+
+
+func _casilla(punto: Vector2) -> int:
+	return terreno.get_cell_atlas_coords(terreno.local_to_map(terreno.to_local(punto))).x
 
 
 ## Celda con colisión del Terreno en ese punto.

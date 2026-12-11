@@ -65,10 +65,12 @@ func test_req_obj_005_p_obj_03_harvest_palm_once() -> void:
 	var palm: Dictionary = _m.palms[0]
 	_p.pos = (palm["pos"] as Vector2) + Vector2(0, 12)
 	_m.interact(_p, _run, false)
+	assert_int(_run.cht).is_equal(0)
+	_m.interact(_p, _run, false, true)
 	assert_int(_run.cht).is_equal(2)
 	assert_bool(_ev.has("float_text", ["+2 chontaduro", Color("#ff8a4a")])).is_true()
 	assert_bool(_ev.has("tone", [700.0, 0.1, "sine"])).is_true()
-	_m.interact(_p, _run, false)
+	_m.interact(_p, _run, false, true)
 	assert_int(_run.cht).is_equal(2)
 
 

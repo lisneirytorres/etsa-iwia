@@ -45,7 +45,125 @@ static func enemy(g: Gfx, e: Enemy, at: Vector2, t: float) -> void:
 			if e.st == "w":
 				eye = C_GOLD if floori(e.t * 20) % 2 == 1 else Color("#ff4a2a")
 			g.rect(x - 3, y - 10, 6, 3, eye)
+		"guardian":
+			_guardian(g, e, x, y, white)
+		"jaguar":
+			g.save()
+			if e.st == "camo":
+				# Camuflado: casi invisible, titila entre 14 % y 30 % de opacidad.
+				g.global_alpha = 0.22 + 0.08 * sin(t * 12)
+			corteza(g, x, y, e, white, t)
+			g.restore()
 	_enemy_bars(g, e, x, y, t)
+
+
+## Guardián de piedra (edits51 drawEnt): tiembla al cargar; ojo rojo al embestir y
+## amarillo cuando queda expuesto ("r", recibe x1,5 de daño).
+static func _guardian(g: Gfx, e: Enemy, x: float, y: float, white: bool) -> void:
+	var c: Color = Color.WHITE if white else Color("#3a3836")
+	var sh: float = (randf() * 2.0 - 1.0) if e.st == "w" else 0.0
+	g.rect(x - 8 + sh, y - 18, 16, 18, c)
+	g.rect(x - 10 + sh, y - 14, 3, 8, c)
+	g.rect(x + 7 + sh, y - 14, 3, 8, c)
+	g.rect(x - 6 + sh, y - 18, 6, 3, Color("#3a6a40"))
+	var ojo: Color = Color("#a02010")
+	if e.st == "w" or e.st == "c":
+		ojo = Color("#ff3a1a")
+	elif e.st == "r":
+		ojo = C_GOLD
+	g.rect(x - 2 + sh, y - 13, 4, 3, ojo)
+	if e.st == "r":
+		g.tx("!", x, y - 30, C_GOLD, 8, 1)
+
+
+## drawCorteza(): camaleón de corteza con cola en espiral, musgo, cresta y ojo amarillo;
+## mira a Etsa o hacia donde ataca (e.aim). Con e = null se dibuja quieto (retratos).
+static func corteza(g: Gfx, x: float, y: float, e: Enemy, white: bool, t: float) -> void:
+	var st: String = e.st if e != null else ""
+	var ataca: bool = st in ["lunge", "lw", "tw", "tongue"]
+	var f: float = 1.0
+	if e != null and ataca:
+		f = -1.0 if e.aim.x < 0 else 1.0
+	elif e != null:
+		f = -1.0 if e.face_left else 1.0
+	var b: Color = Color.WHITE if white else Color("#6a4424")
+	var d: Color = Color.WHITE if white else Color("#3e2614")
+	var hh: Color = Color.WHITE if white else Color("#8a6038")
+	var g1: Color = Color.WHITE if white else Color("#4a8a30")
+	var g2: Color = Color.WHITE if white else Color("#7ac04a")
+	var k: Color = Color.WHITE if white else Color("#24140a")
+	# Paso de las patas: rápido al embestir o camuflarse, lento al acechar.
+	var paso: float = sin(t * 24) if st == "lunge" or st == "camo" else sin(t * 6) * 0.5
+	var mandibula: int = 3 if st in ["bw", "tw", "tongue"] else 1
+	var p: int = roundi(paso)
+	g.save()
+	g.translate(roundf(x), roundf(y))
+	g.scale(f, 1)
+	# Cola en espiral: 26 puntos con radio que se achica (8 - k * 0,27) y vuelta de 0,42 rad.
+	for i: int in 26:
+		var a: float = i * 0.42
+		var rr: float = 8 - i * 0.27
+		g.rect(
+			roundf(-26 + cos(a + 3.2) * rr),
+			roundf(-19 + sin(a + 3.2) * rr),
+			2,
+			2,
+			d if i % 5 == 0 else b
+		)
+	g.rect(-24, -15, 8, 3, b)
+	g.rect(-20, -14, 4, 2, d)
+	g.rect(-9, -11, 3, 7 + p, d)
+	g.rect(3, -11, 3, 7 - p, d)
+	g.rect(-17, -21, 29, 11, k)
+	g.rect(-16, -20, 27, 9, b)
+	g.rect(-15, -21, 23, 2, hh)
+	g.rect(-14, -12, 23, 2, d)
+	for cx: int in [-12, -6, 0, 6]:
+		g.rect(cx, -19, 1, 4, d)
+		g.rect(cx + 1, -16, 1, 3, d)
+	for sx: int in [-13, -7, -1, 5]:
+		g.rect(sx, -24, 2, 3, hh)
+		g.rect(sx, -26, 1, 2, d)
+	g.rect(-15, -22, 9, 2, g1)
+	g.rect(-5, -23, 7, 1, g2)
+	g.rect(3, -22, 5, 1, g1)
+	g.rect(-9, -20, 1, 9, g1)
+	g.rect(-3, -19, 1, 6, g2)
+	g.rect(-22, -16, 5, 1, g1)
+	g.rect(-25, -21, 1, 4, g1)
+	g.rect(10, -25, 15, 14, k)
+	g.rect(11, -24, 13, 12, b)
+	g.rect(11, -24, 13, 2, hh)
+	g.rect(12, -29, 8, 4, b)
+	g.rect(13, -32, 2, 3, hh)
+	g.rect(17, -31, 2, 2, hh)
+	g.rect(20, -28, 2, 3, d)
+	# Ojo amarillo; casi blanco mientras prepara un ataque.
+	var ojo: Color = Color("#fff6a0") if st in ["lw", "tw", "bw"] else C_GOLD
+	g.rect(17, -22, 5, 4, k)
+	g.rect(18, -21, 3, 2, Color.WHITE if white else ojo)
+	g.rect(19, -21, 1, 2, k)
+	g.rect(13, -15, 12, 2 + mandibula, k)
+	for i: int in 5:
+		g.rect(14 + i * 2, -15, 1, 2, Color("#f4ead8"))
+		g.rect(15 + i * 2, -14 + mandibula, 1, 2, Color("#f4ead8"))
+	g.rect(-14, -11, 3, 7 - p, b)
+	g.rect(-16, -4, 7, 2, d)
+	g.rect(-16, -3, 1, 2, Color("#e8dcc0"))
+	g.rect(-12, -3, 1, 2, Color("#e8dcc0"))
+	g.rect(8, -11, 3, 7 + p, b)
+	g.rect(6, -4, 7, 2, d)
+	g.rect(6, -3, 1, 2, Color("#e8dcc0"))
+	g.rect(11, -3, 1, 2, Color("#e8dcc0"))
+	g.restore()
+	if e != null and st == "tongue":
+		var x0: float = x + e.aim.x * 14
+		var y0: float = y - 10 + e.aim.y * 6
+		var fin := Vector2(x0, y0) + e.aim * e.tongue
+		g.stroke_style = Color("#e85a8a")
+		g.line_width = 2
+		g.line(x0, y0, fin.x, fin.y)
+		g.rect(roundf(fin.x) - 2, roundf(fin.y) - 2, 4, 4, Color("#ff8ab0"))
 
 
 static func _bat(g: Gfx, e: Enemy, x: float, y: float, white: bool) -> void:
@@ -68,8 +186,8 @@ static func _bat(g: Gfx, e: Enemy, x: float, y: float, white: bool) -> void:
 
 
 static func _enemy_bars(g: Gfx, e: Enemy, x: float, y: float, t: float) -> void:
-	var hy: float = y - (24 if e.kind == "murci" else 18)
-	if e.hp < e.max_hp:
+	var hy: float = y - (24 if e.kind in ["murci", "guardian", "jaguar"] else 18)
+	if e.hp < e.max_hp and e.kind != "jaguar":
 		g.rect(x - 7, hy, 14, 2, Color("#200808"))
 		g.rect(x - 7, hy, 14 * clampf(e.hp / e.max_hp, 0, 1), 2, Color("#e84a4a"))
 	var ix: float = x - 6
@@ -97,6 +215,8 @@ static func npc(g: Gfx, n: Dictionary, at: Vector2, t: float, chest_seen: bool) 
 	var done: bool = n["done"]
 	if k == "paloma":
 		Sprites.dove_big(g, Vector2(nx, ny - 16), t, true, true)
+	elif k == "garza":
+		BirdsDraw.bird(g, Vector2(nx, ny - 8), "garza", 0, true, 1)
 	elif k == "palanca":
 		g.rect(nx - 4, ny - 2, 8, 3, Color("#4a4844"))
 		g.save()

@@ -59,7 +59,7 @@ func test_ten_minutes_of_random_keys_in_the_4_1(
 			hooks.call("clear_ov")
 		if flow.scene != "top":
 			hooks.call("go", 3)
-		g.call("_process", FRAME)
+		g.call("_physics_process", FRAME)
 		t += FRAME
 		var w: StageWorld = g.get("world")
 		if w == null:

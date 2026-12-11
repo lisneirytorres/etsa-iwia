@@ -5,7 +5,8 @@ extends RefCounted
 
 const TS: int = 16
 const OUTSIDE_TILE: int = 3
-const SOLID_TILES: Array[int] = [3, 4, 6, 14, 15, 17]
+## solidT(): 19 tierra y 21 tronco bajo (este solo mientras no hay dash) se suman a los de antes.
+const SOLID_TILES: Array[int] = [3, 4, 6, 14, 15, 17, 19, 21]
 
 var width: int = 0
 var height: int = 0

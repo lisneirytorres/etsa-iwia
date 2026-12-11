@@ -19,6 +19,8 @@ var top_view: TopView
 var hud: HudView
 var synth: Synth
 var touch: TouchControls
+## Nivel con nodos de la fase final (niveles de datos y mini jefe); null en las demás.
+var nivel: Nivel
 
 var _viewport: SubViewport
 var _screen: LayeredCanvas
@@ -26,6 +28,7 @@ var _display: TextureRect
 var _btns: Array[Dictionary] = []
 var _mouse_game: Vector2 = Vector2(160, 90)
 var _mouse_used: float = 0.0
+var _nivel_avanza: bool = false
 
 
 func _ready() -> void:
@@ -73,9 +76,14 @@ func _build_nodes() -> void:
 	)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_viewport)
+	# El HUD y las pantallas van en una capa propia: la cámara del nivel no los mueve.
+	var capa := CanvasLayer.new()
+	capa.name = "Pantalla"
+	capa.layer = 10
+	_viewport.add_child(capa)
 	_screen = LayeredCanvas.new()
 	_screen.painter = _paint
-	_viewport.add_child(_screen)
+	capa.add_child(_screen)
 	_display = TextureRect.new()
 	_display.texture = _viewport.get_texture()
 	_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -88,6 +96,14 @@ func _build_nodes() -> void:
 func _on_stage_started(i: int) -> void:
 	_drop_world()
 	if flow.scene != "top":
+		return
+	if Nivel.es_de_datos(i):
+		nivel = Nivel.crear(i, flow.run, ev, rng, touch.is_touch_on())
+		nivel.flow = flow
+		flow.player = Player.new()
+		# Diferido: completar la etapa libera este nivel, que está emitiendo la señal.
+		nivel.completada.connect(func() -> void: flow.complete_stage.call_deferred())
+		_viewport.add_child(nivel)
 		return
 	world = StageWorld.create(i, flow.run, ev, rng, touch.is_touch_on())
 	flow.player = world.player
@@ -102,6 +118,11 @@ func _drop_world() -> void:
 		top_view.dispose()
 	world = null
 	top_view = null
+	if nivel != null:
+		nivel.queue_free()
+		_viewport.remove_child(nivel)
+	nivel = null
+	_nivel_avanza = false
 
 
 func _on_event(kind: String, args: Array) -> void:
@@ -138,7 +159,9 @@ func _notification(what: int) -> void:
 
 
 # ---------------------------------------------------------------- cuadro
-func _process(delta: float) -> void:
+## Todo el cuadro corre en el paso de física (60 por segundo): así Etsa y los enemigos
+## con nodos leen la misma entrada una sola vez por cuadro.
+func _physics_process(delta: float) -> void:
 	var raw: float = minf(0.05, maxf(0.0, delta))
 	var tut_step: int = -1
 	if world != null and world.tutorial != null:
@@ -157,12 +180,18 @@ func _process(delta: float) -> void:
 	if touch.is_touch_on() and world != null:
 		world.touch = true
 	_place_display()
+	_nivel_avanza = false
 	if not touch.is_vertical():
 		var dt: float = clock.consume(raw)
 		if dt > 0.0 or not clock.is_frozen():
 			_update(dt)
+	if nivel != null:
+		# El mundo con nodos se congela con las capas, la pausa al golpear o el giro.
+		nivel.process_mode = (
+			Node.PROCESS_MODE_INHERIT if _nivel_avanza else Node.PROCESS_MODE_DISABLED
+		)
 	synth.set_muted(flow.muted)
-	var reg: int = world.reg if world != null else 0
+	var reg: int = world.reg if world != null else (nivel.reg if nivel != null else 0)
 	synth.music(raw, flow.scene, reg, flow.run.revived, flow.run.birds)
 	router.end_frame()
 	_screen.refresh(_saturation())
@@ -181,6 +210,9 @@ func _update(dt: float) -> void:
 	var step_world: bool = flow.update(dt, f)
 	if step_world and world != null and not world.done:
 		world.step(dt, f)
+	if step_world and nivel != null and flow.scene == "top" and dt > 0.0:
+		_nivel_avanza = true
+		nivel.paso(dt, f)
 
 
 func _button_at(p: Vector2) -> int:
@@ -250,6 +282,10 @@ func _paint(g: Gfx, layer: int) -> void:
 
 
 func _paint_top(g: Gfx, on: bool) -> void:
+	if nivel != null and nivel.is_inside_tree():
+		NivelHud.draw(g, nivel, flow, on, _mouse_game, _mouse_used)
+		OverlayView.draw(g, flow, on)
+		return
 	if world == null or top_view == null:
 		g.clear(Color.BLACK)
 		return

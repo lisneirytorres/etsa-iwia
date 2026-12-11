@@ -7,8 +7,8 @@ extends Node2D
 
 signal usado(npc: Npc)
 
-## "cofre" o "palanca".
-@export_enum("cofre", "palanca") var tipo: String = "cofre":
+## "cofre", "palanca", "garza" o "altar".
+@export_enum("cofre", "palanca", "garza", "altar") var tipo: String = "cofre":
 	set(v):
 		tipo = v
 		queue_redraw()
@@ -33,6 +33,11 @@ func _ready() -> void:
 
 func cerca(pos: Vector2) -> bool:
 	return not hecho and global_position.distance_to(pos) < Mechanisms.TALK_RADIUS
+
+
+## Cofre y palanca se abren con F; la garza y el altar hablan con E.
+func se_abre() -> bool:
+	return tipo == "cofre" or tipo == "palanca"
 
 
 func ayuda() -> String:

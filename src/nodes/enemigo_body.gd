@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal murio(enemigo: EnemigoBody)
 
-## "sombra", "murci", "espinero" o "lazo" (cuida las plumas).
+## "sombra", "murci", "espinero", "guardian", "jaguar" (Emboscado de corteza) o "lazo".
 @export var tipo: String = "sombra"
 
 ## Datos del juego actual (vida, velocidad, temporizadores, estado de la conducta).
@@ -21,6 +21,9 @@ var limites: Rect2 = Rect2(-INF, -INF, INF, INF)
 var proyectiles: Node
 var terreno: TileMapLayer
 var rng: GameRng = GameRng.new()
+## Nivel genérico (Nivel): decide si el espinero dispara (nlShoot), rompe árboles y busca
+## lugares libres. null en la 4.1 antigua.
+var nivel: Node
 
 @onready var herida: Area2D = $Herida
 @onready var dibujo: Node2D = $Dibujo
@@ -42,7 +45,7 @@ func _ready() -> void:
 	forma.shape = zona
 	forma.position = datos.hit_point() - datos.pos
 	collision_layer = 0 if vuela() else Capas.ENEMIGOS
-	collision_mask = 0 if vuela() else Capas.PAREDES | Capas.CAIDA
+	collision_mask = 0 if vuela() else Capas.PAREDES | Capas.CAIDA | Capas.TRONCOS
 
 
 func vuela() -> bool:
@@ -55,6 +58,7 @@ func _physics_process(dt: float) -> void:
 	e.flash -= dt
 	e.cd -= dt
 	e.hc -= dt
+	e.mark -= dt
 	if run != null:
 		_danos_en_el_tiempo(dt)
 	if e.dead:
@@ -67,6 +71,7 @@ func _physics_process(dt: float) -> void:
 		var delta: Vector2 = etsa.global_position - global_position
 		d = maxf(delta.length(), 1.0)
 		var u: Vector2 = delta / d
+		e.face_left = delta.x < 0
 		if e.stun > 0:
 			e.stun -= dt
 		elif e.kind == "sombra":
@@ -79,7 +84,21 @@ func _physics_process(dt: float) -> void:
 			mv = _lazo(d, u, etsa.soplando)
 		elif e.kind == "espinero":
 			_espinero(d, delta, etsa)
-	_mover(mv, dt)
+		elif e.kind == "guardian":
+			dmg = 20.0 if e.st == "c" else 12.0
+			mv = _guardian(d, u)
+		elif e.kind == "jaguar":
+			dmg = 22.0 if e.st == "lunge" else 14.0
+			mv = _corteza(d, u, etsa)
+		# Hoacín: los enemigos a menos de 70 px de Etsa van al 60 %.
+		if run != null and run.has_bird("hoacin") and d < 70:
+			mv *= 0.6
+	var choco: bool = _mover(mv, dt)
+	if choco and e.st == "lunge":
+		_choque_de_embestida()
+	elif choco and e.st == "c":
+		e.st = "r"
+		e.t = 0.0
 	# Empujón: pow(0.002, dt) deja solo el 0,2 % por segundo, así se frena muy rápido.
 	e.knock *= pow(EnemyAI.KNOCK_DECAY, dt)
 	e.pos = global_position
@@ -94,7 +113,206 @@ func _physics_process(dt: float) -> void:
 	dibujo.queue_redraw()
 
 
-func _mover(mv: Vector2, dt: float) -> void:
+## Guardián (edits51 updEnt): se acerca; a menos de 80 px avisa 0,8 s, embiste 0,45 s a
+## 170 px/s y queda expuesto 0,9 s (recibe x1,5).
+func _guardian(d: float, u: Vector2) -> Vector2:
+	var e: Enemy = datos
+	match e.st:
+		"w":
+			if e.t > 0.8:
+				e.st = "c"
+				e.t = 0.0
+				var fx0: Efectos = Efectos.de(self)
+				if fx0 != null:
+					fx0.golpe_sordo(0.05)
+			return Vector2.ZERO
+		"c":
+			if e.t > 0.45:
+				e.st = "r"
+				e.t = 0.0
+			return e.aim * 170.0
+		"r":
+			if e.t > 0.9:
+				e.st = ""
+			return Vector2.ZERO
+	var mv: Vector2 = u * e.spd if d < 170 else Vector2.ZERO
+	if d < 80 and e.cd <= 0:
+		e.st = "w"
+		e.t = 0.0
+		e.aim = u
+		e.cd = 3.0
+		var fx: Efectos = Efectos.de(self)
+		if fx != null:
+			fx.aviso_linea(global_position, u.angle(), 80.0, 0.8)
+	return mv
+
+
+## Emboscado de corteza (mini jefe; por dentro "jaguar"): acecha en círculo a 80 px y
+## elige lengua, embestida, abanico de espinas o camuflaje. Con menos de media vida
+## avisa más rápido y repite el abanico.
+func _corteza(d: float, u: Vector2, etsa: EtsaBody) -> Vector2:
+	var e: Enemy = datos
+	var fase2: bool = e.hp < e.max_hp / 2
+	var fx: Efectos = Efectos.de(self)
+	match e.st:
+		"", "stalk":
+			e.st = "stalk"
+			var lado: float = 1.0 if sin(e.t * 0.7) > 0 else -1.0
+			# Gira alrededor de Etsa (perpendicular a u) y se acerca o aleja hasta 80 px.
+			var mv := Vector2(-u.y * lado * e.spd, u.x * lado * e.spd) + u * (d - 80) * 1.2
+			if e.cd <= 0:
+				_corteza_elige(u, fase2, fx)
+			return mv
+		"camo":
+			var hacia: Vector2 = e.camo_to - global_position
+			var qd: float = maxf(hacia.length(), 1.0)
+			if qd < 8 or e.t > 1.7:
+				_aviso_embestida(u, 0.2, fx)
+				return Vector2.ZERO
+			return hacia / qd * 150.0
+		"tw":
+			if e.t > (0.5 if fase2 else 0.65):
+				e.st = "tongue"
+				e.t = 0.0
+				e.tongue = 0.0
+				Efectos.sonar(self, 500.0, 0.15, "square", 0.03, -300.0)
+		"tongue":
+			_lengua(etsa)
+		"lw":
+			if e.t > (0.55 if fase2 else 0.75):
+				e.st = "lunge"
+				e.t = 0.0
+				Efectos.sonar(self, 90.0, 0.4, "sawtooth", 0.06, -30.0)
+		"lunge":
+			if e.t > 0.5:
+				e.st = "rec"
+				e.t = 0.0
+			return e.aim * 250.0
+		"bw":
+			if e.t > 0.8:
+				_abanico(fase2, fx)
+		"rec":
+			if e.t > 0.6:
+				e.st = "stalk"
+				e.cd = rng.randf_range(0.9, 1.3) if fase2 else rng.randf_range(1.4, 2.0)
+	return Vector2.ZERO
+
+
+func _corteza_elige(u: Vector2, fase2: bool, fx: Efectos) -> void:
+	var e: Enemy = datos
+	var r: float = rng.randf()
+	e.t = 0.0
+	if r < 0.28:
+		e.st = "tw"
+		e.aim = u
+		if fx != null:
+			fx.aviso_linea(
+				global_position - Vector2(0, 4), u.angle(), 120.0, 0.5 if fase2 else 0.65
+			)
+		Efectos.sonar(self, 320.0, 0.4, "triangle", 0.03, 400.0)
+	elif r < 0.55:
+		e.st = "lw"
+		e.aim = u
+		if fx != null:
+			fx.aviso_linea(global_position, u.angle(), 160.0, 0.55 if fase2 else 0.75)
+			fx.ruido(0.6, 300.0, 1.0, 0.06)
+	elif r < 0.8:
+		e.st = "bw"
+		if fx != null:
+			fx.aviso(global_position, 46.0, 0.8)
+		Efectos.sonar(self, 200.0, 0.7, "sawtooth", 0.03, 300.0)
+	else:
+		e.st = "camo"
+		e.camo_to = global_position
+		if nivel != null:
+			var lugar: Variant = nivel.call("lugar_libre", Rect2i(4, 8, 19, 7), -1, 100.0)
+			if lugar != null:
+				e.camo_to = lugar
+		if fx != null:
+			fx.ruido(0.5, 900.0, 0.6, 0.03)
+			fx.texto("¡Se camufla!", Color("#c8e8a0"), global_position - Vector2(0, 30))
+
+
+func _aviso_embestida(u: Vector2, t0: float, fx: Efectos) -> void:
+	var e: Enemy = datos
+	e.st = "lw"
+	e.t = t0
+	e.aim = u
+	if fx != null:
+		fx.aviso_linea(global_position, u.angle(), 160.0, 0.55)
+		fx.ruido(0.6, 300.0, 1.0, 0.06)
+
+
+## Lengua: sale en 0,15 s hasta 120 px (o hasta una pared), hiere 16 y vuelve.
+func _lengua(etsa: EtsaBody) -> void:
+	var e: Enemy = datos
+	var k: float = e.t / 0.15 if e.t < 0.15 else maxf(0.0, 1.0 - (e.t - 0.2) / 0.15)
+	var x0: Vector2 = global_position + Vector2(e.aim.x * 14, -10 + e.aim.y * 6)
+	var largo: float = 0.0
+	while largo < 120 * k and not Proyectil.es_pared(terreno, x0 + e.aim * largo + Vector2(0, 8)):
+		largo += 4
+	e.tongue = largo
+	if e.hc <= 0 and etsa != null:
+		var q: float = 0.0
+		while q <= largo:
+			var punta: Vector2 = x0 + e.aim * q
+			if punta.distance_to(etsa.global_position - Vector2(0, 8)) < 8:
+				if etsa.recibir_dano(16.0, global_position):
+					var fx: Efectos = Efectos.de(self)
+					if fx != null:
+						fx.texto(
+							"¡Lengua!", Color("#ff8ab0"), etsa.global_position - Vector2(0, 40)
+						)
+				e.hc = 0.6
+				break
+			q += 4
+	if e.t > 0.4:
+		e.st = "rec"
+		e.t = 0.0
+		e.tongue = 0.0
+
+
+## Abanico de 9 espinas (12 con menos de media vida, dos veces seguidas).
+func _abanico(fase2: bool, fx: Efectos) -> void:
+	var e: Enemy = datos
+	var n: int = 12 if fase2 else 9
+	for i: int in n:
+		var a: float = i * TAU / n + e.t
+		var espina: Proyectil = Proyectil.espina(
+			global_position - Vector2(0, 8), Vector2.from_angle(a), 12.0, terreno
+		)
+		espina.vel = Vector2.from_angle(a) * 85.0
+		espina.vida = 2.4
+		(proyectiles if proyectiles != null else get_parent()).add_child(espina)
+	if fase2 and e.ph == 0:
+		e.ph = 1
+		e.t = 0.45
+	else:
+		e.ph = 0
+		e.st = "rec"
+		e.t = 0.0
+	if fx != null:
+		fx.sacudir(4.0)
+		fx.ruido(0.3, 500.0, 1.0, 0.05)
+
+
+## La embestida choca: queda aturdido 1 s y rompe los árboles de enfrente.
+func _choque_de_embestida() -> void:
+	var e: Enemy = datos
+	e.st = "rec"
+	e.t = -0.6
+	e.stun = 1.0
+	var fx: Efectos = Efectos.de(self)
+	if fx != null:
+		fx.sacudir(6.0)
+		fx.golpe_sordo(0.08)
+		fx.texto("¡Aturdido!", Color("#ffd21a"), global_position - Vector2(0, 24))
+	if nivel != null:
+		nivel.call("romper_arbol", global_position + e.aim * 14)
+
+
+## Devuelve true si chocó con una pared (moveE de edits51).
+func _mover(mv: Vector2, dt: float) -> bool:
 	velocity = mv + datos.knock
 	if vuela():
 		var p: Vector2 = position + velocity * dt
@@ -102,8 +320,9 @@ func _mover(mv: Vector2, dt: float) -> void:
 			clampf(p.x, limites.position.x, limites.end.x),
 			clampf(p.y, limites.position.y, limites.end.y)
 		)
-	else:
-		move_and_slide()
+		return false
+	move_and_slide()
+	return get_slide_collision_count() > 0
 
 
 ## EnemyAI._bat(): zigzag hacia Etsa y, cerca, carga y se lanza en picada.
@@ -148,15 +367,23 @@ func _espinero(d: float, delta: Vector2, etsa: EtsaBody) -> void:
 				var espina: Proyectil = Proyectil.espina(
 					global_position - Vector2(0, 8), Vector2.from_angle(a), dano, terreno
 				)
+				espina.pasa_tierra = _disparo() == 2
 				(proyectiles if proyectiles != null else get_parent()).add_child(espina)
 			e.st = ""
 			e.cd = rng.randf_range(2.0, 2.8)
 			# Sonido: 500 Hz (más alto = más agudo), 0,08 s, onda cuadrada, volumen 0,02,
 			# y baja 200 Hz mientras suena.
 			Efectos.sonar(self, 500.0, 0.08, "square", 0.02, -200.0)
-	elif d < EnemyAI.THORN_RANGE and e.cd <= 0:
+	elif d < EnemyAI.THORN_RANGE and e.cd <= 0 and _disparo() > 0:
 		e.st = "w"
 		e.t = 0.0
+
+
+## nlShoot(): 0 no dispara, 1 normal, 2 por encima del muro de tierra (meganivel).
+func _disparo() -> int:
+	if nivel == null:
+		return 1
+	return nivel.call("puede_disparar", datos) as int
 
 
 ## Combat.hit_enemy(): daño (crítico x2 según run.crit, marca), destello, empujón,
@@ -170,9 +397,21 @@ func recibir_golpe(
 		return 0
 	var marca: bool = e.mark > 0
 	var crit_extra: float = Combat.MARK_CRIT_BONUS if marca else 0.0
-	var crit: bool = run != null and rng.randf() < run.crit + crit_extra
-	var mult: float = (run.dmg if run != null else 1.0) * (Combat.CRIT_MULT if crit else 1.0)
+	var etsa: EtsaBody = null
+	if is_inside_tree():
+		etsa = get_tree().get_first_node_in_group("etsa") as EtsaBody
+	var prob: float = run.crit if run != null else 0.0
+	var crit_mult: float = Combat.CRIT_MULT
+	if etsa != null and run != null:
+		prob = etsa.prob_critico()
+		crit_mult = etsa.mult_critico()
+		if fuente == "d" or fuente == "n":
+			etsa.racha_sube()
+	var crit: bool = run != null and rng.randf() < prob + crit_extra
+	var mult: float = (run.dmg if run != null else 1.0) * (crit_mult if crit else 1.0)
 	mult *= Combat.MARK_DAMAGE_MULT if marca else 1.0
+	# El guardián expuesto (tras embestir) recibe x1,5.
+	mult *= 1.5 if e.kind == "guardian" and e.st == "r" else 1.0
 	var dmg: int = maxi(1, GameRng.js_round(base * mult))
 	e.hp -= dmg
 	e.flash = Combat.ENEMY_FLASH

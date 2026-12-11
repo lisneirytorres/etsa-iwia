@@ -6,18 +6,26 @@ extends RefCounted
 ## Vector de movimiento normalizado (REQ-CTL-001, P-CTL-01).
 var move: Vector2 = Vector2.ZERO
 var mouse_pos: Vector2 = Vector2.ZERO
-## Indicador de uso del mouse (mUsed): 3 al moverlo; baja 0,5/s al moverse con teclas.
+## Indicador de uso del mouse (mUsed): 2 al moverlo y baja 1 por segundo; con 2 s sin
+## mover el mouse vuelve la puntería automática (REQ-CTL-003).
 var mouse_used: float = 0.0
 ## Mantenidos.
 var attack: bool = false
 var shield: bool = false
+## R mantenida: soplar la pluma y revivir al ave (REQ-CTL-007).
 var blow: bool = false
 var fast: bool = false
 ## Falso durante la guarda posterior a un diálogo (REQ-CTL-015, P-CTL-03).
 var attack_allowed: bool = true
 ## Pulsados.
 var weapon_switch: bool = false
+## E: solo hablar (REQ-CTL-006).
 var interact: bool = false
+## F: abrir cofres y la jaula.
+var open: bool = false
+## G: cosechar chontaduro.
+var harvest: bool = false
+## Z: comer chontaduro.
 var eat: bool = false
 var call_dove: bool = false
 var dash: bool = false
@@ -49,6 +57,6 @@ func _init(reload: bool = false) -> void:
 	_reload = reload
 
 
-## C recarga solo en la 4.1 (REQ-CTL-010, P-CTL-02).
+## C recarga a mano en los niveles, el mini jefe y la pelea (manRel; REQ-CMB-019).
 func reload_pressed(stage_id: String) -> bool:
-	return _reload and stage_id == "b1"
+	return _reload and Combat.manual_reload(stage_id)

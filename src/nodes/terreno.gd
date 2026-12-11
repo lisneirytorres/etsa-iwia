@@ -34,8 +34,15 @@ const NOMBRES: Array[String] = [
 	"espinas",
 	"ojo de piedra",
 	"árbol sin choque",
+	"cascada",
+	"(sin uso)",
+	"tierra",
+	"espinas del suelo",
+	"tronco bajo",
 ]
-const TIPOS: int = 17
+const TIPOS: int = 22
+## Tronco bajo (21): choca en su propia capa (TRONCOS) para que el dash lo cruce.
+const TIPO_TRONCO: int = 21
 ## Casillas donde caen los enemigos que caminan: río (8) y vacío (9).
 const TIPOS_CAIDA: Array[int] = [8, 9]
 
@@ -173,7 +180,8 @@ static func pintar_atlas(etapa_id: String, reg: int) -> Image:
 
 
 ## TileSet de la paleta: colisión en las casillas sólidas (capa física 0, PAREDES), en el
-## río y el vacío solo para enemigos (capa física 1, CAIDA) y el dato "velocidad".
+## río y el vacío solo para enemigos (capa física 1, CAIDA), en los troncos bajos (capa
+## física 2, TRONCOS) y el dato "velocidad".
 static func crear_tile_set(textura: Texture2D) -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TS, TS)
@@ -184,6 +192,9 @@ static func crear_tile_set(textura: Texture2D) -> TileSet:
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(1, Capas.CAIDA)
 	ts.set_physics_layer_collision_mask(1, 0)
+	ts.add_physics_layer()
+	ts.set_physics_layer_collision_layer(2, Capas.TRONCOS)
+	ts.set_physics_layer_collision_mask(2, 0)
 	# Dato propio "velocidad": multiplica la velocidad de quien pisa la casilla.
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "velocidad")
@@ -211,9 +222,14 @@ static func crear_tile_set(textura: Texture2D) -> TileSet:
 			velocidad = Player.WATER_SPEED_MULT
 		elif t == 10:
 			velocidad = Player.MUD_SPEED_MULT
+		elif t == 20:
+			# Espinas del suelo: Etsa va al 75 % (updTop L1773).
+			velocidad = 0.75
 		datos.set_custom_data("velocidad", velocidad)
 		var capa_fisica: int = -1
-		if TileMapData.is_solid_tile(t):
+		if t == TIPO_TRONCO:
+			capa_fisica = 2
+		elif TileMapData.is_solid_tile(t):
 			capa_fisica = 0
 		elif t in TIPOS_CAIDA:
 			capa_fisica = 1

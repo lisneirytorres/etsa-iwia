@@ -63,7 +63,7 @@ func play(cap_sec: float) -> Dictionary:
 
 func _frames(n: int) -> void:
 	for i: int in n:
-		game.call("_process", FRAME)
+		game.call("_physics_process", FRAME)
 
 
 func _boot() -> void:
