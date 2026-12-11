@@ -351,19 +351,73 @@ static func portrait(g: Gfx, k: String, x: float, y: float, s_t: float) -> void:
 					Color("#b5201c") if i % 2 else Color("#ffd21a")
 				)
 		"J":
-			_portrait_jaguar(g, x, y)
+			_portrait_corteza(g, x, y, s_t)
 
 
-static func _portrait_jaguar(g: Gfx, x: float, y: float) -> void:
-	var dark := Color("#120e18")
-	g.rect(x + 6, y + 10, 28, 24, dark)
-	g.rect(x + 6, y + 6, 6, 6, dark)
-	g.rect(x + 28, y + 6, 6, 6, dark)
-	g.rect(x + 12, y + 18, 4, 3, Color("#ffd21a"))
-	g.rect(x + 24, y + 18, 4, 3, Color("#ffd21a"))
-	g.rect(x + 14, y + 26, 12, 3, Color("#3a0608"))
+## portraitCorteza(x, y) (L3752, REQ-UI-014): cabeza de camaleón de corteza oscura con
+## lianas, musgo y el ojo de torreta amarillo que pulsa (paleta de drawCorteza).
+static func _portrait_corteza(g: Gfx, x: float, y: float, s_t: float) -> void:
+	var b := Color("#6a4424")
+	var d := Color("#3e2614")
+	var hh := Color("#8a6038")
+	var k := Color("#24140a")
+	var g1 := Color("#4a8a30")
+	var g2 := Color("#7ac04a")
+	var poly := func(pts: Array[int], c: Color) -> void:
+		var pv := PackedVector2Array()
+		for i: int in range(0, pts.size(), 2):
+			pv.append(Vector2(x + pts[i], y + pts[i + 1]))
+		g.fill_style = c
+		g.fill_poly(pv)
+	# Cuello y lomo.
+	poly.call([22, 40, 25, 29, 40, 25, 40, 40] as Array[int], k)
+	poly.call([24, 40, 26, 30, 40, 27, 40, 40] as Array[int], b)
+	for q: int in [28, 33, 38]:
+		g.rect(x + q, y + 29, 1, 9, d)
+	# Casco (cresta) que sube hacia atrás.
+	poly.call([11, 17, 29, 3, 37, 21, 24, 22] as Array[int], k)
+	poly.call([13, 17, 29, 5, 35, 20, 24, 21] as Array[int], hh)
 	for i: int in 4:
-		g.rect(x + 9 + i * 7, y + 12 + (i % 2) * 14, 2, 2, Color("#2a2238"))
+		g.rect(x + 17 + i * 4, y + 13 - i * 2, 1, 6 + i, d)
+	# Cabeza con el hocico redondeado hacia la izquierda.
+	poly.call([2, 23, 7, 15, 25, 13, 36, 21, 34, 32, 20, 35, 5, 30] as Array[int], k)
+	poly.call([3, 23, 8, 16, 25, 14, 35, 22, 33, 31, 20, 34, 6, 29] as Array[int], b)
+	g.rect(x + 8, y + 16, 16, 2, hh)
+	for q: Vector3i in [
+		Vector3i(22, 19, 7),
+		Vector3i(27, 22, 6),
+		Vector3i(31, 24, 5),
+		Vector3i(11, 29, 3),
+		Vector3i(17, 30, 3)
+	]:
+		g.rect(x + q.x, y + q.y, 1, q.z, d)
+	g.rect(x + 4, y + 26, 19, 2, k)
+	for i: int in 6:
+		g.rect(x + 6 + i * 3, y + 26, 1, 1, Color("#f4ead8"))
+	g.rect(x + 4, y + 22, 1, 1, k)
+	for r: Array in [
+		[15, 10, 8, 2, g1],
+		[20, 7, 6, 1, g2],
+		[26, 5, 4, 2, g1],
+		[8, 15, 6, 2, g1],
+		[10, 14, 3, 1, g2],
+		[30, 20, 1, 15, g1],
+		[29, 26, 3, 2, g2],
+		[31, 33, 2, 2, g1],
+		[24, 31, 8, 2, g1],
+		[26, 30, 4, 1, g2],
+		[6, 30, 1, 7, g1],
+		[5, 35, 3, 2, g2]
+	]:
+		g.rect(x + (r[0] as int), y + (r[1] as int), r[2] as int, r[3] as int, r[4] as Color)
+	# Ojo: halo amarillo de alfa 0,3 ± 0,12 a 3 rad/s.
+	g.fill_style = Gfx.rgba(255, 210, 26, 0.3 + sin(s_t * 3) * 0.12)
+	g.ell(x + 15, y + 21, 8, 8)
+	for e: Array in [[6.0, k], [5.0, d], [3.2, Color("#ffd21a")]]:
+		g.fill_style = e[1] as Color
+		g.ell(x + 15, y + 21, e[0] as float, e[0] as float)
+	g.rect(x + 14, y + 19, 2, 4, k)
+	g.rect(x + 16, y + 19, 1, 1, Color("#fff6a0"))
 
 
 ## iwia16Frame(anim, t): idle a 1,8 cuadros/s, walk a 7.

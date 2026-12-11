@@ -1,6 +1,6 @@
 class_name OverlayView
 extends RefCounted
-## Capas sobre la vista desde arriba (drawOverlays L3486-L3524): códice, mejora,
+## Capas sobre la vista desde arriba (drawOverlays L4115): diálogo, códice, mejora,
 ## pausa, Mis aves y derrota.
 
 const W: int = Gfx.W
@@ -14,6 +14,10 @@ const DOVE_CYCLE: Array[int] = [0, 1, 0, 2]
 
 static func draw(g: Gfx, flow: GameFlow, touch: bool) -> void:
 	match flow.overlay:
+		"dialog":
+			g.btns.clear()
+			if flow.dialog != null:
+				_dialog(g, flow, touch)
 		"codex":
 			_codex(g, flow, touch)
 		"lvlup":
@@ -42,6 +46,60 @@ static func draw(g: Gfx, flow: GameFlow, touch: bool) -> void:
 			)
 			if not touch:
 				g.tx("Esc: volver al título", W / 2.0, 106, C_SOFT, 8, 1)
+
+
+## dlgBox(ln, n, sel, full): caja ancha abajo; retrato de 48 x 48 a la derecha con el
+## nombre debajo y la etiqueta encima; opciones "▸ 1. …" como botones.
+static func _dialog(g: Gfx, flow: GameFlow, touch: bool) -> void:
+	var d: Dialogo = flow.dialog
+	var ln: Dictionary = d.line()
+	var full: bool = d.full()
+	var w_key: String = ln["w"]
+	var who: Dictionary = Texts.WHO.get(w_key, Texts.WHO["N"])
+	var tag: String = who.get("tag", "")
+	var name: String = who["n"]
+	var name_c := Color(who["c"] as String)
+	var ac := Color("#ff4a2a") if tag != "" else Color("#b5201c")
+	var tr: float = 316
+	if w_key != "N":
+		var px: float = 268
+		var nw: float = maxf(48, Gfx.tw(name, 8) + 10)
+		var nx: float = 316 - nw
+		Sprites.frame_box(g, px, 96, 48, 48, ac)
+		Sprites.portrait(g, w_key, px + 4, 100, flow.s_t)
+		Sprites.frame_box(g, nx, 145, nw, 15, Color("#ff4a2a") if tag != "" else Color("#ffd21a"))
+		g.tx(name, nx + nw / 2, 147, name_c, 8, 1)
+		if tag != "":
+			var tg: float = Gfx.tw(tag, 8) + 10
+			Sprites.frame_box(g, 316 - tg, 83, tg, 12, Color("#ff4a2a"))
+			g.tx(tag, 316 - tg / 2, 85, Color("#ff8a6a"), 8, 1)
+		tr = minf(px, nx) - 3
+	else:
+		Sprites.frame_box(g, 4, 112, Gfx.tw(name, 8) + 10, 13, Color("#ffd21a"))
+		g.tx(name, 9, 115, name_c, 8, 0)
+	Sprites.frame_box(g, 4, 124, tr - 4, 52, ac)
+	var lx: float = 11
+	var lines: PackedStringArray = Gfx.wrap(ln["t"] as String, int(tr - lx - 8), 9)
+	var rem: int = d.chars()
+	for i: int in lines.size():
+		g.tx(lines[i], lx, 131 + i * 10, C_TEXT, 9, 0, rem)
+		rem -= lines[i].length() + 1
+	var ch: Array = d.choices()
+	if not ch.is_empty() and full:
+		for i: int in ch.size():
+			var yy: float = 131 + lines.size() * 10 + i * 9
+			var on: bool = i == d.sel
+			var s: String = ("▸ " if on else "  ") + str(i + 1) + ". " + (ch[i] as String)
+			g.tx(s, lx, yy, C_KEY if on else Color("#c9b48c"), 8, 0)
+			g.button(lx, yy, tr - lx - 6, 9, i)
+	if not flow.run.flags.has("kh") and not full:
+		var hs: String = TextVariant.pick(
+			"Shift »  Retroceso ◂  Tab saltar", "Toca para avanzar", touch
+		)
+		g.rect(10, 168, Gfx.tw(hs, 8) + 6, 8, Gfx.rgba(16, 10, 8, 0.95))
+		g.tx(hs, 13, 168, C_SOFT, 8, 0)
+	if ch.is_empty() and full and floori(flow.s_t * 2.5) % 2 == 0:
+		g.tx(TextVariant.pick("Enter ▸", "Toca ▸", touch), tr - 4, 166, C_KEY, 9, 2)
 
 
 static func _codex(g: Gfx, flow: GameFlow, touch: bool) -> void:

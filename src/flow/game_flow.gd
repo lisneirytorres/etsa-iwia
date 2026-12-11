@@ -25,7 +25,7 @@ var release: bool = false
 var scene: String = "title"
 var menu_sel: int = 0
 var info_page: int = 0
-## "", codex, lvlup, pause, aves, dead (los diálogos con opciones quedan para la 4.2).
+## "", dialog, codex, lvlup, pause, aves, dead.
 var overlay: String = ""
 var av_page: int = 0
 var muted: bool = false
@@ -39,6 +39,8 @@ var cinematic: Cinematic
 var codex_q: Array[String] = []
 var codex_later: Array[String] = []
 var codex_k: String = ""
+## Diálogo abierto en la capa "dialog" (dlg), o null.
+var dialog: Dialogo
 ## Tiempo de la escena o de la capa actual (sT).
 var s_t: float = 0.0
 
@@ -114,6 +116,16 @@ func codex(k: String) -> void:
 		codex_q.append(k)
 
 
+## openDlg(): abre un diálogo sobre la etapa; ocupa la capa aunque haya códice o mejora
+## en cola. on_choice(c) devuelve las líneas que siguen a la opción elegida.
+func open_dialog(
+	lines: Array, on_end: Callable, on_choice: Callable = Callable(), auto: bool = false
+) -> void:
+	dialog = Dialogo.new(lines, on_end, on_choice, auto)
+	dialog.ev = _ev
+	overlay = "dialog"
+
+
 func go_stage(i: int) -> void:
 	checkpoint = run.snapshot()
 	start_stage(i)
@@ -124,6 +136,7 @@ func start_stage(i: int) -> void:
 	stage_index = i
 	var st: Dictionary = Stages.LIST[i]
 	overlay = ""
+	dialog = null
 	codex_q.clear()
 	s_t = 0.0
 	# Paso 6 del tutorial sin comer: al entrar al Nivel 1, Etsa empieza con la vida llena.
@@ -192,13 +205,14 @@ func update(dt: float, f: InputFrame) -> bool:
 			if camp.step(dt, nav, f.confirm, pick, run, player):
 				go_stage(camp.next_stage)
 		"top", "side":
-			return _update_play(f)
+			return _update_play(dt, f)
 	return false
 
 
 func _to_title(sel: int) -> void:
 	scene = "title"
 	overlay = ""
+	dialog = null
 	menu_sel = maxi(0, sel)
 
 
@@ -246,9 +260,9 @@ func _update_select(f: InputFrame) -> void:
 
 
 ## Orden de capas (REQ-UI-018): capa abierta, pausa, códice, mejora; y si no, el mundo.
-func _update_play(f: InputFrame) -> bool:
+func _update_play(dt: float, f: InputFrame) -> bool:
 	if overlay != "":
-		_update_overlay(f)
+		_update_overlay(dt, f)
 		return false
 	if run.hp <= 0:
 		run.hp = 0.0
@@ -271,8 +285,15 @@ func _update_play(f: InputFrame) -> bool:
 	return true
 
 
-func _update_overlay(f: InputFrame) -> void:
+func _update_overlay(dt: float, f: InputFrame) -> void:
 	match overlay:
+		"dialog":
+			if dialog == null:
+				overlay = ""
+				return
+			dialog.step(dt, f)
+			if dialog.closed:
+				_close_dialog()
 		"codex":
 			if f.confirm or f.click:
 				overlay = ""
@@ -296,6 +317,18 @@ func _update_overlay(f: InputFrame) -> void:
 				restart_stage()
 			elif f.escape:
 				_to_title(0)
+
+
+## close(): la capa se libera antes de on_end para que pueda abrir otro diálogo.
+func _close_dialog() -> void:
+	var d: Dialogo = dialog
+	overlay = ""
+	dialog = null
+	if not run.flags.has("kh"):
+		run.flags.append("kh")
+	_ev.emit_event("guard", [])
+	if d.on_end.is_valid():
+		d.on_end.call()
 
 
 func _update_pause(f: InputFrame) -> void:
