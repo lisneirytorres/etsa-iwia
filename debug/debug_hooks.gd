@@ -218,9 +218,9 @@ func hl() -> String:
 
 
 # ---------------------------------------------------------------- acciones
-## go(i): empieza la etapa i con el progreso simulado. Solo etapas de la 1 a la 4.1.
+## go(i): empieza la etapa i con el progreso simulado (las 13 etapas).
 func go(i: int) -> bool:
-	if i < 0 or i >= GameFlow.SELECTABLE_STAGES:
+	if i < 0 or i >= Stages.LIST.size():
 		return false
 	var f: GameFlow = _flow()
 	f.run = GameFlow.preset(i)

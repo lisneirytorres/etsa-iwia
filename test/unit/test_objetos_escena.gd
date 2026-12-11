@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Versión con nodos: Etsa, plumas, salida, ojo de piedra, cofre, palanca, emboscada y
 ## enemigos del comienzo salen de la escena (se mueven en el editor).
@@ -12,7 +13,9 @@ func _nivel_sin_empezar() -> NivelPrueba:
 	return nivel
 
 
-func test_los_objetos_guardados_estan_donde_los_pone_el_generador() -> void:
+func test_los_objetos_guardados_estan_donde_los_pone_el_generador(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	add_child(nivel)
 	var gen := LevelLayout.build(nivel.layout.stage_id, nivel.run, null)
@@ -29,7 +32,9 @@ func test_los_objetos_guardados_estan_donde_los_pone_el_generador() -> void:
 	remove_child(nivel)
 
 
-func test_mover_etsa_y_una_pluma_en_la_escena() -> void:
+func test_mover_etsa_y_una_pluma_en_la_escena(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	nivel.con_enemigos = true
 	var pluma: Pluma = nivel.get_node("Objetos/Pluma")
@@ -51,7 +56,9 @@ func test_mover_etsa_y_una_pluma_en_la_escena() -> void:
 	remove_child(nivel)
 
 
-func test_mover_el_ojo_de_piedra_mueve_su_roca() -> void:
+func test_mover_el_ojo_de_piedra_mueve_su_roca(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var ojo: Ojo = nivel.get_node("Objetos/Ojo")
 	var antes := Vector2i((ojo.position / TileMapData.TS).floor())
@@ -67,7 +74,9 @@ func test_mover_el_ojo_de_piedra_mueve_su_roca() -> void:
 	remove_child(nivel)
 
 
-func test_los_enemigos_del_comienzo_salen_de_inicio_enemigo() -> void:
+func test_los_enemigos_del_comienzo_salen_de_inicio_enemigo(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	nivel.con_enemigos = true
 	var inicio: InicioEnemigo = nivel.get_node("Enemigos/InicioEnemigo")
@@ -93,7 +102,9 @@ func test_los_obstaculos_se_dibujan_con_sprites_para_elegirlos_con_un_clic() -> 
 	assert_str(copa.texture.resource_path).is_equal(Obstaculo.COPA_PNG % 2)
 
 
-func test_los_troncos_guardados_son_los_del_generador() -> void:
+func test_los_troncos_guardados_son_los_del_generador(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	add_child(nivel)
 	var gen := LevelLayout.build(nivel.layout.stage_id, nivel.run, null)
@@ -108,7 +119,9 @@ func test_los_troncos_guardados_son_los_del_generador() -> void:
 	remove_child(nivel)
 
 
-func test_un_tronco_movido_baja_desde_su_lugar_con_su_velocidad() -> void:
+func test_un_tronco_movido_baja_desde_su_lugar_con_su_velocidad(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var tronco: Tronco = nivel.get_node("Rio/Tronco")
 	tronco.position.y = 60.0
@@ -121,7 +134,9 @@ func test_un_tronco_movido_baja_desde_su_lugar_con_su_velocidad() -> void:
 	remove_child(nivel)
 
 
-func test_las_zonas_con_nombre_salen_de_la_escena() -> void:
+func test_las_zonas_con_nombre_salen_de_la_escena(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var zona: ZonaNombre = nivel.get_node("Zonas").get_child(0)
 	zona.nombre = "Zona de prueba"

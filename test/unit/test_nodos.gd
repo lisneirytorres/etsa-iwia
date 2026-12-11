@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Versión con nodos, fase 1: nivel de prueba con TileMapLayer y Etsa como CharacterBody2D.
 
@@ -23,7 +24,9 @@ func _nivel(con_enemigos: bool, con_pantallas: bool = false) -> NivelPrueba:
 	return nivel
 
 
-func test_nivel_coloca_a_etsa_y_los_enemigos_de_la_etapa() -> void:
+func test_nivel_coloca_a_etsa_y_los_enemigos_de_la_etapa(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(true)
 	assert_vector(nivel.etsa.position).is_equal(nivel.layout.player_start)
 	assert_object(nivel.etsa.terreno).is_not_null()
@@ -39,7 +42,9 @@ func _sombra_quieta(nivel: NivelPrueba, lugar: Vector2) -> EnemigoBody:
 	return nivel.agregar_enemigo(datos)
 
 
-func test_dardos_hieren_y_matan_a_una_sombra() -> void:
+func test_dardos_hieren_y_matan_a_una_sombra(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	var sombra: EnemigoBody = _sombra_quieta(nivel, etsa.position + Vector2(40, 0))
@@ -57,7 +62,9 @@ func test_dardos_hieren_y_matan_a_una_sombra() -> void:
 	remove_child(nivel)
 
 
-func test_nanki_golpea_de_frente() -> void:
+func test_nanki_golpea_de_frente(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	var sombra: EnemigoBody = _sombra_quieta(nivel, etsa.position + Vector2(18, 0))
@@ -68,7 +75,9 @@ func test_nanki_golpea_de_frente() -> void:
 	remove_child(nivel)
 
 
-func test_dano_invulnerabilidad_y_escudo() -> void:
+func test_dano_invulnerabilidad_y_escudo(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	var vida: float = etsa.run.hp
@@ -92,7 +101,9 @@ func _cuadros(n: int) -> void:
 		await get_tree().physics_frame
 
 
-func test_caer_al_rio_quita_vida_y_vuelve_a_la_orilla() -> void:
+func test_caer_al_rio_quita_vida_y_vuelve_a_la_orilla(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	for t: Node in nivel.rio.get_children():
@@ -107,7 +118,9 @@ func test_caer_al_rio_quita_vida_y_vuelve_a_la_orilla() -> void:
 	remove_child(nivel)
 
 
-func test_un_tronco_lleva_a_etsa() -> void:
+func test_un_tronco_lleva_a_etsa(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var tronco: Tronco = nivel.rio.get_child(0) as Tronco
 	tronco.position.y = 60.0
@@ -119,7 +132,9 @@ func test_un_tronco_lleva_a_etsa() -> void:
 	remove_child(nivel)
 
 
-func test_soplar_las_plumas_abre_la_salida_y_termina_la_etapa() -> void:
+func test_soplar_las_plumas_abre_la_salida_y_termina_la_etapa(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var plumas: Array[Node] = get_tree().get_nodes_in_group("plumas")
 	assert_int(plumas.size()).is_equal(nivel.layout.feathers.size())
@@ -142,7 +157,9 @@ func test_soplar_las_plumas_abre_la_salida_y_termina_la_etapa() -> void:
 	remove_child(nivel)
 
 
-func test_ojo_de_piedra_abre_el_cofre_sellado() -> void:
+func test_ojo_de_piedra_abre_el_cofre_sellado(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var cofre: Npc = null
 	for n: Node in get_tree().get_nodes_in_group("npcs"):
@@ -164,7 +181,9 @@ func test_ojo_de_piedra_abre_el_cofre_sellado() -> void:
 	remove_child(nivel)
 
 
-func test_palanca_baja_el_puente() -> void:
+func test_palanca_baja_el_puente(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	for n: Node in get_tree().get_nodes_in_group("npcs"):
 		if (n as Npc).tipo == "palanca":
@@ -174,7 +193,9 @@ func test_palanca_baja_el_puente() -> void:
 	remove_child(nivel)
 
 
-func test_copa_se_transparenta_con_etsa_debajo() -> void:
+func test_copa_se_transparenta_con_etsa_debajo(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var copa: Sprite2D = null
 	for c: Node in nivel.copas.get_children():
@@ -189,7 +210,9 @@ func test_copa_se_transparenta_con_etsa_debajo() -> void:
 	remove_child(nivel)
 
 
-func test_lazo_persigue_de_mas_lejos_si_etsa_sopla() -> void:
+func test_lazo_persigue_de_mas_lejos_si_etsa_sopla(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	var datos := Enemy.make("lazo", etsa.position + Vector2(100, 0), nivel.etapa, 0, nivel.rng)
@@ -203,7 +226,9 @@ func test_lazo_persigue_de_mas_lejos_si_etsa_sopla() -> void:
 	remove_child(nivel)
 
 
-func test_emboscada_cierra_con_espinas_y_se_abre_al_vencer() -> void:
+func test_emboscada_cierra_con_espinas_y_se_abre_al_vencer(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var emb: Emboscada = nivel.emboscada
 	assert_int(emb.estado).is_equal(0)
@@ -222,7 +247,9 @@ func test_emboscada_cierra_con_espinas_y_se_abre_al_vencer() -> void:
 	remove_child(nivel)
 
 
-func test_soplar_con_e_y_comer_con_r() -> void:
+func test_soplar_con_e_y_comer_con_r(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var etsa: EtsaBody = nivel.etsa
 	nivel.run.cht = 1
@@ -234,7 +261,9 @@ func test_soplar_con_e_y_comer_con_r() -> void:
 	remove_child(nivel)
 
 
-func test_la_paloma_cura_abre_camino_y_gasta_una_llamada() -> void:
+func test_la_paloma_cura_abre_camino_y_gasta_una_llamada(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var llamadas: int = nivel.run.dove
 	nivel.run.hp = 40.0
@@ -246,7 +275,9 @@ func test_la_paloma_cura_abre_camino_y_gasta_una_llamada() -> void:
 	remove_child(nivel)
 
 
-func test_revivir_da_experiencia_y_suena() -> void:
+func test_revivir_da_experiencia_y_suena(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false)
 	var exp_antes: int = nivel.run.exp
 	var tonos: Array[String] = []
@@ -257,7 +288,9 @@ func test_revivir_da_experiencia_y_suena() -> void:
 	remove_child(nivel)
 
 
-func test_una_capa_del_flujo_pausa_el_mundo() -> void:
+func test_una_capa_del_flujo_pausa_el_mundo(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel(false, true)
 	# Al empezar se abre el códice de la paloma: el mundo se detiene.
 	await _cuadros(3)

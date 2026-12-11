@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Recorrido de la escena real (iteración 16): título, Pesadilla, tutorial, La verdad,
 ## 4.1 y campamento, con teclas simuladas y dibujo en el SubViewport.
@@ -11,7 +12,9 @@ func _key(runner: GdUnitSceneRunner, k: Key) -> void:
 	await runner.simulate_frames(3, 20)
 
 
-func test_walkthrough_to_the_camp() -> void:
+func test_walkthrough_to_the_camp(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN)
 	var game: Node = runner.scene()
 	await runner.simulate_frames(5, 20)

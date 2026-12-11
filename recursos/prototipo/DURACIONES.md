@@ -1,3 +1,52 @@
+# Duraciones — ronda 47 (edits50, local, viernes 11 dic 2026, America/Guayaquil)
+
+NO publicado. Tope de Luis: total <= 15:00, mismo modelo que la ronda 46.
+
+## Cambios que afectan al reloj
+- N6 meganivel recortado: 20 → 12 enemigos (4 subregiones × 1 oleada de 3 en vez de 5).
+- N4: abrir la jaula ahora pide F tras vencer al jefe (+~1 s).
+- Créditos: +3 líneas (sonido sintetizado / referencias) → +~0:03 de scroll.
+
+## Medición de bots (tiempo de juego, edits50)
+| Nivel | Bot kb | Bot táctil |
+|---|---|---|
+| N4 mini jefe (jaula con F) | 31,7 s | 27,7 s |
+| N6 meganivel (12 enemigos) | 18,7 s | 31,8 s (completo, 12/12, antes se atascaba en 14/20) |
+| Iwia | 29,7 s (2ª barra a los 14,5 s) | 23,4 s (2ª barra a los 9 s) |
+Nota: parte de la bajada del N6 (101 s → 19–32 s) viene de arreglar al bot (antes perseguía enemigos detrás del muro de tierra).
+
+## Estimación del jugador atento (supuestos míos, banda ±1 min)
+- Fijas 3:13 · N1 1:14 · N2 1:21 · N3 1:20 · mini 0:52 · N5 1:17 · Iwia 2:00 · campamentos 0:33 · r1 0:10 · créditos +0:03 = 12:03.
+- N6: bot 19–32 s × ~3,4 (relación N1 bot→jugador) = 1:04–1:48; con margen por explorar 4 subregiones ≈ **2:15** (antes ~4:30; recorte ≈ 2:15).
+- **Total ≈ 14:20** (banda 13:50–14:50), por debajo de 15:00.
+
+# Duraciones — ronda 46 (edits46–49, local, viernes 11 dic 2026, America/Guayaquil)
+
+NO publicado. Tope de Luis: total <= 15:00, mismo modelo.
+
+## Cambios de estructura
+- 6 niveles + mini jefe pasan a: N1, N2, N3, N4 mini jefe (Emboscado de corteza), reflexión r1 (nueva), N5, N6 meganivel (a2+a3 fusionados).
+- Nueva cinemática r1: 5 líneas, controladas por el jugador. Tipeo a 45 cps + 0,75 s de clic por línea = **0:10** (10,4 s).
+- Campamentos: ahora son 6 salidas de nivel (antes 7). ~0:39 → ~0:33.
+
+## Medición de bots (tiempo de juego real del bot, teclado)
+| Nivel | Bot kb | Bot táctil |
+|---|---|---|
+| N1 | 21,9 s | 21,7 s |
+| N2 | 24,6 s | 25,4 s |
+| N3 | 31,9 s | 25,5 s |
+| N4 mini jefe | 19,2 s | 35,7 s |
+| N5 | 30,3 s | 43,3 s |
+| N6 meganivel | 101,4 s | no terminó (240 s, bot atascado) |
+| Iwia | 26,8 s | 29,1 s |
+
+## Estimación provisional del jugador atento (supuestos míos, banda ±1–2 min)
+- Secciones fijas (título, c1, tutorial, c3, c5, final, créditos): igual que edits45 = 3:13.
+- N1–N5 + mini jefe: rutas nuevas medidas (Dijkstra) parecidas a las anteriores; más enemigos por nivel pero sin guardianes «lazo». Se mantienen los valores anteriores de sus equivalentes: N1 1:14, N2 1:21, N3 1:20, mini 0:52, N5 1:17.
+- N6 meganivel: el bot tardó ~4,6 veces lo que en N1 (101 s vs 22 s) → ~4:30–5:00 para un jugador atento.
+- Iwia 2:00; campamentos ~0:33; reflexión +0:10.
+- **Total provisional ≈ 16:30**, por encima de 15:00. Hace falta recortar (sobre todo el N6) antes de publicar. No se recortó nada todavía.
+
 # Duraciones — edits45 (sábado 5 dic 2026, America/Guayaquil)
 
 Zona horaria: America/Guayaquil (UTC−5).

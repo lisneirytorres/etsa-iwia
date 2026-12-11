@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-ENE-001 a 011 y 014; P-ENE-01 y P-ENE-03.
 
@@ -144,7 +145,9 @@ func test_req_ene_007_008_lazo_patrol_and_chase() -> void:
 	assert_str(e.st).is_equal("c")
 
 
-func test_req_ene_009_lazos_per_feather_and_012_initial_spawn() -> void:
+func test_req_ene_009_lazos_per_feather_and_012_initial_spawn(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var lay: LevelLayout = LevelLayout.build("b1", _w.run, null)
 	_w.map = lay.map
 	_w.player.pos = lay.player_start

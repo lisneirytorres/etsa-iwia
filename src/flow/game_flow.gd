@@ -11,17 +11,17 @@ const PAUSE_OPTIONS: int = 6
 const PAUSE_AVES: int = 5
 const DEAD_INPUT_DELAY: float = 0.5
 const CREDITS_CLICK_DELAY: float = 2.0
-## Pausa de "Próximamente" antes de aceptar teclas, para que el Enter de "Continuar" no la salte.
-const SOON_INPUT_DELAY: float = 1.0
-## Etapas que se pueden jugar y elegir en "Elegir sección" (alcance de la fase 1: hasta la 4.1).
-const SELECTABLE_STAGES: int = 4
-const OPT_PLAY: String = "Jugar"
-const OPT_SELECT: String = "Elegir sección (para el equipo)"
-const OPT_CONTROLS: String = "Controles"
-const OPT_LEGEND: String = "Leyenda e invención"
+# gdlint: disable=class-variable-name
+## Opciones del título (TITLE_TXT): 0 Jugar, 1 Elegir sección (solo depuración),
+## 2 Controles y 3 Leyenda e invención.
+static var OPT_PLAY: String = Texts.TITLE_OPTS[0]
+static var OPT_SELECT: String = Texts.TITLE_OPTS[1]
+static var OPT_CONTROLS: String = Texts.TITLE_OPTS[2]
+static var OPT_LEGEND: String = Texts.TITLE_OPTS[3]
+# gdlint: enable=class-variable-name
 
 var release: bool = false
-## title, select, info, cine, top, camp, soon, credits
+## title, select, info, cine, top, side, camp, credits
 var scene: String = "title"
 var menu_sel: int = 0
 var info_page: int = 0
@@ -115,12 +115,6 @@ func codex(k: String) -> void:
 
 
 func go_stage(i: int) -> void:
-	# La entrega llega hasta la 4.1: lo que sigue muestra "Próximamente" en vez de cargarse.
-	if i >= SELECTABLE_STAGES:
-		scene = "soon"
-		overlay = ""
-		s_t = 0.0
-		return
 	checkpoint = run.snapshot()
 	start_stage(i)
 
@@ -132,10 +126,14 @@ func start_stage(i: int) -> void:
 	overlay = ""
 	codex_q.clear()
 	s_t = 0.0
+	# Paso 6 del tutorial sin comer: al entrar al Nivel 1, Etsa empieza con la vida llena.
+	if st["id"] == "b1" and run.flags.has("tutFull"):
+		run.hp = run.max_hp
+		run.flags.erase("tutFull")
 	if st["k"] != "cine" and st["id"] != "tut" and not codex_later.is_empty():
 		codex_q.append_array(codex_later)
 		codex_later.clear()
-	scene = "cine" if st["k"] == "cine" else "top"
+	scene = "cine" if st["k"] == "cine" else ("side" if st["k"] == "boss" else "top")
 	cinematic = Cinematic.new(st["id"] as String, run, _ev) if scene == "cine" else null
 	stage_started.emit(i)
 
@@ -182,9 +180,6 @@ func update(dt: float, f: InputFrame) -> bool:
 		"credits":
 			if f.enter or f.escape or (f.click and s_t > CREDITS_CLICK_DELAY):
 				_to_title(0)
-		"soon":
-			if s_t >= SOON_INPUT_DELAY and (f.enter or f.escape or f.space or f.click):
-				_to_title(0)
 		"cine":
 			cinematic.step(dt, f)
 			if cinematic.finished:
@@ -196,7 +191,7 @@ func update(dt: float, f: InputFrame) -> bool:
 			var nav: int = -1 if f.menu_up else (1 if f.menu_down else 0)
 			if camp.step(dt, nav, f.confirm, pick, run, player):
 				go_stage(camp.next_stage)
-		"top":
+		"top", "side":
 			return _update_play(f)
 	return false
 
@@ -245,7 +240,7 @@ func _update_select(f: InputFrame) -> void:
 		_to_title(1)
 		return
 	var c: int = menu_sel if (f.enter or f.space) else f.button
-	if c >= 0 and c < SELECTABLE_STAGES:
+	if c >= 0 and c < n:
 		run = preset(c)
 		go_stage(c)
 

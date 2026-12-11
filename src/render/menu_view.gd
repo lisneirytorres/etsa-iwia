@@ -11,7 +11,6 @@ const C_TEXT: Color = Color("#e8dcc0")
 const C_TEXT2: Color = Color("#f4ead8")
 const C_HINT: Color = Color("#a89878")
 const C_SUB: Color = Color("#c9b48c")
-const C_GREY: Color = Color("#6a6258")
 ## SC(0.9, 0.1, 6, 1, false, 1, false) del título.
 const TITLE_SC: Dictionary = {
 	"sat": 0.9, "dark": 0.1, "birds": 6, "huts": 1, "fire": false, "sky": 1, "ruin": false
@@ -46,7 +45,7 @@ static func draw_title(g: Gfx, layer: int, flow: GameFlow, touch: bool) -> Array
 	while i < 250:
 		g.rect(i, 68 + ((i >> 2) % 2), 2, 1, Color("#b5201c") if i % 8 else Color("#ffd21a"))
 		i += 4
-	Sprites.frame_box(g, 78, 76, 164, 62)
+	Sprites.frame_box(g, 78, 76, 164, 62 if flow.title_options().size() == 4 else 49)
 	var opts: Array[String] = flow.title_options()
 	for k: int in opts.size():
 		var sel: bool = k == flow.menu_sel
@@ -64,23 +63,18 @@ static func draw_title(g: Gfx, layer: int, flow: GameFlow, touch: bool) -> Array
 	return btns
 
 
-## drawSelect(). max_playable: índice de la última etapa jugable (las de después se ven en
-## gris, iteración 17); -1 = todas normales.
-static func draw_select(
-	g: Gfx, flow: GameFlow, touch: bool, max_playable: int = -1
-) -> Array[Dictionary]:
+## drawSelect(): las 13 etapas (solo en depuración).
+static func draw_select(g: Gfx, flow: GameFlow, touch: bool) -> Array[Dictionary]:
 	var btns: Array[Dictionary] = []
 	g.rect(0, 0, W, H, Color("#0e0a08"))
 	Sprites.frame_box(g, 4, 2, 312, 176)
-	g.tx("Elegir sección (prueba del equipo)", W / 2.0, 6, C_GOLD, 9, 1)
+	g.tx("Elegir sección", W / 2.0, 6, C_GOLD, 9, 1)
 	for i: int in Stages.LIST.size():
 		var y: int = 20 + i * 11
 		var sel: bool = i == flow.menu_sel
 		if sel:
 			g.rect(10, y - 1, 300, 11, Color(181 / 255.0, 32 / 255.0, 28 / 255.0, 0.4))
 		var col: Color = C_GOLD if sel else C_TEXT
-		if max_playable >= 0 and i > max_playable:
-			col = C_GREY
 		g.tx((Stages.LIST[i] as Dictionary)["n"] as String, 16, y, col, 8, 0)
 		btns.append({"x": 10, "y": y - 1, "w": 300, "h": 11, "id": i})
 	g.tx(
@@ -186,31 +180,6 @@ static func draw_info(g: Gfx, flow: GameFlow, touch: bool) -> void:
 			)
 	g.tx(
 		TextVariant.pick("Enter o Esc: volver", "Toca para volver", touch),
-		W / 2.0,
-		162,
-		C_HINT,
-		8,
-		1
-	)
-
-
-## "Próximamente": la entrega llega hasta la 4.1 y "Continuar" trae aquí en vez de a la 4.2.
-static func draw_soon(g: Gfx, touch: bool) -> void:
-	g.rect(0, 0, W, H, Color("#0e0a08"))
-	Sprites.frame_box(g, 4, 4, 312, 172)
-	g.tx("Próximamente", W / 2.0, 44, C_GOLD, 9, 1)
-	g.tx(
-		(Stages.LIST[GameFlow.SELECTABLE_STAGES] as Dictionary)["n"] as String,
-		W / 2.0,
-		64,
-		C_TEXT2,
-		8,
-		1
-	)
-	g.tx("llegará en la próxima entrega.", W / 2.0, 78, C_TEXT, 8, 1)
-	g.tx("¡Gracias por jugar!", W / 2.0, 104, C_SUB, 8, 1)
-	g.tx(
-		TextVariant.pick("Enter: volver al título", "Toca para volver al título", touch),
 		W / 2.0,
 		162,
 		C_HINT,

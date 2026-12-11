@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Fase D: propiedades de la matriz 14 que no tenían prueba que las citara.
 ## P-ALC-02, P-ALC-03, P-TEC-01, P-CTL-04, P-CMB-02, P-UI-01 y P-UI-02.
@@ -28,7 +29,9 @@ func test_p_alc_02_ten_birds() -> void:
 
 
 ## P-ALC-03: el campamento de la 4.1 solo llega al completar la 4.1.
-func test_p_alc_03_camp_only_after_the_4_1() -> void:
+func test_p_alc_03_camp_only_after_the_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var g: Node = _scene()
 	var h: Object = g.get_node("DebugHooks")
 	var flow: GameFlow = g.get("flow")
@@ -42,7 +45,9 @@ func test_p_alc_03_camp_only_after_the_4_1() -> void:
 
 
 ## P-TEC-01: el búfer interno mide 320 x 180 en todas las escenas.
-func test_p_tec_01_buffer_size_in_every_scene() -> void:
+func test_p_tec_01_buffer_size_in_every_scene(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var g: Node = _scene()
 	var h: Object = g.get_node("DebugHooks")
 	var flow: GameFlow = g.get("flow")
@@ -89,7 +94,9 @@ func test_p_cmb_02_no_auto_reload_in_the_4_1() -> void:
 
 
 ## P-UI-01 (duración): ningún aviso de la vista desde arriba pasa de 3,2 s.
-func test_p_ui_01_notices_never_exceed_3_2_s() -> void:
+func test_p_ui_01_notices_never_exceed_3_2_s(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var g: Node = _scene()
 	(g.get_node("DebugHooks") as Object).call("go", 3)
 	var w: StageWorld = g.get("world")

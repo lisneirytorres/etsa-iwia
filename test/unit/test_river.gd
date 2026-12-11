@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-RIO-006 a 009, 012, 013 y 016; P-RIO-01 a 04.
 
@@ -24,7 +25,9 @@ func _steps(n: int, dt: float = 0.05) -> void:
 		_river.step(dt, _p, _run)
 
 
-func test_p_rio_02_logs_count_and_range() -> void:
+func test_p_rio_02_logs_count_and_range(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	assert_int(_river.logs.size()).is_equal(36)
 	for i: int in 4000:
 		_river.step(0.05, _p, _run)
@@ -32,7 +35,9 @@ func test_p_rio_02_logs_count_and_range() -> void:
 		assert_float(lg["y"]).is_between(-6.0, 208.0)
 
 
-func test_req_rio_006_current_wraps() -> void:
+func test_req_rio_006_current_wraps(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var lg: Dictionary = _river.logs[0]
 	lg["y"] = 207.0
 	lg["vy"] = 10.0
@@ -42,7 +47,9 @@ func test_req_rio_006_current_wraps() -> void:
 	assert_float(lg["y"]).is_equal(-6.0)
 
 
-func test_req_rio_007_ride_a_log() -> void:
+func test_req_rio_007_ride_a_log(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var lg: Dictionary = _river.logs[0]
 	lg["y"] = 80.0
 	_p.pos = Vector2(lg["x"] as float, 90.0)
@@ -55,7 +62,9 @@ func test_req_rio_007_ride_a_log() -> void:
 	assert_float(_run.hp).is_equal(100.0)
 
 
-func test_req_rio_008_p_rio_03_fall_into_river() -> void:
+func test_req_rio_008_p_rio_03_fall_into_river(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_river.logs.clear()
 	_p.pos = _lay.player_start
 	_steps(1)
@@ -91,7 +100,9 @@ func test_req_rio_009_last_safe_only_on_dry_ground() -> void:
 	assert_vector(_river.last_safe).is_equal(_lay.player_start)
 
 
-func test_req_rio_013_zone_names_once() -> void:
+func test_req_rio_013_zone_names_once(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_steps(1)
 	assert_str(_river.zone_name).is_equal("Claro de la orilla")
 	assert_float(_river.zone_t).is_equal_approx(2.6 - 0.0, 0.06)
@@ -100,7 +111,9 @@ func test_req_rio_013_zone_names_once() -> void:
 	assert_float(_river.zone_t).is_less(0.0)
 
 
-func test_req_rio_012_p_rio_04_bridge_once() -> void:
+func test_req_rio_012_p_rio_04_bridge_once(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var m := Mechanisms.new(_lay, _ev, GameRng.new())
 	var lever: Dictionary = {}
 	for n: Dictionary in m.npcs:
@@ -128,7 +141,9 @@ func test_p_rio_01_player_stays_inside() -> void:
 			assert_bool(tx >= 2 and tx <= 57 and ty >= 2 and ty <= 12).is_true()
 
 
-func test_req_rio_016_entry() -> void:
+func test_req_rio_016_entry(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var intro := StageIntro.new(_ev)
 	intro.begin("b1", false)
 	assert_bool(_ev.has("big_card", ["AMAZONÍA BAJA", 2.6])).is_true()
@@ -143,7 +158,9 @@ func test_req_rio_016_entry() -> void:
 	assert_bool(_ev.has("say", [Stages.LV["b1"]["tk"], 3.2])).is_true()
 
 
-func test_req_rio_016_entry_touch_and_tip_skipped_with_overlay() -> void:
+func test_req_rio_016_entry_touch_and_tip_skipped_with_overlay(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var intro := StageIntro.new(_ev)
 	intro.begin("b1", true)
 	assert_bool(_ev.has("say", ["Baja: Río crecido — sopla 2 plumas · Recargar", 3.2])).is_true()

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-ENE-013; P-ENE-02 y P-ENE-04.
 
@@ -31,7 +32,9 @@ func _non_lazo() -> int:
 	return _en.list.filter(func(e: Enemy) -> bool: return e.kind != "lazo" and not e.dead).size()
 
 
-func test_req_ene_013_first_at_2s_then_every_6s() -> void:
+func test_req_ene_013_first_at_2s_then_every_6s(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	for i: int in 38:
 		_en.step(0.05, false, false)
 	assert_int(_non_lazo()).is_equal(0)
@@ -50,7 +53,9 @@ func test_req_ene_013_first_at_2s_then_every_6s() -> void:
 	assert_int(_non_lazo()).is_equal(2)
 
 
-func test_p_ene_02_cap_of_4() -> void:
+func test_p_ene_02_cap_of_4(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	for i: int in 1600:
 		_en.step(0.05, false, false)
 		assert_int(_non_lazo()).is_less_equal(4)

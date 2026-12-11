@@ -1,0 +1,33 @@
+{
+ "_fuente": "recursos/prototipo/fuente/etsa_iwia.tsx sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280",
+ "LIST": [
+  {
+   "id": "poison",
+   "c": 4
+  },
+  {
+   "id": "ammo",
+   "c": 3
+  },
+  {
+   "id": "shield",
+   "c": 3
+  },
+  {
+   "id": "hp",
+   "c": 4
+  },
+  {
+   "id": "bleed",
+   "c": 3
+  },
+  {
+   "id": "burn",
+   "c": 4
+  },
+  {
+   "id": "dmg",
+   "c": 5
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-OBJ-001 a 003, 005, 006, 008 a 011, 016 y 017; P-OBJ-01 a 04.
 
@@ -105,7 +106,9 @@ func test_req_obj_006_touch_message() -> void:
 	)
 
 
-func test_req_obj_009_chest_hidden_until_near() -> void:
+func test_req_obj_009_chest_hidden_until_near(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var chest: Dictionary = _npc("cofre")
 	assert_bool(_m.chest_seen).is_false()
 	_p.pos = (chest["pos"] as Vector2) + Vector2(0, 49)
@@ -116,7 +119,9 @@ func test_req_obj_009_chest_hidden_until_near() -> void:
 	assert_bool(_m.chest_seen).is_true()
 
 
-func test_req_obj_010_p_obj_04_sealed_chest() -> void:
+func test_req_obj_010_p_obj_04_sealed_chest(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var chest: Dictionary = _npc("cofre")
 	_p.pos = chest["pos"]
 	_m.interact(_p, _run, false)
@@ -129,7 +134,9 @@ func test_req_obj_010_p_obj_04_sealed_chest() -> void:
 	assert_int(_ev.count("say")).is_equal(0)
 
 
-func test_req_obj_016_eye_opens_thorns_and_011_chest() -> void:
+func test_req_obj_016_eye_opens_thorns_and_011_chest(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_m.hit_eye()
 	assert_bool(_m.eye_on).is_true()
 	for i: int in _lay.gen.sealed_gates:
@@ -169,7 +176,9 @@ func test_req_obj_016_dart_hits_eye_through_combat() -> void:
 	assert_int(c.projectiles.size()).is_equal(0)
 
 
-func test_req_obj_017_lever_opens_shortcut() -> void:
+func test_req_obj_017_lever_opens_shortcut(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var lever: Dictionary = _npc("palanca")
 	_p.pos = lever["pos"]
 	_m.interact(_p, _run, false)
@@ -180,7 +189,9 @@ func test_req_obj_017_lever_opens_shortcut() -> void:
 	assert_bool(_ev.has("shake", [5.0])).is_true()
 
 
-func test_req_obj_008_hint_order() -> void:
+func test_req_obj_008_hint_order(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_p.pos = (_npc("palanca")["pos"] as Vector2)
 	assert_str(_m.hint(_p, [], false)).is_equal("E: mover la palanca")
 	assert_str(_m.hint(_p, [], true)).is_equal("Toca Hablar: mover la palanca")

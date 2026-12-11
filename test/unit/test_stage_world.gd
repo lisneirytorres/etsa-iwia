@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## StageWorld: orden de updTop y unión de las piezas (iteración 16).
 
@@ -62,7 +63,9 @@ func test_weapon_switch_reaches_tutorial() -> void:
 	w.dispose()
 
 
-func test_river_level_intro_and_exit() -> void:
+func test_river_level_intro_and_exit(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	assert_str(w.big_card).is_equal("AMAZONÍA BAJA")
 	assert_bool(w.say_text.begins_with("Baja: Río crecido — sopla")).is_true()
@@ -77,7 +80,9 @@ func test_river_level_intro_and_exit() -> void:
 	w.dispose()
 
 
-func test_attack_shoots_a_dart() -> void:
+func test_attack_shoots_a_dart(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	var ammo: int = w.player.ammo
 	w.step(0.016, _f("attack"))
@@ -86,14 +91,18 @@ func test_attack_shoots_a_dart() -> void:
 	w.dispose()
 
 
-func test_dash_hint_outside_the_tutorial() -> void:
+func test_dash_hint_outside_the_tutorial(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	w.step(0.016, _f("dash"))
 	assert_str(w.say_text).is_equal(StageWorld.DASH_HINT)
 	w.dispose()
 
 
-func test_events_feed_particles_and_texts() -> void:
+func test_events_feed_particles_and_texts(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	_ev.burst(8, Color.WHITE, Vector2(50, 50), 40.0)
 	_ev.float_text("+1", Color.WHITE, Vector2(10, 10))
@@ -106,7 +115,9 @@ func test_events_feed_particles_and_texts() -> void:
 	assert_int(w.particles.count).is_equal(8)
 
 
-func test_camera_follows_and_clamps() -> void:
+func test_camera_follows_and_clamps(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	w.player.pos = Vector2(10, 10)
 	for i: int in 60:

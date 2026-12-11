@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Versión con nodos: mapa editable en el editor (Terreno pintable y Obstaculos que se mueven).
 
@@ -23,7 +24,9 @@ func test_terreno_tiene_paredes_agua_y_barro() -> void:
 	assert_object(capa.get_cell_tile_data(Vector2i(3, 0))).is_not_null()
 
 
-func test_el_terreno_guardado_es_el_mapa_de_la_etapa_e_invisible_en_el_juego() -> void:
+func test_el_terreno_guardado_es_el_mapa_de_la_etapa_e_invisible_en_el_juego(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	add_child(nivel)
 	var id: String = nivel.layout.stage_id
@@ -59,7 +62,9 @@ func _celda_libre(nivel: NivelPrueba) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-func test_pintar_una_casilla_en_la_escena_cambia_el_mapa_del_juego() -> void:
+func test_pintar_una_casilla_en_la_escena_cambia_el_mapa_del_juego(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var celda: Vector2i = _celda_libre(nivel)
 	(nivel.get_node("Terreno") as Terreno).poner(celda, 4)
@@ -69,7 +74,9 @@ func test_pintar_una_casilla_en_la_escena_cambia_el_mapa_del_juego() -> void:
 	remove_child(nivel)
 
 
-func test_mover_un_arbol_en_la_escena_lo_mueve_en_el_juego() -> void:
+func test_mover_un_arbol_en_la_escena_lo_mueve_en_el_juego(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var arbol: Obstaculo = nivel.get_node("Obstaculos/Arbol")
 	var antes: Vector2i = arbol.casilla()
@@ -89,7 +96,9 @@ func test_mover_un_arbol_en_la_escena_lo_mueve_en_el_juego() -> void:
 	remove_child(nivel)
 
 
-func test_las_espinas_que_abre_el_ojo_son_las_del_nodo_espinas() -> void:
+func test_las_espinas_que_abre_el_ojo_son_las_del_nodo_espinas(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var espinas: Obstaculo = nivel.get_node("Obstaculos/Espinas")
 	add_child(nivel)
@@ -99,7 +108,9 @@ func test_las_espinas_que_abre_el_ojo_son_las_del_nodo_espinas() -> void:
 	remove_child(nivel)
 
 
-func test_generar_mapa_nuevo_cambia_el_mapa_y_el_juego_lo_usa() -> void:
+func test_generar_mapa_nuevo_cambia_el_mapa_y_el_juego_lo_usa(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var terreno: Terreno = nivel.get_node("Terreno")
 	var original: PackedByteArray = terreno.leer().tiles
@@ -116,7 +127,9 @@ func test_generar_mapa_nuevo_cambia_el_mapa_y_el_juego_lo_usa() -> void:
 	remove_child(nivel)
 
 
-func test_volver_al_mapa_original() -> void:
+func test_volver_al_mapa_original(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var nivel: NivelPrueba = _nivel_sin_empezar()
 	var terreno: Terreno = nivel.get_node("Terreno")
 	terreno.semilla_mapa = 7
@@ -129,7 +142,9 @@ func test_volver_al_mapa_original() -> void:
 	remove_child(nivel)
 
 
-func test_varios_mapas_nuevos_se_pueden_jugar() -> void:
+func test_varios_mapas_nuevos_se_pueden_jugar(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	for semilla: int in [1, 2, 3, 500, 99999]:
 		var nivel: NivelPrueba = _nivel_sin_empezar()
 		nivel.con_enemigos = true

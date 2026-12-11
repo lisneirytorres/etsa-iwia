@@ -31,9 +31,13 @@ func _init(ev: GameEvents) -> void:
 func open(stage_index: int, run: RunState) -> bool:
 	var st: Dictionary = Stages.LIST[stage_index]
 	new_birds.clear()
+	# Las aves ganadas a mitad de la etapa (el ermitaño al revivirlo) traen la marca mg_<ave>.
 	for sp: String in st.get("sp", []) as Array:
-		if not run.has_bird(sp):
+		if not run.has_bird(sp) or run.flags.has("mg_" + sp):
 			new_birds.append(sp)
+	for f: String in run.flags.duplicate():
+		if f.begins_with("mg_"):
+			run.flags.erase(f)
 	for sp: String in new_birds:
 		run.grant_bird(sp)
 	thanks(_ev, new_birds)

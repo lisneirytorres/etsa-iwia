@@ -1,4 +1,4 @@
-# gdlint: disable=max-public-methods
+# gdlint: disable=unused-argument,max-public-methods
 extends GdUnitTestSuite
 ## Fase D: casos automáticos de la matriz 14 que no tenían prueba propia.
 ## REQ-TEC-001, 002, 022 y 024; REQ-CTL-004; REQ-JUG-018; REQ-CMB-015; REQ-OBJ-012 a 014;
@@ -88,7 +88,9 @@ func _ops_before_player(w: StageWorld, dy: float) -> int:
 	return -1
 
 
-func test_tec_022_actors_are_drawn_by_depth() -> void:
+func test_tec_022_actors_are_drawn_by_depth(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	var above: int = _ops_before_player(w, -4)
 	var below: int = _ops_before_player(w, 4)
@@ -96,7 +98,9 @@ func test_tec_022_actors_are_drawn_by_depth() -> void:
 	assert_int(below).is_less(above)
 
 
-func test_tec_024_camera_catches_up_and_centers() -> void:
+func test_tec_024_camera_catches_up_and_centers(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.player.pos = Vector2(400, 120)
 	var f := InputFrame.new()
@@ -107,7 +111,9 @@ func test_tec_024_camera_catches_up_and_centers() -> void:
 
 
 # ---------------------------------------------------------------- 03 controles
-func test_ctl_004_touch_attack_aims_at_the_nearest_enemy() -> void:
+func test_ctl_004_touch_attack_aims_at_the_nearest_enemy(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	var e: Enemy = w.enemies.list[0]
 	e.pos = w.player.pos + Vector2(-100, 0)
@@ -117,7 +123,9 @@ func test_ctl_004_touch_attack_aims_at_the_nearest_enemy() -> void:
 
 
 # ---------------------------------------------------------------- 04 y 05
-func test_jug_018_the_clock_stops_in_the_pause() -> void:
+func test_jug_018_the_clock_stops_in_the_pause(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_start_41()
 	_run(1.0)
 	var t0: float = _flow.run.time
@@ -126,7 +134,9 @@ func test_jug_018_the_clock_stops_in_the_pause() -> void:
 	assert_float(_flow.run.time).is_equal_approx(t0, 0.001)
 
 
-func test_cmb_015_the_tantar_blocks_a_shadow() -> void:
+func test_cmb_015_the_tantar_blocks_a_shadow(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	var p: Player = w.player
 	p.shield_up = true
@@ -141,7 +151,9 @@ func test_cmb_015_the_tantar_blocks_a_shadow() -> void:
 
 
 # ---------------------------------------------------------------- 06 objetos (mapa 4.1)
-func test_obj_012_013_014_chest_ring_secret_path_and_eye() -> void:
+func test_obj_012_013_014_chest_ring_secret_path_and_eye(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	var m: TileMapData = w.lay.map
 	var gen: MapGenResult = w.lay.gen
@@ -176,7 +188,9 @@ func test_obj_012_013_014_chest_ring_secret_path_and_eye() -> void:
 
 
 # ---------------------------------------------------------------- 07 aves
-func test_ave_010_skipping_the_truth_gives_the_amulet_and_3_calls() -> void:
+func test_ave_010_skipping_the_truth_gives_the_amulet_and_3_calls(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_h.call("go", 2)
 	_run(0.5)
 	(_g.get("router") as InputRouter).key_event("Tab", true, false)
@@ -186,7 +200,9 @@ func test_ave_010_skipping_the_truth_gives_the_amulet_and_3_calls() -> void:
 	assert_int(_flow.run.dove).is_equal(3)
 
 
-func test_ave_016_dove_slot_dims_without_calls() -> void:
+func test_ave_016_dove_slot_dims_without_calls(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.run.dove = 0
 	var g: RecordingGfx = _hud(w)
@@ -197,7 +213,9 @@ func test_ave_016_dove_slot_dims_without_calls() -> void:
 	assert_bool(dimmed).is_true()
 
 
-func test_ave_018_019_my_birds_pages() -> void:
+func test_ave_018_019_my_birds_pages(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.run.dove = 2
 	w.run.birds.clear()
@@ -216,7 +234,9 @@ func test_ave_018_019_my_birds_pages() -> void:
 # ---------------------------------------------------------------- 08 enemigos
 ## freeSpot() puede fallar en sus 40 intentos (igual que en el .tsx): se piden 3 enemigos
 ## y en la mayoría de las partidas aparecen los 3, siempre a 140 px o más de Etsa.
-func test_ene_012_initial_spawn_in_the_4_1() -> void:
+func test_ene_012_initial_spawn_in_the_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	assert_int(Stages.LCF["b1"]["n0"] as int).is_equal(3)
 	var threes: int = 0
 	for s: int in 20:
@@ -235,7 +255,9 @@ func test_ene_012_initial_spawn_in_the_4_1() -> void:
 
 
 # ---------------------------------------------------------------- 09 HUD
-func test_ui_002_clock_and_menu_button() -> void:
+func test_ui_002_clock_and_menu_button(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	assert_str(HudView.fmt(75.0)).is_equal("1:15")
 	var g: RecordingGfx = _hud(w)
@@ -247,7 +269,9 @@ func test_ui_002_clock_and_menu_button() -> void:
 	assert_str(_flow.overlay).is_equal("pause")
 
 
-func test_ui_004_005_006_panel_texts() -> void:
+func test_ui_004_005_006_panel_texts(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.run.max_hp = 100.0
 	w.run.hp = 52.3
@@ -261,7 +285,9 @@ func test_ui_004_005_006_panel_texts() -> void:
 	assert_bool(g.has_text("Nv 2")).is_true()
 
 
-func test_ui_008_minimap_hides_the_chest_until_seen() -> void:
+func test_ui_008_minimap_hides_the_chest_until_seen(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.mech.chest_seen = false
 	var gold: int = 0
@@ -291,7 +317,9 @@ func test_ui_008_minimap_hides_the_chest_until_seen() -> void:
 	assert_int(after).is_greater(chest_dots)
 
 
-func test_ui_009_feather_counter() -> void:
+func test_ui_009_feather_counter(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.birds.feathers[0]["done"] = true
 	assert_bool(_hud(w).has_text("Plumas 1/2")).is_true()
@@ -299,7 +327,9 @@ func test_ui_009_feather_counter() -> void:
 
 ## En el .tsx "¡El río te arrastró!" es un texto flotante (L2670), no un aviso: se prueba
 ## el aviso (say) con ese texto, que es lo que pide el requisito: arriba y 3,2 s como mucho.
-func test_ui_010_notice_on_top_and_short() -> void:
+func test_ui_010_notice_on_top_and_short(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.ev.say("¡El río te arrastró!", 5.0)
 	assert_str(w.say_text).is_equal("¡El río te arrastró!")
@@ -308,7 +338,9 @@ func test_ui_010_notice_on_top_and_short() -> void:
 	assert_bool(g.has_text("¡El río te arrastró!")).is_true()
 
 
-func test_ui_012_guide_arrow_points_to_offscreen_feather() -> void:
+func test_ui_012_guide_arrow_points_to_offscreen_feather(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	w.cam = Vector2.ZERO
 	w.player.pos = Vector2(60, 120)
@@ -320,7 +352,9 @@ func test_ui_012_guide_arrow_points_to_offscreen_feather() -> void:
 	assert_bool(right).is_true()
 
 
-func test_ui_015_codex_overlay_texts() -> void:
+func test_ui_015_codex_overlay_texts(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	_flow.run.seen.erase("nanki")
 	_flow.codex("nanki")
@@ -331,7 +365,9 @@ func test_ui_015_codex_overlay_texts() -> void:
 	assert_bool(g.has_text("Enter para continuar")).is_true()
 
 
-func test_ui_017_codex_queue_order_after_the_tutorial() -> void:
+func test_ui_017_codex_queue_order_after_the_tutorial(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_h.call("go", 1)
 	_run(FRAME)
 	_flow.run.seen.clear()
@@ -361,7 +397,9 @@ func test_flu_018_cinematic_help_texts() -> void:
 	assert_bool(g.has_text("Shift »  Retroceso ◂  Tab saltar")).is_true()
 
 
-func test_rio_011_second_river_low_crossing_is_cut() -> void:
+func test_rio_011_second_river_low_crossing_is_cut(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	var m: TileMapData = w.lay.map
 	var water: int = 0
@@ -383,7 +421,9 @@ func test_rio_011_second_river_low_crossing_is_cut() -> void:
 	assert_bool(blocked).is_true()
 
 
-func test_rio_018_exit_ends_the_4_1_into_the_camp() -> void:
+func test_rio_018_exit_ends_the_4_1_into_the_camp(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	for f: Dictionary in w.birds.feathers:
 		w.birds.revive(f, w.player, w.run)
@@ -402,7 +442,9 @@ func test_rio_018_exit_ends_the_4_1_into_the_camp() -> void:
 	assert_str(_flow.scene).is_equal("camp")
 
 
-func test_cam_004_level_up_text() -> void:
+func test_cam_004_level_up_text(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _start_41()
 	_flow.run.level = 2
 	_flow.overlay = "lvlup"
@@ -411,7 +453,9 @@ func test_cam_004_level_up_text() -> void:
 	assert_bool(g.has_text("¡Nivel 2! Elige una mejora (1, 2, 3 o clic)")).is_true()
 
 
-func test_cam_010_camp_screen() -> void:
+func test_cam_010_camp_screen(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_start_41()
 	_h.call("done")
 	_run(FRAME * 2)

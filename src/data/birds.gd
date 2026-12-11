@@ -1,11 +1,15 @@
-# gdlint: disable=max-line-length,max-file-lines
+# gdlint: disable=max-line-length,max-file-lines,class-variable-name
 class_name Birds
 extends RefCounted
 ## Aves: orden (SPL), nombres, nombres científicos y dones (AB) y colores (BC).
+## Los valores se leen de res://data/aves.json (contenido editable, REQ-TEC-041);
+## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).
 ## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
-## (sha256 36366bc705ee219b0badca462d7f023d082d384cab9f5ab486e555a9197b66b9). No editar a mano.
+## (sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280). No editar a mano.
 
-const SPL: Array = [
+const ARCHIVO: String = "aves"
+
+const DEF_SPL: Array = [
 	"guacamayo",
 	"mirlo",
 	"vencejo",
@@ -17,10 +21,10 @@ const SPL: Array = [
 	"hoacin"
 ]
 
-const AB: Dictionary = {
+const DEF_AB: Dictionary = {
 	"guacamayo":
 	{
-		# gdlint: disable=max-line-length,max-file-lines
+		## Los valores se leen de res://data/aves.json (contenido editable, REQ-TEC-041);
 		"n": "Guacamayo azul y amarillo",
 		"sci": "Ara ararauna",
 		"a": "Escudo de plumas",
@@ -28,6 +32,7 @@ const AB: Dictionary = {
 	},
 	"mirlo":
 	{
+		## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).
 		"n": "Mirlo piconegro",
 		"sci": "Turdus ignobilis",
 		"a": "Defensa",
@@ -35,6 +40,7 @@ const AB: Dictionary = {
 	},
 	"vencejo":
 	{
+		## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
 		"n": "Vencejo de morete",
 		"sci": "Tachornis squamata",
 		"a": "Velocidad",
@@ -42,7 +48,7 @@ const AB: Dictionary = {
 	},
 	"ermitano":
 	{
-		## Aves: orden (SPL), nombres, nombres científicos y dones (AB) y colores (BC).
+		## (sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280). No editar a mano.
 		"n": "Ermitaño piquigrande",
 		"sci": "Phaethornis malaris",
 		"a": "Dash",
@@ -50,15 +56,13 @@ const AB: Dictionary = {
 	},
 	"carpintero":
 	{
-		## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
 		"n": "Carpintero crestirrojo",
 		"sci": "Campephilus melanoleucos",
 		"a": "Velocidad de ataque",
-		"d": "Atacas y recargas más rápido"
+		"d": "Atacas más rápido"
 	},
 	"halcon":
 	{
-		## (sha256 36366bc705ee219b0badca462d7f023d082d384cab9f5ab486e555a9197b66b9). No editar a mano.
 		"n": "Halcón cazamurciélagos",
 		"sci": "Falco rufigularis",
 		"a": "Ave cazadora",
@@ -87,7 +91,7 @@ const AB: Dictionary = {
 	}
 }
 
-const BC: Dictionary = {
+const DEF_BC: Dictionary = {
 	"guacamayo": ["#2a6ad8", "#1d4fb0", "#ffc21a"],
 	"mirlo": ["#7a5a3a", "#5a4028", "#a8865e"],
 	"vencejo": ["#4a423c", "#2e2824", "#8a8078"],
@@ -101,3 +105,9 @@ const BC: Dictionary = {
 	"paloma": ["#e8e8ee", "#b8bcc8", "#e07a8a"],
 	"garza": ["#f0f0f0", "#c8d0d8", "#e8b020"]
 }
+
+static var SPL: Array = Datos.valor(ARCHIVO, "SPL", DEF_SPL)
+
+static var AB: Dictionary = Datos.valor(ARCHIVO, "AB", DEF_AB)
+
+static var BC: Dictionary = Datos.valor(ARCHIVO, "BC", DEF_BC)

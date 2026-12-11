@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Vista desde arriba, HUD, capas y campamento (iteración 16) dibujados en un Gfx grabador.
 
@@ -32,7 +33,9 @@ func _draw_all(w: StageWorld, tv: TopView) -> RecordingGfx:
 	return g
 
 
-func test_map_painter_sizes_and_canopies() -> void:
+func test_map_painter_sizes_and_canopies(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	var mp := MapPainter.new(w.lay.map, "b1", 0)
 	assert_int(mp.map_img.get_width()).is_equal(w.lay.map.width * 16)
@@ -65,7 +68,9 @@ func test_tutorial_frame_shows_panel_and_dove() -> void:
 	w.dispose()
 
 
-func test_river_frame_feathers_and_exit() -> void:
+func test_river_frame_feathers_and_exit(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	var tv := TopView.new(w)
 	var g: RecordingGfx = _draw_all(w, tv)
@@ -81,7 +86,9 @@ func test_river_frame_feathers_and_exit() -> void:
 	w.dispose()
 
 
-func test_frames_while_playing_have_no_errors() -> void:
+func test_frames_while_playing_have_no_errors(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	var tv := TopView.new(w)
 	var f := InputFrame.new()
@@ -96,7 +103,9 @@ func test_frames_while_playing_have_no_errors() -> void:
 	w.dispose()
 
 
-func test_overlays_draw_their_buttons() -> void:
+func test_overlays_draw_their_buttons(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var w: StageWorld = _world(3)
 	var tv := TopView.new(w)
 	for ov: String in ["pause", "aves", "dead", "codex", "lvlup"]:

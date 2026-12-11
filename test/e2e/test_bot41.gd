@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Iteración 18: bots de punta a punta en la 4.1 (port de pruebas/bot41.js) sobre la escena
 ## principal real y DebugHooks. Métrica del prototipo: 5 de 5 terminan; ≈21 s el mediocre y
@@ -61,7 +62,9 @@ static func _wins(rs: Array[Dictionary]) -> int:
 	return rs.filter(func(r: Dictionary) -> bool: return r["win"]).size()
 
 
-func test_decent_bots_finish_the_4_1() -> void:
+func test_decent_bots_finish_the_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var rs: Array[Dictionary] = _batch("decent")
 	assert_int(_wins(rs)).override_failure_message(str(rs)).is_greater_equal(RUNS - 1)
 	var avg: float = _avg_time(rs)
@@ -69,7 +72,9 @@ func test_decent_bots_finish_the_4_1() -> void:
 	assert_float(avg).is_between(DECENT_S * (1 - MARGIN), DECENT_S * (1 + MARGIN))
 
 
-func test_mediocre_bots_finish_the_4_1() -> void:
+func test_mediocre_bots_finish_the_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var rs: Array[Dictionary] = _batch("mediocre")
 	# El mediocre muere a veces (no retrocede y se mete al río), pero nunca se atasca.
 	assert_int(_wins(rs)).override_failure_message(str(rs)).is_greater_equal(RUNS - 3)

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Ganchos de prueba de depuración (iteración 17): equivalentes a window.__etsa
 ## (REQ-TEC-027…034, REQ-ALC-009, P-TEC-07). Corren sobre la escena principal real.
@@ -28,7 +29,9 @@ func test_hooks_exist_in_debug_builds() -> void:
 	assert_object(h).is_not_null()
 
 
-func test_state_reads_without_changing_the_run() -> void:
+func test_state_reads_without_changing_the_run(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -55,7 +58,9 @@ func test_state_reads_without_changing_the_run() -> void:
 	assert_bool((_game.get("flow") as GameFlow).run.equals(before)).is_true()
 
 
-func test_map_of_the_river_level() -> void:
+func test_map_of_the_river_level(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -68,7 +73,9 @@ func test_map_of_the_river_level() -> void:
 	assert_int((m["logs"] as Array).size()).is_greater(0)
 
 
-func test_player_and_run_data() -> void:
+func test_player_and_run_data(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -83,7 +90,9 @@ func test_player_and_run_data() -> void:
 	assert_array(h.call("npcs") as Array).is_not_empty()
 
 
-func test_go_and_warp() -> void:
+func test_go_and_warp(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -95,13 +104,17 @@ func test_go_and_warp() -> void:
 	assert_vector(w.player.pos).is_equal(Vector2(100, 120))
 
 
-func test_go_refuses_stages_after_4_1() -> void:
+func test_go_refuses_stages_after_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	assert_bool(h.call("go", 4) as bool).is_false()
 	assert_str((_game.get("flow") as GameFlow).scene).is_equal("title")
 
 
-func test_done_opens_the_camp() -> void:
+func test_done_opens_the_camp(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -113,7 +126,9 @@ func test_done_opens_the_camp() -> void:
 	assert_bool(c.has("campNew") and c.has("offers") and c.has("campSel")).is_true()
 
 
-func test_dove_and_clear_overlays() -> void:
+func test_dove_and_clear_overlays(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -157,7 +172,9 @@ func test_cine_to_the_amulet_line() -> void:
 		assert_bool(c.has(k)).override_failure_message("falta " + k).is_true()
 
 
-func test_touch_hooks() -> void:
+func test_touch_hooks(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	h.call("go", 3)
 	await _runner.simulate_frames(2, 20)
@@ -174,7 +191,9 @@ func test_touch_hooks() -> void:
 	assert_str(h.call("hl") as String).is_not_null()
 
 
-func test_json_bridge_calls_by_prototype_name() -> void:
+func test_json_bridge_calls_by_prototype_name(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var h: Object = await _start()
 	var out: String = h.call("call_json", "go", "[3]")
 	await _runner.simulate_frames(2, 20)

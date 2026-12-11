@@ -28,7 +28,7 @@ func test_req_cam_007_008_arrival() -> void:
 	_run.hp = 90.0
 	var skip: bool = _camp.open(B1_INDEX, _run)
 	assert_bool(skip).is_false()
-	assert_array(_camp.new_birds).contains_exactly(["guacamayo", "mirlo"])
+	assert_array(_camp.new_birds).contains_exactly(["mirlo", "guacamayo"])
 	assert_bool(_run.has_bird("guacamayo") and _run.has_bird("mirlo")).is_true()
 	assert_float(_run.hp).is_equal(100.0)
 	assert_int(_camp.next_stage).is_equal(4)
@@ -38,8 +38,8 @@ func test_req_cam_007_008_arrival() -> void:
 			(Tuning.PEN[n] as float) * 2.0, 0.3, "triangle", 0.035, 0.0, 0.1 + i * 0.14
 		]
 		assert_bool(_ev.has("tone", args)).is_true()
-	assert_bool(_ev.has("tone", [900.0, 0.18, "sawtooth", 0.02, -400.0, 0.75])).is_true()
-	assert_bool(_ev.has("tone", [1600.0, 0.1, "sine", 0.03, 300.0, 1.5])).is_true()
+	assert_bool(_ev.has("tone", [1600.0, 0.1, "sine", 0.03, 300.0, 0.75])).is_true()
+	assert_bool(_ev.has("tone", [900.0, 0.18, "sawtooth", 0.02, -400.0, 1.25])).is_true()
 
 
 func test_req_cam_007_heal_40_percent() -> void:
@@ -54,7 +54,7 @@ func test_req_cam_009_offers() -> void:
 	assert_str(_camp.offers[0]["id"]).is_equal("hp")
 	assert_str(_camp.offers[1]["id"]).is_equal("poison")
 	assert_str(_camp.row_text(0)).is_equal("Vida +20 — 4 chontaduros")
-	assert_str(_camp.row_text(2)).is_equal("Continuar ▸ 4.2 Baja: La cueva")
+	assert_str(_camp.row_text(2)).is_equal("Continuar ▸ Amazonía Baja · Nivel 2")
 
 
 func test_req_cam_013_initial_selection() -> void:
@@ -128,3 +128,12 @@ func test_req_cam_011_thanks_lines() -> void:
 	_run.cht = 4
 	_camp.open(B1_INDEX, _run)
 	assert_str(_camp.thanks_title()).is_equal("Tus aves y sus dones siguen contigo.")
+
+
+## Un ave ganada a mitad del nivel (flag mg_<ave>) también se celebra en el campamento.
+func test_req_ave_mid_stage_bird_is_celebrated() -> void:
+	_run.grant_bird("mirlo")
+	_run.flags.append("mg_mirlo")
+	_camp.open(B1_INDEX, _run)
+	assert_array(_camp.new_birds).contains_exactly(["mirlo", "guacamayo"])
+	assert_bool(_run.flags.has("mg_mirlo")).is_false()

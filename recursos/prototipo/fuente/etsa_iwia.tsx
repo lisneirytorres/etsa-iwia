@@ -7,6 +7,10 @@ import { useEffect, useRef, useGrokTheme } from "grok/canvas";
 // Escenas: title / select / info / cine / top (vista desde arriba) / side (Iwia lateral) / camp / credits
 // =====================================================================
 
+// Cantidad de enemigos de cada nivel (números enteros). Cambia un número y el nivel reparte esa cantidad
+// entre sus grupos y emboscadas (proporcional al diseño). nivel4 es el mini jefe: 1 = solo el Emboscado de corteza.
+const cantidad_enemigos = { nivel1: 12, nivel2: 14, nivel3: 12, nivel4: 1, nivel5: 16, nivel6: 12 };
+
 type Sp = "guacamayo" | "mirlo" | "vencejo" | "ermitano" | "carpintero" | "halcon" | "eufonia" | "tucan" | "hoacin";
 type BK = Sp | "paloma" | "garza" | "perico";
 type EK = "sombra" | "murci" | "espinero" | "guardian" | "jaguar" | "lazo";
@@ -57,25 +61,25 @@ const AB: Record<Sp, { n: string; sci: string; a: string; d: string }> = {
   mirlo: { n: "Mirlo piconegro", sci: "Turdus ignobilis", a: "Defensa", d: "Defensa: recibes 25% menos daño" },
   vencejo: { n: "Vencejo de morete", sci: "Tachornis squamata", a: "Velocidad", d: "Te mueves 20% más rápido" },
   ermitano: { n: "Ermitaño piquigrande", sci: "Phaethornis malaris", a: "Dash", d: "Dash desbloqueado: Espacio o Shift" },
-  carpintero: { n: "Carpintero crestirrojo", sci: "Campephilus melanoleucos", a: "Velocidad de ataque", d: "Atacas y recargas más rápido" },
+  carpintero: { n: "Carpintero crestirrojo", sci: "Campephilus melanoleucos", a: "Velocidad de ataque", d: "Atacas más rápido" },
   halcon: { n: "Halcón cazamurciélagos", sci: "Falco rufigularis", a: "Ave cazadora", d: "Vuela contigo y ataca sola" },
   eufonia: { n: "Eufonia ventrinaranja", sci: "Euphonia xanthogaster", a: "Frutos que curan", d: "Te cura con frutos si te hieren" },
   tucan: { n: "Tucán goliblanco", sci: "Ramphastos tucanus", a: "Ataque", d: "Ataque: tu daño sube 25%" },
   hoacin: { n: "Hoacín", sci: "Opisthocomus hoazin", a: "Olor que frena", d: "Su olor frena enemigos; vas ágil" },
 };
 const STAGES: Stage[] = [
-  { id: "c1", n: "1. Pesadilla (cinemática)", k: "cine", reg: 0 },
-  { id: "tut", n: "2. Tutorial: tras la paloma", k: "tut", reg: 0 },
-  { id: "c3", n: "3. La verdad (cinemática)", k: "cine", reg: 0 },
-  { id: "b1", n: "4.1 Baja: Río crecido", k: "lvl", reg: 0, sp: ["guacamayo", "mirlo"] },
-  { id: "b2", n: "4.2 Baja: La cueva", k: "lvl", reg: 0, sp: ["vencejo", "ermitano"] },
-  { id: "b3", n: "4.3 Baja: Ceibo gigante", k: "lvl", reg: 0, sp: ["carpintero"] },
-  { id: "mini", n: "Mini jefe: Jaguar de Sombra", k: "mini", reg: 0, sp: ["halcon", "eufonia"] },
-  { id: "a1", n: "4.4 Alta: Pantano del hoacín", k: "lvl", reg: 1, sp: ["tucan", "hoacin"] },
-  { id: "a2", n: "4.5 Alta: Trampas de Iwia", k: "lvl", reg: 1 },
-  { id: "a3", n: "4.6 Alta: La gran cascada", k: "lvl", reg: 1 },
-  { id: "c5", n: "5. Encuentro con Iwia (cinemática)", k: "cine", reg: 1 },
-  { id: "boss", n: "5. Pelea final: Iwia (vista lateral)", k: "boss", reg: 1 },
+  { id: "c1", n: "Pesadilla (cinemática)", k: "cine", reg: 0 },
+  { id: "tut", n: "Tutorial", k: "tut", reg: 0 },
+  { id: "c3", n: "La verdad (cinemática)", k: "cine", reg: 0 },
+  { id: "b1", n: "Amazonía Baja · Nivel 1", k: "lvl", reg: 0, sp: ["mirlo", "guacamayo"] },
+  { id: "b2", n: "Amazonía Baja · Nivel 2", k: "lvl", reg: 0, sp: ["ermitano", "vencejo"] },
+  { id: "b3", n: "Amazonía Baja · Nivel 3", k: "lvl", reg: 0, sp: ["carpintero"] },
+  { id: "mini", n: "Nivel 4 · Mini jefe: Emboscado de corteza", k: "mini", reg: 0, sp: ["halcon", "eufonia"] },
+  { id: "r1", n: "Reflexión con las aves (cinemática)", k: "cine", reg: 0 },
+  { id: "a1", n: "Amazonía Alta · Nivel 5", k: "lvl", reg: 1, sp: ["tucan", "hoacin"] },
+  { id: "a2", n: "Amazonía Alta · Nivel 6 (meganivel)", k: "lvl", reg: 1 },
+  { id: "c5", n: "Encuentro con Iwia (cinemática)", k: "cine", reg: 1 },
+  { id: "boss", n: "Pelea con Iwia", k: "boss", reg: 1 },
   { id: "end", n: "Final y créditos", k: "cine", reg: 1 },
 ];
 const LCF: Record<string, LC> = {
@@ -88,11 +92,232 @@ const LCF: Record<string, LC> = {
   a2: { w: 64, h: 15, seed: 67, river: false, dark: 0.22, mix: ["murci", "espinero", "guardian", "sombra"], n0: 7, cap: 10, rate: 2.6, npc: "altar", n: 2, mech: "trampas" },
   a3: { w: 36, h: 58, seed: 79, river: false, dark: 0.12, mix: ["guardian", "espinero", "murci", "sombra", "guardian"], n0: 8, cap: 10, rate: 2.4, npc: "", n: 3, mech: "cascada" },
 };
-// monstruitos "lazo" (azules, en forma de infinito) que patrullan alrededor de cada pluma
-const LZ: Record<string, number> = { b1: 2, b2: 3, b3: 3, a1: 4, a2: 5, a3: 6 };
+// niveles nuevos (ronda 9 dic): sin aparición continua; cada nivel coloca exactamente cantidad_enemigos (ver NL)
+Object.assign(LCF, {
+  b1: { w: 70, h: 16, seed: 11, river: false, dark: 0, mix: ["sombra", "murci"], n0: 0, cap: 0, rate: 0, npc: "", n: 2, mech: "puente" },
+  b2: { w: 56, h: 32, seed: 23, river: false, dark: 0, mix: ["sombra", "murci", "espinero"], n0: 0, cap: 0, rate: 0, npc: "", n: 2, mech: "dash" },
+  b3: { w: 46, h: 24, seed: 37, river: false, dark: 0.1, mix: ["sombra", "murci", "espinero"], n0: 0, cap: 0, rate: 0, npc: "", n: 1, mech: "embosc" },
+  mini: { w: 28, h: 20, seed: 41, river: false, dark: 0.2, mix: ["sombra"], n0: 0, cap: 0, rate: 0, npc: "", n: 0, mech: "corteza" },
+  a1: { w: 66, h: 18, seed: 53, river: false, dark: 0.15, mix: ["sombra", "espinero", "guardian"], n0: 0, cap: 0, rate: 0, npc: "", n: 2, mech: "derrumbe" },
+  a2: { w: 44, h: 44, seed: 67, river: false, dark: 0.18, mix: ["sombra", "espinero", "guardian"], n0: 0, cap: 0, rate: 0, npc: "", n: 0, mech: "mega" },
+});
+// los monstruitos "lazo" ya no aparecen en los niveles nuevos
+const LZ: Record<string, number> = {};
 // plumas quitadas por nivel en la ronda de recortes: su EXP y su aporte a «revived» se acreditan con la última pluma obligatoria
 const CUTF: Record<string, number> = { b1: 1, b2: 1, b3: 1, a1: 1, a2: 1, a3: 1 };
-// mapas por zonas de los niveles 4.1–4.6 (en tiles de 16 px). r = salas [x, y, radio]; k = caminos [sala a, sala b, ancho];
+// ---------- niveles nuevos (boceto de Luis, 9 dic) ----------
+// Mapas de texto: # árbol, r roca, . pasto, - sendero, ~ agua (te caes; se cruza con dash), = puente, b matorral, , flores,
+// p palma de chonta, o isla, ^ espinas del suelo (hieren), L tronco bajo (se salta con dash), X tierra (muro), w pared de espinas,
+// W cascada, T árbol que el mini jefe puede romper. Marcas: S inicio, 1-2 plumas, E salida, C cofre, G garza, A altar, J jaula, K mini jefe.
+// g = grupos que ya esperan [x0, y0, x1, y1] con peso w; a = emboscadas (gates se cierran; waves = pesos de cada oleada).
+// La cantidad real de cada grupo/oleada sale de repartir cantidad_enemigos.nivelN según los pesos (resto mayor).
+interface NLG { n: string; o: number; r: number[]; w: number; mix: EK[] }
+interface NLA { n: string; o: number; r: number[]; gates: number[][]; waves: number[]; mix: EK[]; pre?: boolean; slide?: boolean; boss?: boolean; zone?: number; open?: number[][] }
+interface NLD { key: keyof typeof cantidad_enemigos; map: string[]; g: NLG[]; a: NLA[]; intro: string; tk: string; tt: string; hint?: number[][] }
+const NL: Record<string, NLD> = {
+  b1: {
+    key: "nivel1", map: [
+      "######################################################################",
+      "######################################################################",
+      "#########################################~~~~#########################",
+      "##.#.#..#.###############################~~~~.............bbbbbbbbb.##",
+      "##,......#.b.~~~....b#w..........w#.....#~~~~...#.....2......,......##",
+      "##......,....~~~...b.#............#......~~~~.,.......-.............##",
+      "##...................#............#....#.~~~~.........-#..........#.##",
+      "##.----------------------------------1---====-----------------------##",
+      "##.S-------------------------------------====----------------------E##",
+      "##...................#............#......~~~~...............,.......##",
+      "##.,p................#............#......~~~~....................#..##",
+      "##..........~~~......#............#......~~~~...,#p#........#.......##",
+      "##.#...#....~~~......#w..........w#......~~~~..............,........##",
+      "#########################################~~~~#########################",
+      "######################################################################",
+      "######################################################################",
+    ],
+    g: [{ n: "Parte 1, camino de entrada", o: 1, r: [11, 4, 20, 12], w: 3, mix: ["sombra"] }, { n: "Parte 2, tras el puente", o: 3, r: [47, 3, 65, 12], w: 4, mix: ["sombra", "murci", "sombra"] }],
+    a: [{ n: "Emboscada (sala cerrada)", o: 2, r: [23, 5, 32, 11], gates: [[21, 7, 21, 8], [34, 7, 34, 8]], waves: [5], mix: ["sombra", "sombra", "murci"] }],
+    intro: "Nivel 1 — revive 2 aves y cruza el río por el puente", tk: "Ojo: más adelante hay una emboscada. Si las espinas cierran la sala, vence a todos para salir.", tt: "Ojo: más adelante hay una emboscada. Si las espinas cierran la sala, vence a todos para salir.",
+  },
+  b2: {
+    key: "nivel2", map: [
+      "########################################################",
+      "########################################################",
+      "##########################~~~~################~~~~~~~~##",
+      "##..bbbbbbbbbbbbbbbbb.....~~~~oooooorrrrrooooo~~~~~~~~##",
+      "##........................~~~~oooooorooorooooo~~~~~~~~##",
+      "##........p.....,..b......~~~~ooooooo#Cooooooo~~~~~~~~##",
+      "##.........................~~ooooooooooooooooo~~~~~~~~##",
+      "##.-----------------------.~~ooooooooooooooooo~~~~~~~~##",
+      "##.S------------------1---.~~oooooooooooooo2oo~~~~~~~~##",
+      "##.....,......b..,.,.......~~ooooooooooooooooo~~~~~~~~##",
+      "##..........b..............~~oooooooooo#oooooo~~~~~~~~##",
+      "##....G...................~~~~~~~~~~ooo~~~~~~~~~~~~~~~##",
+      "##........................~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
+      "##..bbbbbbbbbbbbbbbbb.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
+      "##########################~~~~~~~~~~...~~~~~~~~~~~~~~~##",
+      "##########################~~~~w.....................w###",
+      "##########################~~~~.......................###",
+      "##########################~~~~.#.....................###",
+      "##########################~~~~.......................###",
+      "##########################~~~~.#...#.................###",
+      "##########################~~~~.......................###",
+      "##########################~~~~.......................###",
+      "##########################~~~~.......................###",
+      "##########################~~~~...#.....#..........#..###",
+      "##########################~~~~.......................###",
+      "##########################~~~~.......................###",
+      "##########################~~~~w.....................w###",
+      "##########################~~~~##########---#############",
+      "##########################~~~~#######.........##########",
+      "##########################~~~~#######bb..E..bb##########",
+      "########################################################",
+      "########################################################",
+    ],
+    g: [{ n: "Claro de inicio", o: 1, r: [7, 4, 19, 12], w: 5, mix: ["sombra", "murci", "sombra"] }, { n: "Isla del cofre", o: 2, r: [31, 5, 44, 10], w: 2, mix: ["espinero", "sombra"] }],
+    a: [{ n: "Emboscada de abajo", o: 3, r: [31, 16, 51, 25], gates: [[36, 14, 38, 14], [40, 27, 42, 27]], waves: [7], mix: ["sombra", "murci", "espinero", "sombra"] }],
+    intro: "Nivel 2 — revive al ermitaño: te da el dash para cruzar el agua", tk: "Sin puente: cruza el agua por el estrecho con dash (Espacio o Shift).", tt: "Sin puente: cruza el agua por el estrecho tocando Dash.",
+    hint: [[25.6, 7.5, 0], [37, 10.7, 1]],
+  },
+  b3: {
+    key: "nivel3", map: [
+      "##############################################",
+      "##############################################",
+      "###w#....#####################################",
+      "###w#.E-.#####bbbbbbbbbbbbbbbbbbbbb###########",
+      "###w#.--.####bbbbbbbbbbbbbbbbbbbbbbb#######w##",
+      "###w#.--.###w.......................w######w##",
+      "###w#.--...-.........................######w##",
+      "###w#......-.........................######w##",
+      "###w#......-.....#...LLL.......#.....#.....w##",
+      "###w########.........................#.....w##",
+      "###w########...L..................L..----..w##",
+      "###w########...L........1.........L..----..w##",
+      "###w########...L..................L..----..w##",
+      "###w########.........................#.....w##",
+      "###w########.....#.......LLL...#.....#.....w##",
+      "###w########.........................#...p.w##",
+      "###w########.........................#...,.w##",
+      "###w########w.......................w#.....w##",
+      "###w#########bbbbbbbbbbbbbbbbbbbbbbb##.,...w##",
+      "###w##########bbbbbbbbbbbbbbbbbbbbb###.,S..w##",
+      "###w##################################.....w##",
+      "##############################################",
+      "##############################################",
+      "##############################################",
+    ],
+    g: [],
+    a: [{ n: "Gran emboscada", o: 1, r: [13, 5, 35, 17], gates: [[37, 10, 37, 12], [11, 6, 11, 8]], waves: [5, 7], mix: ["sombra", "murci", "espinero", "sombra"] }],
+    intro: "Nivel 3 — la gran emboscada: dos oleadas", tk: "Revive al carpintero en plena emboscada: atacarás más rápido. Salta los troncos con dash.", tt: "Revive al carpintero en plena emboscada: atacarás más rápido. Salta los troncos con Dash.",
+  },
+  mini: {
+    key: "nivel4", map: [
+      "############################",
+      "############################",
+      "############################",
+      "###.....,..............,.###",
+      "###.,.E.............J....###",
+      "###......................###",
+      "###wwwwwwww......wwwwwwww###",
+      "###......................###",
+      "###......................###",
+      "###..........K...........###",
+      "###...T.............T....###",
+      "###..........T...........###",
+      "###......................###",
+      "###......T.......T.......###",
+      "###......................###",
+      "###..T.......S........T..###",
+      "###......................###",
+      "############################",
+      "############################",
+      "############################",
+    ],
+    g: [],
+    a: [{ n: "Arena del mini jefe", o: 1, r: [3, 7, 24, 16], gates: [[11, 6, 16, 6]], waves: [], mix: ["sombra"], boss: true }],
+    intro: "", tk: "", tt: "",
+  },
+  a1: {
+    key: "nivel5", map: [
+      "##################################################################",
+      "##################################################################",
+      "##################################################################",
+      "##.......^^..#...............#...........#...............#...#..##",
+      "##.......^^..#...............#.....1..^^.#............r..#..2...##",
+      "##.......^^..#...............##.^^....^^.#...............#^^....##",
+      "##.......^^..#...............#..^^.......#.r....r........#^^....##",
+      "##.......^^..#..........r....#..^^.......#...............#..#...##",
+      "##.S-----^^-----------------------------------------------------##",
+      "##.------^^----------------------------------------------------E##",
+      "##.......^^..#...............#...#..^^^..#...............#......##",
+      "##.......^^..#............r..#.....#^^^..#......r........#..^^..##",
+      "##...........#........r...r..#.^^........#...............#..^^..##",
+      "##....#.#....#...............#.^^........#...............#.A....##",
+      "##.......^^..#...............#....#......#...............#......##",
+      "##################################################################",
+      "##################################################################",
+      "##################################################################",
+    ],
+    g: [{ n: "Camino central entre espinas", o: 2, r: [30, 3, 40, 14], w: 4, mix: ["espinero", "sombra", "guardian", "sombra"] }],
+    a: [{ n: "Derrumbe 1", o: 1, r: [15, 4, 27, 13], gates: [[13, 8, 13, 9], [29, 8, 29, 9]], waves: [6], mix: ["sombra", "espinero", "murci", "sombra"], slide: true },
+        { n: "Derrumbe 2", o: 3, r: [43, 4, 55, 13], gates: [[41, 8, 41, 9], [57, 8, 57, 9]], waves: [6], mix: ["sombra", "espinero", "guardian", "murci"], slide: true }],
+    intro: "Nivel 5 — derrumbes y espinas", tk: "Las espinas del suelo hieren: rodéalas o crúzalas con dash. Al vencer la oleada, se deshace la tierra del derrumbe.", tt: "Las espinas del suelo hieren: rodéalas o crúzalas con Dash. Al vencer la oleada, se deshace la tierra del derrumbe.",
+  },
+  a2: {
+    key: "nivel6", map: [
+      "############################################",
+      "############################################",
+      "##XX.............WWWWWWWWWW.............XX##",
+      "##XXX............~~~~.E~~~~............XXX##",
+      "##.XXX........................#.......XXX.##",
+      "##..XXX..............................XXX..##",
+      "##...XXX............................XXX...##",
+      "##....XXX..........................XXX....##",
+      "##.....XXX..............^^........XXX.....##",
+      "##......XXX.............^^.......XXX......##",
+      "##.......XXX.......#............XXX.......##",
+      "##........XXX..................XXX........##",
+      "##.........XXX................XXX.........##",
+      "##..........XXX..............XXX..........##",
+      "##...........XXX........#...XXX...........##",
+      "##...r^^......XXX..........XXX.r.......r..##",
+      "##....^^.......XXX........XXX.............##",
+      "##..............XXX......XXX..............##",
+      "##...............XXX....XXX...............##",
+      "##................XXX..XXX................##",
+      "##........r........XXXXXX.................##",
+      "##.S................XXXX............r.....##",
+      "##..................XXXX..................##",
+      "##.................XXXXXX.................##",
+      "##................XXX..XXX.........^^.....##",
+      "##...........r...XXX....XXX........^^.....##",
+      "##........r.....XXX......XXX...r..........##",
+      "##.............XXX........XXX.............##",
+      "##............XXX..........XXX............##",
+      "##...........XXX............XXX...........##",
+      "##..........XXX......#.......XXX..........##",
+      "##.........XXX................XXX.........##",
+      "##........XXX#.................XXX........##",
+      "##.......XXX........#...........XXX.......##",
+      "##......XXX...^^.................XXX......##",
+      "##.....XXX....^^..................XXX.....##",
+      "##....XXX..................^^......XXX....##",
+      "##...XXX...................^^.......XXX...##",
+      "##..XXX..............................XXX..##",
+      "##.XXX.....................#..........XXX.##",
+      "##XXX..................................XXX##",
+      "##XX....................................XX##",
+      "############################################",
+      "############################################",
+    ],
+    g: [],
+    a: [{ n: "Subregión oeste", o: 1, r: [3, 4, 19, 39], gates: [], waves: [3], mix: ["sombra", "espinero", "sombra"], pre: true, zone: 0, open: [[12.5, 30.5, 2.6]] },
+        { n: "Subregión sur", o: 2, r: [4, 24, 39, 41], gates: [], waves: [3], mix: ["sombra", "espinero", "guardian"], pre: true, zone: 1, open: [[30.5, 30.5, 2.6]] },
+        { n: "Subregión este", o: 3, r: [24, 4, 41, 39], gates: [], waves: [3], mix: ["espinero", "guardian", "sombra"], pre: true, zone: 2, open: [[30.5, 12.5, 2.6]] },
+        { n: "Subregión norte", o: 4, r: [4, 2, 39, 19], gates: [], waves: [3], mix: ["guardian", "espinero", "sombra", "espinero"], pre: true, zone: 3 }],
+    intro: "Nivel 6 — meganivel: despeja las 4 subregiones", tk: "Cada subregión despejada abre la tierra hacia la siguiente. Si te pegas al muro, los espineros vecinos te disparan.", tt: "Cada subregión despejada abre la tierra hacia la siguiente. Si te pegas al muro, los espineros vecinos te disparan.",
+  },
+};
+// mapas por zonas de los niveles 4.1–4.6 (en tiles de 16 px; ya no se usan). r = salas [x, y, radio]; k = caminos [sala a, sala b, ancho];
 // sc = atajo [x0, y0, x1, y1, puerta x0, y0, x1, y1, palanca x, y] que se abre desde el lado lejano; ar = sala-arena que se cierra hasta vencer a todos;
 // f = salas con pluma; ex = salida; npc = sala del personaje; sec = objetivo extra [tipo, sala]; zn = nombres de zona que aparecen al llegar
 interface LVD { sc?: number[]; ar: number; w: number; h: number; m: string; r: number[][]; k: number[][]; f: number[]; ex: number; npc?: number; sec: [string, number]; rv?: number[][]; cg?: number[]; hz?: number[]; zn: Record<number, string>; tk: string; tt: string }
@@ -140,13 +365,15 @@ const LV: Record<string, LVD> = {
     tt: "Gran cascada: cruza el remanso por las piedras, sube por las cornisas y pasa tras la cortina de agua. ¡Cuidado con las rocas que arrastra!",
   },
 };
+for (const k of ["b1", "b2", "b3", "a1", "a2", "a3"]) delete LV[k];
 const CODEX: Record<string, { t: string; d: string; g: string }> = {
-  cueva: { t: "La cueva (invento del juego)", d: "Invento del equipo: esta cueva no sale en la leyenda de Etsa. Dato real (verifícalo): la Cueva de los Tayos, en Morona Santiago, la cuidan comunidades shuar y se llama así por los tayos o guácharos, aves nocturnas.", g: "En el juego: avanza con tu antorcha, sigue las esporas luminosas hasta cada pluma y no te quedes bajo una estalactita cuando veas su sombra." },
-  cascada: { t: "La gran cascada (invento del juego)", d: "Invento del equipo: esta cascada no sale en la leyenda de Etsa. Dato real (verifícalo con fuentes shuar): las cascadas son lugares sagrados ligados a Arútam; aquí solo son un obstáculo y no se muestra ningún ritual.", g: "En el juego: cruza el remanso por las piedras, sube por las cornisas, pasa tras la cortina de agua y llega a la cima. Cuidado con las rocas que arrastra." },
-  tantar: { t: "Tantar (escudo)", d: "Escudo shuar. Se usaba para protegerse durante la guerra y también con fines ceremoniales en los ritos.", g: "En el juego: mantén clic derecho o F para bloquear. Si lo levantas justo a tiempo, devuelves las espinas." },
+  corteza: { t: "Emboscado de corteza (invento del juego)", d: "Invento del equipo: este mini jefe no sale en la leyenda de Etsa. Es un camaleón hecho de corteza y lianas, creado para el juego.", g: "En el juego: se camufla, lanza astillas y embiste. Escóndete tras los árboles: si choca con uno, lo rompe y queda aturdido." },
+  cueva: { t: "El claro de rocas (invento del juego)", d: "Invento del equipo: este rincón de rocas no sale en la leyenda de Etsa. En la selva amazónica, los claros rodeados de piedras sirven de refugio natural.", g: "En el juego: en el nivel 2, el cofre de la isla está rodeado de rocas." },
+  cascada: { t: "La gran cascada (invento del juego)", d: "Invento del equipo: esta cascada no sale en la leyenda de Etsa. Dato real (verifícalo con fuentes shuar): las cascadas son lugares sagrados ligados a Arútam; aquí solo son un obstáculo y no se muestra ningún ritual.", g: "En el juego: en el nivel 6 (meganivel), la salida hacia Iwia está junto a una cascada." },
+  tantar: { t: "Tantar (escudo)", d: "Escudo shuar. Se usaba para protegerse durante la guerra y también con fines ceremoniales en los ritos.", g: "En el juego: mantén clic derecho o K para bloquear. Si lo levantas justo a tiempo, devuelves las espinas." },
   nanki: { t: "Nanki (lanza)", d: "Arma de guerra y de caza elaborada con chonta. En algunos casos se adorna con plumas de loro.", g: "En el juego: arma cuerpo a cuerpo (Q para cambiar). Empuja a los enemigos y puede causar sangrado." },
   flechas: { t: "Flechas y dardos envenenados", d: "Armas de madera usadas para la caza. Se envenenaban con anticipación y se secaban al fuego.", g: "En el juego: tus dardos envenenan y hacen daño cada medio segundo (el número verde)." },
-  chonta: { t: "Chonta y chontaduro", d: "La chonta es una palmera. Su fruto rojizo, el chontaduro, es muy nutritivo y un alimento principal de los pueblos de la Amazonía.", g: "En el juego: pulsa R para comer y curarte, o guárdalo para el campamento." },
+  chonta: { t: "Chonta y chontaduro", d: "La chonta es una palmera. Su fruto rojizo, el chontaduro, es muy nutritivo y un alimento principal de los pueblos de la Amazonía.", g: "En el juego: pulsa Z para comer y curarte, o guárdalo para el campamento." },
   tzantza: { t: "Tzantza", d: "La tzantza (cabeza reducida) es una tradición ancestral shuar de gran simbolismo, ligada a los enfrentamientos entre grupos. Se recuerda con respeto como parte de la historia de este pueblo.", g: "En el juego no aparece como objeto, trofeo ni recompensa. Solo se menciona aquí." },
   paloma: { t: "Yápankam, la paloma", d: "En la leyenda, la paloma Yápankam le cuenta a Etsa la verdad sobre Iwia. En la cultura shuar, Yápankam es la Paloma Ventriblanca (Columba cayennensis).", g: "Con el amuleto, pulsa V para llamar a Yápankam. Puede ayudarte tres veces en toda la aventura." },
   aves: { t: "Las aves y sus dones", d: "Las 9 aves del juego son especies reales de la Amazonía ecuatoriana. Que Etsa revive aves soplando sus plumas viene de la leyenda.", g: "En el juego (invento): al terminar cada nivel, las aves que reviviste te dan un don permanente y te ayudan." },
@@ -167,7 +394,7 @@ const PERKS: { id: string; n: string; d: string; max: number }[] = [
 const SHOP: { id: string; c: number }[] = [{ id: "poison", c: 4 }, { id: "ammo", c: 3 }, { id: "shield", c: 3 }, { id: "hp", c: 4 }, { id: "bleed", c: 3 }, { id: "burn", c: 4 }, { id: "dmg", c: 5 }];
 const WHO: Record<string, { n: string; c: string; tag?: string }> = {
   N: { n: "Narrador", c: "#c9b48c" }, E: { n: "Etsa", c: "#ffd21a" }, I: { n: "Iwia", c: "#ff6a4a" }, IE: { n: "Iwia", c: "#ff4a2a", tag: "Enemigo" },
-  Y: { n: "Yápankam", c: "#e8eef4" }, Q: { n: "???", c: "#e8eef4" }, G: { n: "Garza", c: "#b8d8e8" }, A: { n: "Espíritu ancestral", c: "#5ae8d0" }, J: { n: "Jaguar de Sombra", c: "#ff4a2a", tag: "Enemigo" },
+  Y: { n: "Yápankam", c: "#e8eef4" }, Q: { n: "???", c: "#e8eef4" }, G: { n: "Garza", c: "#b8d8e8" }, A: { n: "Espíritu ancestral", c: "#5ae8d0" }, J: { n: "Emboscado de corteza", c: "#e0b048", tag: "Enemigo" },
 };
 const l = (w: string, t: string): Line => ({ w, t });
 const SC = (sat: number, dark: number, birds: number, huts: number, fire: boolean, sky: number, ruin: boolean): Scn => ({ sat, dark, birds, huts, fire, sky, ruin });
@@ -186,7 +413,10 @@ const CINE: Record<string, Shot[]> = {
     { bg: "sc", s: SC(1, 0.05, 0, 3, true, 0, true), iw: [252, 126, 2], L: [l("Y", "Iwia los mató. Luego te llevó con él y te crio como si fuera tu padre.")] },
     { bg: "sc", s: SC(0, 0.15, 0, 3, false, 1, true), lab: "AHORA", L: [l("Y", "Cada ave que le llevas, se la come. Por eso la selva está en silencio."), l("E", "Mis pesadillas no eran sueños... eran recuerdos.")] },
     { bg: "sc", s: SC(0.7, 0.05, 0, 0, false, 1, false), dove: [236, 86], etsa: [86, 126, 0], L: [l("Y", "Pero las plumas todavía guardan el aliento de las aves. Sopla sobre ellas y volverán a vivir."), l("E", "Entonces devolveré las aves a la selva. Y Iwia pagará por lo que hizo."), l("Y", "Lleva este amuleto. Cuando de verdad me necesites, llámame y vendré."), l("N", "Recibiste el amuleto de Yápankam.")] },
-    { bg: "card", card: "AMAZONÍA BAJA", dur: 2.5, L: [] },
+  ],
+  // invento del juego (no está en la leyenda): Etsa piensa en el caos junto a las aves que salvó
+  r1: [
+    { bg: "sc", s: SC(0.85, 0.08, 12, 0, false, 1, false), etsa: [118, 126, 0], L: [l("N", "Al dejar la Amazonía Baja, Etsa descansó junto a las aves que había salvado."), l("E", "Sombras, emboscadas, jaulas... Iwia llenó la selva de caos."), l("E", "Y yo le llevaba aves sin saber nada. También fui parte de ese caos."), l("N", "Las aves se posaron a su lado y cantaron bajito."), l("E", "Gracias. Ahora subamos juntos a la Amazonía Alta.")] },
   ],
   c5: [
     { bg: "lair", s: SC(0.55, 0.1, 0, 0, false, 3, false), iw: [262, 126, 1], etsa: [80, 126, 0], L: [l("N", "Tras la gran cascada, en la cumbre, bajo un cielo de tormenta, Iwia esperaba."), l("I", "Volviste, hijo. ¿Dónde están mis aves?"), l("E", "No soy tu hijo. Mataste a mis padres."), l("I", "Te di techo y comida. Sin mí no eres nada."), l("E", "Me diste mentiras. Te comiste el canto de toda la selva."), l("E", "Te desprecio, Iwia. Y ya no te tengo miedo."), l("IE", "¡Entonces también te devoraré a ti!")] },
@@ -195,34 +425,37 @@ const CINE: Record<string, Shot[]> = {
     { bg: "sc", s: SC(1, 0, 20, 2, false, 2, false), etsa: [150, 126, 0], dove: [196, 84], L: [l("N", "Iwia cayó, y su sombra se deshizo con la luz del amanecer."), l("N", "Las aves que Etsa revivió volvieron a llenar el cielo."), l("Y", "Lo lograste, Etsa. Escucha: la selva canta otra vez."), l("E", "Que nunca vuelva el silencio.")] },
   ],
 };
-const TUT = ["Muévete con WASD o las flechas. Camina un poco para continuar.", "Apunta con el ratón y dispara a la sombra: clic izquierdo o J.", "Pulsa Q (o la rueda del ratón) para el Nanki y golpea a la sombra con J.", "Mantén clic derecho o F (Tantar) y bloquea una espina.", "Párate sobre la pluma y mantén E para soplarla y revivir al ave.", "Chontaduro: cómelo con R para curarte, o guárdalo para cambiarlo por mejoras en los campamentos de los siguientes niveles.", "Acércate a la paloma y pulsa E para hablar."];
+const TUT = ["Muévete con WASD o las flechas. Camina un poco para continuar.", "Apunta con el ratón y dispara a la sombra: clic izquierdo o J.", "Pulsa Q (o la rueda del ratón) para el Nanki y golpea a la sombra con J.", "Mantén clic derecho o K (Tantar) y bloquea una espina.", "Párate sobre la pluma y mantén R para soplarla y revivir al ave.", "Recoge el chontaduro y presiona Z para comerlo", "Acércate a la paloma y pulsa E para hablar. (F: abrir · G: cosechar)"];
 // Tutorial con los botones táctiles (mismo orden que TUT); y qué botón se resalta en cada paso
-const TUTT = ["Muévete con el joystick (abajo a la izquierda). Camina un poco para continuar.", "Toca Atacar para disparar a la sombra: apunta sola.", "Toca Arma para cambiar al Nanki y golpea a la sombra con Atacar.", "Mantén Tantar y bloquea una espina.", "Párate sobre la pluma y mantén Soplar para revivir al ave.", "Chontaduro: recógelo en la palma. Toca Chontaduro para curarte, o guárdalo para el campamento.", "Acércate a la paloma y toca Hablar."];
-const TUTB = ["joy", "atk", "q", "sh", "e", "joy", "e"];
+const TUTT = ["Muévete con el joystick (abajo a la izquierda). Camina un poco para continuar.", "Toca Atacar para disparar a la sombra: apunta sola.", "Toca Arma para cambiar al Nanki y golpea a la sombra con Atacar.", "Mantén Tantar y bloquea una espina.", "Párate sobre la pluma y mantén Revivir para soplarla y revivir al ave.", "Recoge el chontaduro y toca Comer", "Acércate a la paloma y toca Hablar."];
+const TUTB = ["joy", "atk", "q", "sh", "rv", "joy", "e"];
 const CODEXT: Record<string, string> = {
   tantar: "En el juego: mantén Tantar para bloquear. Si lo levantas justo a tiempo, devuelves las espinas.",
   nanki: "En el juego: arma cuerpo a cuerpo (toca Arma para cambiar). Empuja a los enemigos y puede causar sangrado.",
-  chonta: "En el juego: toca Chontaduro para comer y curarte, o guárdalo para el campamento.",
+  chonta: "En el juego: toca Comer para comer y curarte, o guárdalo para el campamento.",
   paloma: "Con el amuleto, toca Paloma para llamar a Yápankam. Puede ayudarte tres veces en toda la aventura.",
 };
-const INFOT = ["CONTROLES (pantalla táctil)", "Joystick (abajo a la izquierda): moverte", "Atacar: dispara al enemigo cercano (apunta solo)", "Arma: cambiar cerbatana / Nanki", "Tantar: escudo (mantener). A tiempo = parada", "Soplar/Hablar: mantén para soplar; toca para hablar", "Chontaduro: comer y curarte · Pausa: menú · En 4.1: Recargar", "Dash: esquivar (te lo da el ermitaño en el 4.2)", "Paloma: llamar a Yápankam (3 llamadas, con el amuleto)", "Pelea final: Salto, Dash y Soplo del Sol", "Diálogo: toca para avanzar · Saltar: omitir"];
+const INFOT = ["CONTROLES (pantalla táctil)", "Joystick (abajo a la izquierda): moverte", "Atacar: dispara al enemigo cercano (apunta solo)", "Arma: cerbatana / Nanki · Recargar: llena los dardos", "Tantar: escudo (mantener). A tiempo = parada", "Revivir: mantén sobre la pluma · Hablar: solo hablar", "Abrir: cofre, jaula · Cosechar: chonta · Comer: curar", "Dash: esquivar (te lo da el ermitaño en el nivel 2)", "Paloma: llamar a Yápankam (3 llamadas, con el amuleto)", "Racha: golpes seguidos sin daño suben tu crítico", "Final: Salto, Dash, Soplo del Sol · Saltar: omitir"];
 const HELP: HelpSec[] = [
   { t: "Movimiento y combate", rows: [
     { k: "WASD, flechas", a: "moverte" },
     { k: "Mouse", a: "apuntar" },
     { k: "Clic izq. o J", a: "atacar" },
     { k: "Q o rueda", a: "cerbatana / Nanki" },
-    { k: "Espacio o Shift", a: "dash (desde 4.2)" },
-    { k: "Clic der. o F", a: "Tantar (parada)" },
+    { k: "Espacio/Shift", a: "dash (nivel 2+)" },
+    { k: "Clic der. o K", a: "Tantar (parada)" },
   ]},
   { t: "Objetos y ayuda", rows: [
-    { k: "E", a: "soplar, hablar, cosechar" },
-    { k: "V", a: "Yápankam (3 llamadas)" },
-    { k: "R", a: "comer chontaduro" },
-    { k: "C", a: "recargar", only: "b1" },
-    { k: "X", a: "Soplo del Sol (final)" },
+    { k: "E", a: "hablar" },
+    { k: "F", a: "abrir (cofre, jaula)" },
+    { k: "G", a: "cosechar chontaduro" },
+    { k: "R (mant.)", a: "revivir ave (pluma)" },
+    { k: "Z", a: "comer chontaduro" },
+    { k: "C", a: "recargar dardos" },
   ]},
   { t: "Diálogo y menú", rows: [
+    { k: "V", a: "Yápankam (3 llamadas)" },
+    { k: "X", a: "Soplo del Sol (final)" },
     { k: "Enter, Espacio, clic", a: "avanzar" },
     { k: "Retroceso", a: "línea anterior" },
     { k: "Tab", a: "saltar todo" },
@@ -237,15 +470,17 @@ const HELPT: HelpSec[] = [
     { k: "Atacar", a: "disparar (apunta solo)" },
     { k: "Arma", a: "cerbatana / Nanki" },
     { k: "Tantar", a: "escudo (parada)" },
-    { k: "Dash", a: "esquivar (desde 4.2)" },
+    { k: "Dash", a: "esquivar (desde el nivel 2)" },
+    { k: "Paloma", a: "Yápankam (3 llamadas)" },
+    { k: "Salto, Soplo", a: "pelea final" },
   ]},
   { t: "Objetos y ayuda", rows: [
-    { k: "Soplar", a: "pluma (mantén)" },
-    { k: "Hablar", a: "hablar, cosechar" },
-    { k: "Chontaduro", a: "comer y curarte" },
-    { k: "Paloma", a: "Yápankam (3 llamadas)" },
-    { k: "Recargar", a: "cerbatana", only: "b1" },
-    { k: "Salto, Soplo", a: "pelea final" },
+    { k: "Hablar", a: "hablar" },
+    { k: "Abrir", a: "cofre, jaula" },
+    { k: "Cosechar", a: "chontaduro" },
+    { k: "Revivir", a: "pluma (mantén)" },
+    { k: "Comer", a: "chontaduro: curarte" },
+    { k: "Recargar", a: "cerbatana" },
   ]},
   { t: "Diálogo y menú", rows: [
     { k: "Pausa", a: "menú" },
@@ -253,11 +488,11 @@ const HELPT: HelpSec[] = [
     { k: "Saltar", a: "omitir diálogo" },
   ]},
 ];
-const CREDITS = ["ETSA Y EL DEMONIO IWIA", "Equipo Pluma viva", "", "Integrante 1 · Integrante 2", "Integrante 3 · Integrante 4", "", "ESPOL", "PyWeekend 19na edición", "", "Basado en la leyenda", "\"Etsa y el demonio Iwia\" (tradición shuar)", "", "DE LA LEYENDA", "Iwia mató a los padres de Etsa y lo crio como suyo.", "Iwia se comía a las aves; Etsa las cazaba para él.", "La paloma Yápankam le contó la verdad.", "Etsa revivió a las aves soplando sus plumas.", "Etsa venció a Iwia.", "", "INVENTADO PARA EL JUEGO", "La pesadilla, los años que pasan, las regiones,", "el Jaguar de Sombra, los enemigos y monstruitos,", "la garza, el espíritu ancestral, el Soplo del Sol,", "el amuleto y la ayuda de la paloma,", "y los dones y la ayuda de cada ave.", "", "LAS 10 AVES", "Especies reales de la Amazonía ecuatoriana:", "Guacamayo azul y amarillo · Mirlo piconegro", "Vencejo de morete · Ermitaño piquigrande", "Carpintero crestirrojo · Halcón cazamurciélagos", "Eufonia ventrinaranja · Tucán goliblanco", "Hoacín · Paloma ventriblanca (Yápankam)", "Fuente: guiapuyo.com (aves de la región amazónica)", "", "Arte, sonido y código hechos en código.", "Sin recursos de terceros.", "", "Gracias por jugar"];
+const CREDITS = ["ETSA Y EL DEMONIO IWIA", "Equipo Pluma viva", "", "Marcelo Loor · César Lino", "Germain García · Lisneiry Torres", "", "ESPOL", "PyWeekend 19na edición", "", "Basado en la leyenda", "\"Etsa y el demonio Iwia\" (tradición shuar)", "", "DE LA LEYENDA", "Iwia mató a los padres de Etsa y lo crio como suyo.", "Iwia se comía a las aves; Etsa las cazaba para él.", "La paloma Yápankam le contó la verdad.", "Etsa revivió a las aves soplando sus plumas.", "Etsa venció a Iwia.", "", "INVENTADO PARA EL JUEGO", "La pesadilla, los años que pasan, las regiones,", "el Emboscado de corteza, los enemigos, la reflexión,", "la garza, el espíritu ancestral, el Soplo del Sol,", "el amuleto y la ayuda de la paloma,", "y los dones y la ayuda de cada ave.", "", "LAS 10 AVES", "Especies reales de la Amazonía ecuatoriana:", "Guacamayo azul y amarillo · Mirlo piconegro", "Vencejo de morete · Ermitaño piquigrande", "Carpintero crestirrojo · Halcón cazamurciélagos", "Eufonia ventrinaranja · Tucán goliblanco", "Hoacín · Paloma ventriblanca (Yápankam)", "Fuente: guiapuyo.com (aves de la región amazónica)", "", "Arte, sonido y código hechos en código.", "Sonidos sintetizados en código (Web Audio),", "inspirados en referencias de sfxmint.com y YouTube", "sugeridas por el equipo (no se usan sus archivos).", "Sin recursos de terceros.", "", "Gracias por jugar"];
 
 function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   const dc = cv.getContext("2d") as CanvasRenderingContext2D;
-  const W = 320, H = 180, TS = 16, GR = 160, IWX1 = 230, IWX2 = 230, IWX = IWX1;
+  const W = 320, H = 180, TS = 16, GR = 160, IWX = 246;
   const mk = (w: number, h: number): HTMLCanvasElement => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   const g2 = (c: HTMLCanvasElement): CanvasRenderingContext2D => c.getContext("2d") as CanvasRenderingContext2D;
   const scr = mk(W, H); let g = g2(scr); const silC = mk(40, 30), silG = g2(silC); let avPg = 0;
@@ -485,6 +720,29 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (!ac || !master || !nb || muted) return;
     try { const now = ac.currentTime + (delay || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = nb; fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q; gg.gain.setValueAtTime(0.0001, now); gg.gain.exponentialRampToValueAtTime(vol, now + dur * 0.3); gg.gain.exponentialRampToValueAtTime(0.0001, now + dur); s.connect(fl); fl.connect(gg); gg.connect(master); s.start(now); s.stop(now + dur + 0.05); } catch (err) { /* */ }
   }
+  // ---- sonidos originales hechos con Web Audio (osciladores + ruido filtrado; ningún archivo externo) ----
+  // Todos pasan por tone()/noise(), que no suenan si está en silencio (M) o si no hay AudioContext.
+  function roar(big: boolean): void {
+    const d = big ? 1.6 : 0.95, v = big ? 0.07 : 0.05, n = big ? 16 : 9;
+    tone(big ? 96 : 120, d, "sawtooth", v, big ? -56 : -60); tone(big ? 72 : 90, d * 0.95, "sawtooth", v * 0.8, -36, 0.03); tone(big ? 48 : 60, d, "square", v * 0.3, -16, 0.05);
+    noise(d * 0.9, 380, 0.6, v * 1.1); noise(d * 0.6, 900, 0.9, v * 0.45, 0.08);
+    for (let i = 0; i < n; i++) noise(0.05, 200 + (i % 3) * 70, 1.4, v * 0.6, (i * d) / n);
+  }
+  function growl(): void { for (let i = 0; i < 10; i++) noise(0.06, 150 + Math.random() * 90, 1.8, 0.04, i * 0.07); tone(68, 0.75, "sawtooth", 0.035, -20); }
+  function flap(): void { for (let i = 0; i < 6; i++) { noise(0.07, 600 + i * 40, 0.9, 0.05 * (1 - i * 0.12), i * 0.11); noise(0.04, 2200, 1.2, 0.014, i * 0.11 + 0.03); } }
+  let stepT = 0, ambT = 0, fireT = 0, motI = 0;
+  function footstep(dt: number, moving: boolean): void {
+    if (!moving) { stepT = Math.min(stepT, 0.06); return; }
+    stepT -= dt; if (stepT > 0) return; stepT = 0.3;
+    noise(0.06, 1800 + Math.random() * 1400, 1.6, 0.011); noise(0.05, 700 + Math.random() * 400, 1.2, 0.006, 0.025);
+  }
+  function ambience(dt: number): void {
+    if (!ac || muted) return;
+    if (scene === "top" && STAGES[stageI].id === "b2" && ov === "") { ambT -= dt; if (ambT <= 0) { ambT = 0.18 + Math.random() * 0.4; tone(1500 + Math.random() * 1100, 0.07, "sine", 0.006 + Math.random() * 0.008, -(500 + Math.random() * 600)); if (Math.random() < 0.3) noise(0.9, 300 + Math.random() * 300, 0.4, 0.004); } }
+    if (scene === "cine") { const sh = cine[cineI]; if (sh && sh.s && (sh.s as Scn).fire) { fireT -= dt; if (fireT <= 0) { fireT = 0.04 + Math.random() * 0.12; noise(0.03, 2000 + Math.random() * 2500, 2.5, 0.01 + Math.random() * 0.02); if (Math.random() < 0.25) noise(0.4, 250, 0.5, 0.012); } } }
+  }
+  const MOT = [440, 523.25, 659.25, 587.33, 523.25, 440, 392, 440, 0, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25];
+  const BOSSB = [55, 55, 65.41, 55, 77.78, 55, 65.41, 61.74];
   function chirp(sp: BK, d?: number): void {
     const z = d || 0;
     if (sp === "guacamayo") { tone(900, 0.18, "sawtooth", 0.02, -400, z); tone(800, 0.16, "sawtooth", 0.018, -350, z + 0.2); }
@@ -504,6 +762,10 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   const thud = (v: number): void => { tone(55, 0.35, "sine", v, -20); noise(0.25, 120, 1, v * 0.8); };
   const PEN = [220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3];
 
+  // ---------- build de depuración vs release ----------
+  // Release por defecto (la Page). Depuración solo con ?debug=1 en la URL: ganchos window.__etsa,
+  // «Elegir sección (para el equipo)» y el registro de enemigos en la consola.
+  const DEBUG = ((): boolean => { try { return new URLSearchParams(window.location.search).get("debug") === "1"; } catch (err) { return false; } })();
   // ---------- estado global ----------
   let scene: Scene = "title", ov: Ov = "", sT = 0, stageI = 0, menuSel = 0, infoPage = 0;
   const newRun = (): Run => ({ lvl: 1, exp: 0, hp: 100, maxHp: 100, cht: 0, birds: [], party: [], pk: {}, dmg: 1, crit: 0.08, pierce: 0, poison: 0, bleed: 0, burn: 0, ammoMax: 8, dashMul: 1, shield: 1, birdDmg: 1, time: 0, revived: 0, kills: 0, seen: [], flags: [], dove: 0 });
@@ -549,9 +811,11 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   let arena = { x: 0, y: 0, r: 0, st: 0, tiles: [] as number[], orig: [] as number[], wave: [] as Ent[], pend: [] as { x: number; y: number; t: number }[] };
   // escena lateral
   let iw: IW = { hp: 1, max: 1, ph: 1, st: "idle", t: 0, dur: 1, atk: "", arm: 0, arm2: 0, lean: 0, mouth: 0, fl: 0, stun: 0, deadT: 0, last: "", inv: 0, rage: 0, q: [], trans: 0, hurt: 0 };
-  const iwFoot = (): number => (iw.ph === 2 ? IWX2 : IWX);
-  const iwHX = (): number => iwFoot() + 7;
-  const iwHY = (): number => GR - 86;
+  // posición de Iwia: alterna entre adelante (230) y atrás (262); se mueve suave entre ataques
+  let iwPos = IWX, iwTgt = IWX, iwN = 0, bar2T = 0;
+  const iwFoot = (): number => iwPos;
+  const iwHX = (): number => iwFoot();
+  const iwHY = (): number => GR - 128;
   const iwBX = (): number => iwFoot() + 2;
   const iwBY = (): number => GR - 48;
   const iwBRX = (): number => 44;
@@ -571,6 +835,9 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   let campNew: Sp[] = [], trail: number[][] = [], chestSeen = false;
 
   function say(s: string, d?: number): void { banner = s; bannerT = scene === "top" ? Math.min(d || 2.6, 3.2) : d || 2.6; }
+  // cola de avisos: si hay un aviso a la vista, el nuevo sale cuando termine
+  const sayQs: [string, number][] = [];
+  function sayQ(s: string, d: number): void { if (bannerT > 0.05) sayQs.push([s, d]); else say(s, d); }
   // en táctil: texto con nombres de botones y el botón del que se habla resaltado en pantalla
   const T = (k: string, t: string): string => (touchOn ? t : k);
   let hlB = "", hlT = 0;
@@ -581,7 +848,23 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   const amu = (): boolean => R.flags.indexOf("amuleto") >= 0;
   const birdCount = (): number => R.birds.length + (amu() ? 1 : 0);
   const atkM = (): number => (has("carpintero") ? 0.65 : 1);
-  const manRel = (): boolean => STAGES[stageI].id === "b1";
+  // RACHA (crítico acumulativo, invento del juego): cada golpe tuyo que acierta sin que te hieran suma 1 (máx. 10).
+  // Cada punto: +3% de probabilidad de crítico y +0.1 al multiplicador (x2 con 0, x3 con 10). Si recibes daño, vuelve a 0.
+  let racha = 0;
+  const critCh = (): number => Math.min(0.6, R.crit + 0.03 * racha);
+  const critMul = (): number => 2 + 0.1 * racha;
+  function rachaUp(): void {
+    if (racha >= 10) return; racha++;
+    if (racha === 5 || racha === 10) flo(P.x, P.y - 40, racha === 10 ? "¡Racha máxima! x3" : "¡Racha x5!", "#ffb21a");
+    if (racha >= 3 && R.flags.indexOf("tipRacha") < 0) { R.flags.push("tipRacha"); say("¡Racha! Golpes seguidos sin recibir daño suben tu crítico", 3.2); }
+  }
+  function rachaReset(): void { if (racha >= 3) flo(P.x, P.y - 46, "Racha perdida", "#c9b48c"); racha = 0; }
+  function rachaHud(x: number, y: number): void {
+    const c = racha === 0 ? "#8a7a60" : racha < 5 ? "#ffd27a" : racha < 10 ? "#ffb21a" : Math.floor(sT * 6) % 2 ? "#ff6a2a" : "#ffd21a";
+    frameBox(x, y, 84, 12); rect(x + 4, y + 5, 5, 1, c); rect(x + 6, y + 3, 1, 5, c); rect(x + 5, y + 4, 3, 3, c);
+    tx(`Racha ${racha} · crít ${Math.round(critCh() * 100)}%`, x + 46, y + 2, c, 8, 1);
+  }
+  const manRel = (): boolean => { const k = STAGES[stageI].k; return k === "lvl" || k === "mini"; };
   const spdM = (): number => (has("vencejo") ? 1.2 : 1) * (has("hoacin") ? 1.08 : 1);
   function grant(r: Run, s: Sp): void { if (r.birds.indexOf(s) >= 0) return; r.birds.push(s); if (s === "tucan") r.dmg += 0.25; }
   function burst(x: number, y: number, n: number, c: string, sp: number, gr?: number): void { for (let i = 0; i < n && parts.length < 400; i++) { const a = rnd(0, 6.283), v = rnd(sp * 0.3, sp), lf = rnd(0.3, 0.7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: lf, max: lf, c, s: Math.random() < 0.5 ? 1 : 2, gr: gr || 0 }); } }
@@ -619,7 +902,9 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   // ---------- flujo de etapas (checkpoint al inicio de cada etapa) ----------
   function goStage(i: number): void { ck = clone(R); startStage(i); }
   function startStage(i: number): void {
-    stageI = i; const st = STAGES[i]; ov = ""; dlg = null; codexQ.length = 0; pendLv = 0; banner = ""; bannerT = 0; if (st.k !== "cine" && st.id !== "tut" && codexLater.length) { codexQ.push(...codexLater); codexLater.length = 0; }
+    stageI = i; const st = STAGES[i]; ov = ""; dlg = null; codexQ.length = 0; banner = ""; bannerT = 0; sayQs.length = 0;
+    // paso 6 del tutorial sin comer: al entrar al Nivel 1, Etsa empieza con la vida llena
+    if (st.id === "b1" && R.flags.indexOf("tutFull") >= 0) { R.hp = R.maxHp; R.flags = R.flags.filter((f: string) => f !== "tutFull"); } if (st.k !== "cine" && st.id !== "tut" && codexLater.length) { codexQ.push(...codexLater); codexLater.length = 0; }
     if (st.k === "cine") startCine(st.id);
     else if (st.k === "boss") startSide();
     else loadLevel(st);
@@ -628,7 +913,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   function completeStage(): void {
     const st = STAGES[stageI];
     if (st.id === "tut") { if (R.seen.indexOf("chonta") < 0) R.seen.push("chonta"); for (let i = codexLater.length - 1; i >= 0; i--) if (codexLater[i] === "chonta") codexLater.splice(i, 1); }
-    if (st.k === "lvl" || st.k === "mini") { campNew = (st.sp || []).filter((s: Sp) => !has(s)); for (const s of campNew) grant(R, s); thanks(campNew); scene = "camp"; sT = 0; campNext = stageI + 1; campSel = 0; bought = []; R.hp = Math.min(R.maxHp, R.hp + R.maxHp * 0.4); const pool = SHOP.filter((s: { id: string }) => { const p = PERKS.find((q: { id: string }) => q.id === s.id); return !!p && pk(s.id) < p.max; }); offers = []; let k = stageI; while (offers.length < 2 && pool.length) { const j = k % pool.length; offers.push(pool[j]); pool.splice(j, 1); k += 3; }
+    if (st.k === "lvl" || st.k === "mini") { campNew = (st.sp || []).filter((s: Sp) => !has(s) || R.flags.indexOf("mg_" + s) >= 0); R.flags = R.flags.filter((f: string) => f.indexOf("mg_") !== 0); for (const s of campNew) grant(R, s); thanks(campNew); scene = "camp"; sT = 0; campNext = stageI + 1; campSel = 0; bought = []; R.hp = Math.min(R.maxHp, R.hp + R.maxHp * 0.4); const pool = SHOP.filter((s: { id: string }) => { const p = PERKS.find((q: { id: string }) => q.id === s.id); return !!p && pk(s.id) < p.max; }); offers = []; let k = stageI; while (offers.length < 2 && pool.length) { const j = k % pool.length; offers.push(pool[j]); pool.splice(j, 1); k += 3; }
       // ágil: si hay aves nuevas, la selección empieza en la primera mejora pagable; si no (visitas posteriores, p. ej. a2/a3), en «Continuar»
       // y auto-salida a los 4 s si no interactúa. Sin novedades ni nada que comprar, se sigue directo.
       campLock = 0.45; campGo = 0;
@@ -693,7 +978,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   }
 
   // ---------- mapa top-down ----------
-  const solidT = (t: number): boolean => t === 3 || t === 4 || t === 6 || t === 14 || t === 15 || t === 17;
+  let passLog = false; // durante el dash, los troncos bajos (21) no frenan a Etsa
+  const solidT = (t: number): boolean => t === 3 || t === 4 || t === 6 || t === 14 || t === 15 || t === 17 || t === 19 || (t === 21 && !passLog);
   function solidAt(x: number, y: number): boolean { const tx2 = Math.floor(x / TS), ty2 = Math.floor(y / TS); if (tx2 < 0 || ty2 < 0 || tx2 >= MW || ty2 >= MH) return true; return solidT(M[ty2 * MW + tx2]); }
   const tileAt = (x: number, y: number): number => { const tx2 = Math.floor(x / TS), ty2 = Math.floor(y / TS); return tx2 < 0 || ty2 < 0 || tx2 >= MW || ty2 >= MH ? 3 : M[ty2 * MW + tx2]; };
   const boxHit = (x: number, y: number, r: number): boolean => solidAt(x - r, y - r) || solidAt(x + r, y - r) || solidAt(x - r, y + r) || solidAt(x + r, y + r);
@@ -955,7 +1241,11 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       if ((t === 12 || t === 13) && ty + 1 < MH && M[(ty + 1) * MW + tx2] === 9) { mg.fillStyle = "#2a1808"; mg.fillRect(x, y + 13, TS, 3); }
       else if (t === 14) { mg.fillStyle = "#3a2a18"; mg.fillRect(x, y, TS, TS); for (let k = 0; k < 4; k++) { mg.fillStyle = "#5a3a1e"; mg.fillRect(x + 1 + k * 4, y + 2, 2, 13); mg.fillStyle = "#8a2a3a"; mg.fillRect(x + k * 4, y + 4 + (k % 2) * 4, 4, 1); mg.fillRect(x + 2 + k * 4, y + 9 - (k % 2) * 3, 3, 1); } mg.fillStyle = "#e05a6a"; mg.fillRect(x + 3, y + 3, 1, 1); mg.fillRect(x + 11, y + 6, 1, 1); }
       else if (t === 15) { mg.fillStyle = "rgba(0,0,0,0.3)"; mg.fillRect(x + 2, y + 12, 13, 4); mg.fillStyle = "#4a4844"; mg.fillRect(x + 3, y + 2, 10, 12); mg.fillStyle = "#6e6c66"; mg.fillRect(x + 4, y + 3, 8, 3); mg.fillStyle = "#2a2826"; mg.fillRect(x + 5, y + 6, 6, 4); }
-      ng.fillStyle = t === 14 ? "#c04a2a" : t === 15 ? "#ffb21a" : t === 16 ? "#0e2a14" : t === 8 ? "#3a8aaa" : t === 9 ? "#040806" : t === 10 ? "#5a4a28" : t === 11 ? "#8a8478" : t === 12 ? "#9a6a3a" : t === 13 ? "#5a9a4a" : t === 1 ? "#8a6a3a" : t === 2 ? "#3a5a6a" : t === 3 ? "#0e2a14" : t === 4 ? "#6a6a6a" : t === 6 ? "#a04020" : reg ? "#2a4a40" : "#2a5a30"; ng.fillRect(tx2, ty, 1, 1);
+      else if (t === 17) { mg.fillStyle = "#2a5470"; mg.fillRect(x, y, TS, TS); for (let k = 0; k < 4; k++) { mg.fillStyle = k % 2 ? "#3a7090" : "#1f4560"; mg.fillRect(x + k * 4, y, 2, TS); } mg.fillStyle = "#cfe8f4"; mg.fillRect(x + Math.floor(sr() * 13), y + 12, 3, 2); }
+      else if (t === 19) { mg.fillStyle = "#3a2614"; mg.fillRect(x, y, TS, TS); mg.fillStyle = "#6a4a2c"; mg.fillRect(x + 1, y + 1, 14, 13); mg.fillStyle = "#8a6a40"; mg.fillRect(x + 2, y + 1, 11, 3); for (let i = 0; i < 4; i++) { mg.fillStyle = sr() < 0.5 ? "#4a3220" : "#9a8a70"; mg.fillRect(x + 2 + Math.floor(sr() * 11), y + 5 + Math.floor(sr() * 8), 2 + Math.floor(sr() * 2), 2); } mg.fillStyle = "rgba(0,0,0,0.35)"; mg.fillRect(x, y + 14, TS, 2); }
+      else if (t === 20) { mg.fillStyle = reg ? "#2e2a26" : "#33281c"; mg.fillRect(x, y, TS, TS); for (let k = 0; k < 5; k++) { const sx = x + 1 + Math.floor(sr() * 13), sy = y + 5 + Math.floor(sr() * 9); mg.fillStyle = "#1a120c"; mg.beginPath(); mg.moveTo(sx - 2, sy + 2); mg.lineTo(sx + 2, sy + 2); mg.lineTo(sx, sy - 4); mg.closePath(); mg.fill(); mg.fillStyle = "#e0d0a8"; mg.fillRect(sx, sy - 3, 1, 3); mg.fillStyle = "#c04a4a"; mg.fillRect(sx, sy - 4, 1, 1); } }
+      else if (t === 21) { const vt = (ty > 0 && M[(ty - 1) * MW + tx2] === 21) || (ty + 1 < MH && M[(ty + 1) * MW + tx2] === 21); mg.fillStyle = "rgba(0,0,0,0.3)"; if (vt) { mg.fillRect(x + 10, y, 4, TS); mg.fillStyle = "#5a3a1e"; mg.fillRect(x + 4, y, 7, TS); mg.fillStyle = "#7a5230"; mg.fillRect(x + 4, y, 2, TS); mg.fillStyle = "#3e2614"; mg.fillRect(x + 7, y + 3, 1, 5); } else { mg.fillRect(x, y + 11, TS, 4); mg.fillStyle = "#5a3a1e"; mg.fillRect(x, y + 5, TS, 7); mg.fillStyle = "#7a5230"; mg.fillRect(x, y + 5, TS, 2); mg.fillStyle = "#3e2614"; mg.fillRect(x + 3, y + 8, 5, 1); mg.fillRect(x + 10, y + 10, 4, 1); } mg.fillStyle = "#c8a070"; mg.fillRect(x + 7, y + 6, 1, 1); }
+      ng.fillStyle = t === 19 ? "#8a6a40" : t === 20 ? "#b06a7a" : t === 21 ? "#9a6a3a" : t === 17 ? "#6aa8c8" : t === 14 ? "#c04a2a" : t === 15 ? "#ffb21a" : t === 16 ? "#0e2a14" : t === 8 ? "#3a8aaa" : t === 9 ? "#040806" : t === 10 ? "#5a4a28" : t === 11 ? "#8a8478" : t === 12 ? "#9a6a3a" : t === 13 ? "#5a9a4a" : t === 1 ? "#8a6a3a" : t === 2 ? "#3a5a6a" : t === 3 ? "#0e2a14" : t === 4 ? "#6a6a6a" : t === 6 ? "#a04020" : reg ? "#2a4a40" : "#2a5a30"; ng.fillRect(tx2, ty, 1, 1);
     }
   }
   const canSpr: HTMLCanvasElement[][] = [[], []];
@@ -977,7 +1267,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   function mkEnt(k: EK, x: number, y: number): Ent {
     const hpB: Record<EK, number> = { sombra: 26, murci: 16, espinero: 34, guardian: 90, jaguar: 520, lazo: 14 };
     const spB: Record<EK, number> = { sombra: 30, murci: 42, espinero: 0, guardian: 22, jaguar: 50, lazo: 34 };
-    const rB: Record<EK, number> = { sombra: 6, murci: 5, espinero: 6, guardian: 8, jaguar: 11, lazo: 5 };
+    const rB: Record<EK, number> = { sombra: 6, murci: 5, espinero: 6, guardian: 8, jaguar: 13, lazo: 5 };
     const elite = (stageI === 8 || stageI === 9) && Math.random() < (stageI === 9 ? 0.3 : 0.2) && k !== "jaguar" && k !== "lazo";
     const m = (reg ? 1.45 : 1) * (elite ? 1.6 : 1) * (stageI === 1 ? 0.45 : 1) * (stageI === 8 || stageI === 9 ? 1.2 : 1);
     const hp = k === "jaguar" ? hpB.jaguar : hpB[k] * m;
@@ -987,9 +1277,199 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (let i = 0; i < 40; i++) { const a = rnd(0, 6.283), d = rnd(minD, maxD), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; if (x > 40 && y > 40 && x < MW * TS - 40 && y < MH * TS - 40 && !boxHit(x, y, 6) && tileAt(x, y) !== 2 && tileAt(x, y) !== 11 && !fallTile(x, y)) return [x, y]; }
     return null;
   }
+
+  // ---------- niveles nuevos: generación y reglas ----------
+  const NLT: Record<string, number> = { "#": 3, T: 3, r: 4, ".": 0, "-": 1, "~": 8, "=": 12, b: 5, ",": 7, p: 6, o: 13, "^": 20, L: 21, X: 19, w: 14, m: 10, W: 17 };
+  interface AmbS { d: NLA; i: number; st: number; wave: number; cnt: number[]; ents: Ent[]; pend: { x: number; y: number; t: number; k: EK }[]; tiles: number[]; orig: number[]; chunks: number[]; corig: number[]; falls: { x: number; y: number; t: number }[]; slT: number; nxT: number }
+  let ambs: AmbS[] = [], nlN = 0, nlPlan: string[] = [], nlMk: { x: number; y: number; c: string }[] = [], nlBoss = [0, 0];
+  let cageG: { x: number; y: number; open: boolean; t: number; req?: boolean } | null = null;
+  const entZ = new WeakMap<Ent, number>();
+  const zoneOf = (tx2: number, ty: number): number => { const dx = tx2 - (MW - 1) / 2, dy = ty - (MH - 1) / 2; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : dy > 0 ? 1 : 3; };
+  function genNew(st: Stage): { start: number[]; fp: number[][]; exit: number[]; npc: number[] } {
+    const rows = NL[st.id].map; MH = rows.length; MW = rows[0].length; M = new Uint8Array(MW * MH); seed = lc.seed;
+    let start = [3, 3], exit = [MW - 3, 3]; const fp: number[][] = []; nlMk = [];
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+      const ch = rows[y][x]; let t = NLT[ch];
+      if (t === undefined) { t = 0; if (ch === "S") start = [x, y]; else if (ch === "E") exit = [x, y]; else if (ch >= "1" && ch <= "9") fp[Number(ch) - 1] = [x, y]; else nlMk.push({ x, y, c: ch }); }
+      else if (t === 3 && reg && ch === "#" && sr() < 0.3) t = 4;
+      M[y * MW + x] = t;
+    }
+    scG = []; scLever = []; sw = null; secG = [];
+    return { start, fp: fp.filter((q: number[]) => !!q), exit, npc: [0, 0] };
+  }
+  function nlFree(r: number[], z: number, minP: number): number[] | null {
+    for (let i = 0; i < 120; i++) {
+      const tx2 = Math.floor(rnd(r[0], r[2] + 1)), ty = Math.floor(rnd(r[1], r[3] + 1)); if (tx2 < 2 || ty < 2 || tx2 >= MW - 2 || ty >= MH - 2) continue;
+      const t = M[ty * MW + tx2], x = tx2 * TS + 8, y = ty * TS + 8;
+      if (solidT(t) || t === 8 || t === 9 || t === 20 || t === 21 || t === 12 || boxHit(x, y, 6)) continue;
+      if (z >= 0 && zoneOf(tx2, ty) !== z) continue;
+      if (Math.hypot(x - P.x, y - P.y) < minP) continue;
+      return [x, y];
+    }
+    return null;
+  }
+  function nlSplit(N: number, ws: number[]): number[] {
+    const tot = ws.reduce((a: number, b: number) => a + b, 0) || 1, raw = ws.map((w: number) => (N * w) / tot), out = raw.map((v: number) => Math.floor(v));
+    let left = N - out.reduce((a: number, b: number) => a + b, 0); const ord = raw.map((v: number, i: number) => [v - Math.floor(v), i]).sort((a: number[], b: number[]) => b[0] - a[0]);
+    for (let k = 0; left > 0 && ord.length; k = (k + 1) % ord.length) { out[ord[k][1]]++; left--; }
+    return out;
+  }
+  function initNew(st: Stage): void {
+    const D = NL[st.id], mini = st.id === "mini"; nlN = Math.max(0, Math.floor(cantidad_enemigos[D.key])); ambs = []; cageG = null;
+    const plan: { o: number; t: string }[] = [];
+    D.a.forEach((d: NLA, i: number) => ambs.push({ d, i, st: 0, wave: 0, cnt: d.waves.map(() => 0), ents: [], pend: [], tiles: [], orig: [], chunks: [], corig: [], falls: [], slT: 1.2, nxT: 0 }));
+    const items: { w: number; g?: NLG; a?: number; v?: number }[] = [];
+    if (!mini) { D.g.forEach((g: NLG) => items.push({ w: g.w, g })); D.a.forEach((a: NLA, ai: number) => a.waves.forEach((w: number, vi: number) => items.push({ w, a: ai, v: vi }))); }
+    const cnt = nlSplit(mini ? 0 : nlN, items.map((it: { w: number }) => it.w));
+    items.forEach((it: { w: number; g?: NLG; a?: number; v?: number }, k: number) => {
+      const n = cnt[k];
+      if (it.g) { const g = it.g; for (let j = 0; j < n; j++) { const sp = nlFree(g.r, -1, 90); if (sp) ents.push(mkEnt(g.mix[j % g.mix.length], sp[0], sp[1])); } plan.push({ o: g.o, t: `${g.n}: ${n} (ya esperan en x${g.r[0]}-${g.r[2]}, y${g.r[1]}-${g.r[3]})` }); }
+      else { const A = ambs[it.a as number], v = it.v as number; A.cnt[v] = n; plan.push({ o: A.d.o + v * 0.1, t: `${A.d.n}${A.d.waves.length > 1 ? ", oleada " + (v + 1) : ""}: ${n} (${A.d.pre ? "ya esperan dentro de la subregión" : A.d.slide ? "salen al entrar y cae tierra" : "salen al entrar y las espinas cierran la sala"})` }); }
+    });
+    for (const A of ambs) if (A.d.pre) { for (let j = 0; j < A.cnt[0]; j++) { const sp = nlFree(A.d.r, A.d.zone === undefined ? -1 : A.d.zone, 90); if (sp) { const e = mkEnt(A.d.mix[j % A.d.mix.length], sp[0], sp[1]); ents.push(e); A.ents.push(e); entZ.set(e, A.d.zone === undefined ? -1 : A.d.zone); } } A.wave = 1; }
+    for (const m of nlMk) { const x = m.x * TS + 8, y = m.y * TS + 8; if (m.c === "C") npcs.push({ x, y, k: "cofre", done: false }); else if (m.c === "G") npcs.push({ x, y, k: "garza", done: false }); else if (m.c === "A") npcs.push({ x, y, k: "altar", done: false }); else if (m.c === "J") cageG = { x, y, open: false, t: 0 }; else if (m.c === "K") nlBoss = [x, y]; }
+    if (mini) {
+      const b = mkEnt("jaguar", nlBoss[0], nlBoss[1]); b.hp = b.max = 1500; ents.push(b);
+      const esc = Math.max(0, nlN - 1); for (let j = 0; j < esc; j++) { const sp = nlFree([4, 8, 23, 15], -1, 70); if (sp) ents.push(mkEnt("sombra", sp[0], sp[1])); }
+      plan.push({ o: 1, t: "Emboscado de corteza (mini jefe): 1, arriba al centro de la arena" }); if (esc) plan.push({ o: 2, t: `escoltas: ${esc}` });
+      if (ambs[0]) closeAmb(ambs[0], true);
+    }
+    if (st.id === "b2") chestSeen = true;
+    nlPlan = plan.sort((a: { o: number }, b: { o: number }) => a.o - b.o).map((q: { t: string }) => q.t);
+    if (DEBUG) {
+      console.log(`Ok, este nivel tiene ${nlN} ${nlN === 1 ? "enemigo" : "enemigos"}, los ubico de acuerdo a esto`);
+      console.log(`[${st.n}] cantidad_enemigos.${D.key} = ${nlN}\n- ` + nlPlan.join("\n- "));
+    }
+  }
+  function closeAmb(A: AmbS, quiet?: boolean): void {
+    A.st = 1; A.tiles = []; A.orig = [];
+    for (const r of A.d.gates) for (let y = r[1]; y <= r[3]; y++) for (let x = r[0]; x <= r[2]; x++) { const i = y * MW + x; A.tiles.push(i); A.orig.push(M[i]); M[i] = A.d.slide ? 19 : 14; }
+    repaint(A.tiles); cans = cans.filter((c: Can) => A.tiles.indexOf(c.id) < 0);
+    if (!quiet) { shake = 6; noise(0.5, 300, 1, 0.06); tone(110, 0.6, "sawtooth", 0.05, 60); }
+  }
+  function spawnWave(A: AmbS): void {
+    const n = A.cnt[A.wave] || 0;
+    for (let k = 0; k < n; k++) { const sp = nlFree(A.d.r, -1, 56); if (!sp) continue; const t = 0.8 + k * 0.22; A.pend.push({ x: sp[0], y: sp[1], t, k: A.d.mix[k % A.d.mix.length] }); tels.push({ x: sp[0], y: sp[1], r: 16, t: 0, max: t, a: 0, len: 0 }); }
+    A.wave++;
+  }
+  function openAmb(A: AmbS): void {
+    A.st = 2; A.tiles.forEach((i: number, k: number) => { M[i] = A.orig[k]; }); repaint(A.tiles);
+    A.chunks.forEach((i: number, k: number) => { M[i] = A.corig[k]; burst((i % MW) * TS + 8, Math.floor(i / MW) * TS + 8, 6, "#8a6a40", 60); }); repaint(A.chunks); A.chunks = []; A.falls = [];
+    if (A.d.open) for (const o of A.d.open) {
+      const ids: number[] = [];
+      for (let y = Math.floor(o[1] - o[2]); y <= Math.ceil(o[1] + o[2]); y++) for (let x = Math.floor(o[0] - o[2]); x <= Math.ceil(o[0] + o[2]); x++) { const i = y * MW + x; if (x > 1 && y > 1 && x < MW - 2 && y < MH - 2 && M[i] === 19 && Math.hypot(x - o[0], y - o[1]) <= o[2]) { M[i] = 1; ids.push(i); burst(x * TS + 8, y * TS + 8, 5, "#8a6a40", 70); } }
+      repaint(ids); tels.push({ x: o[0] * TS + 8, y: o[1] * TS + 8, r: 40, t: 0, max: -0.6, a: 0, len: 0 });
+    }
+    if (A.d.boss) return;
+    gainExp(20); picks.push({ x: P.x + 12, y: P.y, t: 0 }); tone(523, 0.2, "triangle", 0.05, 0); tone(784, 0.3, "triangle", 0.05, 0, 0.12);
+    const last = ambs.every((q: AmbS) => q.st === 2);
+    say(A.d.pre ? (last ? "¡Despejaste las 4 subregiones! Ve a la salida" : "¡Subregión despejada! La tierra se abrió hacia la siguiente") : A.d.slide ? "¡Oleada vencida! La tierra del derrumbe se deshace" : "¡Emboscada superada! Las espinas se retiran", 2.8);
+  }
+  function pushOut(o: { x: number; y: number }): void {
+    if (!boxHit(o.x, o.y, 4)) return;
+    for (let rr = 1; rr <= 5; rr++) for (let k = 0; k < 8; k++) { const a = (k * 6.283) / 8, x = o.x + Math.cos(a) * rr * 10, y = o.y + Math.sin(a) * rr * 10; if (!boxHit(x, y, 5) && !fallTile(x, y)) { o.x = x; o.y = y; return; } }
+  }
+  function updSlide(A: AmbS, dt: number): void {
+    A.slT -= dt;
+    if (A.slT <= 0 && A.chunks.length < 24) {
+      A.slT = 1.9; const r = A.d.r;
+      for (let i = 0; i < 40; i++) {
+        const x = Math.floor(rnd(r[0] + 1, r[2])), y = Math.floor(rnd(r[1] + 1, r[3])); let ok = true;
+        for (let dy = -1; dy <= 2 && ok; dy++) for (let dx = -1; dx <= 2; dx++) { const t = M[(y + dy) * MW + x + dx]; if (solidT(t) || t === 8) { ok = false; break; } }
+        if (!ok || A.falls.some((f: { x: number; y: number }) => Math.abs(f.x - x) < 4 && Math.abs(f.y - y) < 4) || Math.hypot(x * TS + 16 - P.x, y * TS + 16 - P.y) < 44) continue;
+        A.falls.push({ x, y, t: 0 }); noise(0.4, 250, 1, 0.04); break;
+      }
+    }
+    for (const f of A.falls) {
+      f.t += dt; if (f.t < 1.1) continue;
+      const ids: number[] = []; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const i = (f.y + dy) * MW + f.x + dx; ids.push(i); A.chunks.push(i); A.corig.push(M[i]); M[i] = 19; }
+      repaint(ids); shake = Math.max(shake, 5); thud(0.08); burst(f.x * TS + 16, f.y * TS + 16, 14, "#8a6a40", 90);
+      if (P.x > f.x * TS - 4 && P.x < f.x * TS + 36 && P.y > f.y * TS - 4 && P.y < f.y * TS + 36) { hurtP(12, f.x * TS + 16, f.y * TS + 16); }
+      pushOut(P); for (const e of ents) if (!e.dead) pushOut(e);
+    }
+    A.falls = A.falls.filter((f: { t: number }) => f.t < 1.1);
+  }
+  const nlReady = (): boolean => ambs.every((a: AmbS) => a.st === 2);
+  // 0: no dispara; 1: dispara normal; 2: dispara por encima del muro de tierra (meganivel, si estás pegado al muro)
+  function nlShoot(e: Ent): number {
+    if (lc.mech !== "mega") return 1; const ez = entZ.get(e); if (ez === undefined || ez < 0) return 1;
+    const tx2 = Math.floor(P.x / TS), ty = Math.floor(P.y / TS), pz = zoneOf(tx2, ty); if (ez === pz) return 1;
+    if ((ez + 2) % 4 === pz) return 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (M[(ty + dy) * MW + tx2 + dx] === 19) return 2;
+    return 0;
+  }
+  function nlLabel(dn: number, rq: number): string[] {
+    const A = ambs.find((a: AmbS) => a.st === 1 && !a.d.boss);
+    if (A) { const n = A.ents.filter((e: Ent) => !e.dead).length + A.pend.length + A.cnt.slice(A.wave).reduce((a: number, b: number) => a + b, 0); return [A.d.pre ? `Subregión ${A.i + 1}/4 · quedan ${n}` : `Emboscada · quedan ${n}`, "#ff8a6a"]; }
+    if (exitOpen) return ["¡A la salida!", "#ffd27a"];
+    if (lc.mech === "mega") return [`Subregiones ${ambs.filter((a: AmbS) => a.st === 2).length}/${ambs.length}`, "#f4ead8"];
+    if (dn >= rq && !nlReady()) return ["Falta una emboscada", "#ffb08a"];
+    return [`Plumas ${dn}/${rq}`, "#f4ead8"];
+  }
+  function updNew(dt: number): void {
+    if (!NL[STAGES[stageI].id] || scene !== "top") return;
+    if (P.dash <= 0 && fallTile(P.x, P.y)) { fallT += dt; if (fallT > 0.12) fallP(); }
+    else { fallT = 0; if (P.dash <= 0 && !fallTile(P.x - 5, P.y) && !fallTile(P.x + 5, P.y) && !fallTile(P.x, P.y - 5) && !fallTile(P.x, P.y + 5)) { lastSafe[0] = P.x; lastSafe[1] = P.y; } }
+    if (tileAt(P.x, P.y) === 20 && P.dash <= 0 && P.inv <= 0 && hurtP(6, P.x, P.y + 4)) flo(P.x, P.y - 40, "¡Espinas!", "#ff8a6a");
+    const ptx = Math.floor(P.x / TS), pty = Math.floor(P.y / TS);
+    for (const A of ambs) {
+      const r = A.d.r, inside = ptx >= r[0] && ptx <= r[2] && pty >= r[1] && pty <= r[3] && (A.d.zone === undefined || zoneOf(ptx, pty) === A.d.zone);
+      if (A.st === 0 && inside && !A.d.boss) {
+        if (A.d.pre) { A.st = 1; say(`${A.d.n}: ¡despéjala rápido! (${A.ents.filter((e: Ent) => !e.dead).length} enemigos)`, 2.4); }
+        else { closeAmb(A); spawnWave(A); say(A.d.slide ? "¡Derrumbe! La tierra cierra el paso: vence a la oleada" : `¡Emboscada! Las espinas cerraron la sala: vence a los ${A.cnt.reduce((a: number, b: number) => a + b, 0)}`, 3); }
+      }
+      if (A.st !== 1) continue;
+      for (const q of A.pend) { q.t -= dt; if (q.t <= 0) { const e = mkEnt(q.k, q.x, q.y); A.ents.push(e); ents.push(e); burst(q.x, q.y - 6, 12, "#2a1040", 60); } }
+      A.pend = A.pend.filter((q: { t: number }) => q.t > 0);
+      if (A.d.slide) updSlide(A, dt);
+      const done = A.d.boss ? bossDead : !A.pend.length && A.ents.every((e: Ent) => e.dead);
+      if (done) { if (!A.d.boss && A.wave < A.d.waves.length) { A.nxT += dt; if (A.nxT > 1.2) { A.nxT = 0; spawnWave(A); say("¡Segunda oleada! Vienen " + A.cnt[A.wave - 1] + " más", 2.4); } } else openAmb(A); }
+    }
+    if (cageG) {
+      cageG.t += dt;
+      if (!cageG.open && bossDead && cageG.req) {
+        cageG.open = true; exitOpen = true; const c = cageG;
+        const deco: BK[] = ["perico", "perico", "mirlo", "guacamayo", "vencejo", "perico", "carpintero"];
+        deco.forEach((k: BK, i: number) => flys.push({ k, x: c.x + rnd(-8, 8), y: c.y - 10, vx: rnd(-60, 60), vy: -40 - i * 8, t: 2.4 }));
+        for (const k of ["halcon", "eufonia"] as BK[]) flys.push({ k, x: c.x, y: c.y - 10, vx: rnd(-20, 20), vy: -30, t: 2.6 });
+        chirp("halcon"); burst(c.x, c.y - 10, 20, "#ffd21a", 80);
+        setTimeout(() => { if (scene === "top") say("¡La jaula se abrió! Solo el halcón y la eufonia te darán sus dones; las demás aves vuelven a la selva", 4.2); }, 1600);
+      }
+    }
+    if (!exitOpen && STAGES[stageI].k === "lvl" && feas.filter((f: Fea) => !f.opt).every((f: Fea) => f.done) && nlReady()) { exitOpen = true; sayQ("¡El sendero de luz se abrió! Sigue la flecha hasta la salida", 3); }
+  }
+  function drawNewG(cx: number, cy: number): void {
+    const D = NL[STAGES[stageI].id]; if (!D) return;
+    if (D.hint && has("ermitano")) for (const h of D.hint) {
+      const x = R0(h[0] * TS - cx), y = R0(h[1] * TS - cy); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+      const a = 0.55 + 0.45 * Math.sin(sT * 5), c = `rgba(255,246,200,${a})`;
+      if (h[2] === 0) { rect(x - 6, y, 12, 2, c); rect(x + 4, y - 2, 2, 6, c); rect(x + 6, y - 1, 1, 4, c); }
+      else { rect(x, y - 6, 2, 12, c); rect(x - 2, y + 4, 6, 2, c); rect(x - 1, y + 6, 4, 1, c); }
+      tx("DASH", x, y - 14, "#fff6c8", 8, 1);
+    }
+    if (cageG) {
+      const x = R0(cageG.x - cx), y = R0(cageG.y - cy);
+      if (x > -40 && y > -50 && x < W + 40 && y < H + 40) {
+        g.fillStyle = "rgba(0,0,0,0.3)"; ell(x, y + 3, 17, 4);
+        rect(x - 15, y, 30, 3, "#3a2614"); rect(x - 13, y - 25, 26, 3, "#6a4424"); rect(x - 15, y - 23, 30, 2, "#5a3a1e"); rect(x - 1, y - 29, 2, 4, "#5a3a1e");
+        if (!cageG.open) { const sps: BK[] = ["perico", "halcon", "guacamayo", "eufonia", "mirlo", "perico"]; sps.forEach((sp: BK, i: number) => bird(x - 9 + (i % 3) * 9, y - 13 + Math.floor(i / 3) * 9 + (Math.sin(sT * 5 + i) > 0.6 ? -1 : 0), sp, sT * 3 + i, i % 2 === 0, 1)); }
+        for (let k = 0; k < 7; k++) rect(x - 14 + Math.round(k * 4.6), y - 21, 1, 21, cageG.open && k === 6 ? "#5a3a1e" : "#a07a44");
+        if (cageG.open) { rect(x + 15, y - 21, 1, 21, "#a07a44"); rect(x + 15, y - 21, 9, 1, "#a07a44"); rect(x + 15, y - 1, 9, 1, "#a07a44"); }
+        else tx("Jaula", x, y - 38, "#ffd27a", 8, 1);
+      }
+    }
+  }
+  function drawNewT(cx: number, cy: number): void {
+    for (const A of ambs) for (const f of A.falls) {
+      const k = clamp(f.t / 1.1, 0, 1), x = f.x * TS - cx, y = f.y * TS - cy;
+      g.fillStyle = `rgba(0,0,0,${0.2 + 0.35 * k})`; ell(x + 16, y + 18, 8 + 10 * k, 4 + 5 * k);
+      g.strokeStyle = `rgba(255,120,60,${0.4 + 0.4 * Math.sin(sT * 20)})`; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, 31, 31);
+      const fy = y - (1 - k) * (1 - k) * 140; rect(x + 2, fy + 2, 28, 26, "#4a3220"); rect(x + 3, fy + 3, 26, 8, "#8a6a40"); rect(x + 8, fy + 14, 6, 4, "#9a8a70"); rect(x + 18, fy + 18, 5, 3, "#3a2614");
+    }
+  }
   function loadLevel(st: Stage): void {
-    scene = "top"; sT = 0; lc = LCF[st.id]; reg = st.reg;
-    const r = LV[st.id] ? genLevel(st) : genMap(st); paintMap();
+    scene = "top"; sT = 0; lc = LCF[st.id]; reg = st.reg; racha = 0;
+    const r = NL[st.id] ? genNew(st) : LV[st.id] ? genLevel(st) : genMap(st); paintMap();
     ents = []; projs = []; feas = []; parts = []; flos = []; tels = []; npcs = []; flys = []; picks = []; harvested = [];
     P.x = r.start[0] * TS + 8; P.y = r.start[1] * TS + 8; P.fx = 1; P.fy = 0; P.ammo = R.ammoMax; P.dash = 0; P.dashCd = 0; P.inv = 0; P.sta = 100; P.ab = [0, 0]; P.speedT = 0; P.orb = 0; P.cd = 0; P.blow = false; P.wpn = 0; P.sh3 = has("guacamayo") ? 3 : 0; P.shRg = 0; P.pal = 0; trail = []; chestSeen = false;
     exitX = r.exit[0] * TS + 8; exitY = r.exit[1] * TS + 8; exitOpen = false; doneT = -1; bossDead = false; spawnT = 2;
@@ -999,7 +1479,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (let i = 0; i < lc.n0; i++) { const s = freeSpot(140, 600); if (s) ents.push(mkEnt(pick(lc.mix), s[0], s[1])); }
     const nz = LZ[st.id] || 0;
     feas.forEach((f: Fea, fi: number) => { for (let k = 0; k < nz; k++) { const e = mkEnt("lazo", f.x + rnd(-20, 20), f.y + rnd(-14, 14)); e.ax = f.x + Math.cos(k * 2.4) * 22; e.ay = f.y + Math.sin(k * 2.4) * 16; e.ph = (k + fi) % 3; e.t = k * 1.3; ents.push(e); } });
-    if (st.k === "lvl" && !LV[st.id]) { const c = freeSpot(260, 700); if (c) npcs.push({ x: c[0], y: c[1], k: "cofre", done: false }); }
+    if (st.k === "lvl" && !LV[st.id] && !NL[st.id]) { const c = freeSpot(260, 700); if (c) npcs.push({ x: c[0], y: c[1], k: "cofre", done: false }); }
     const LL = LV[st.id]; logs = []; cages = []; isl = []; zones = []; ffs = []; rks = []; rkT = 3; rrT = 0; flowTg = -1; trapT = 0; fallT = 0; pIsl = false; islTip = false; zoneT = 0; zoneS = ""; ffT = 0.5;
     slabT = new Float32Array(MW * MH); slabS = new Float32Array(MW * MH); lastSafe = [P.x, P.y]; chs = { x: P.x - 80, y: P.y, on: false, t: 0, hc: 0, st: 0 };
     if (LL) {
@@ -1015,19 +1495,19 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       if (scLever.length) npcs.push({ x: scLever[0], y: scLever[1], k: "palanca", done: false });
       const ar = LL.r[LL.ar]; arena = { x: ar[0] * TS + 8, y: ar[1] * TS + 8, r: ar[2], st: 0, tiles: [], orig: [], wave: [], pend: [] };
     }
+    ambs = []; cageG = null; if (NL[st.id]) initNew(st);
     rebuildFols();
     if (st.id === "tut") { tutStep = 0; tutMoved = 0; tutBlocks = 0; tutSwap = false; tutT = 0; tutTot = 0; tutPend = -1; tutPalmId = -1; P.wpn = 0; doveX = P.x + 60; doveY = P.y - 20; say("Sigue a la paloma blanca", 2); }
     else if (st.id === "mini") {
-      P.x = 4 * TS; P.y = (MH / 2) * TS; exitX = (MW - 4) * TS + 8; exitY = (MH / 2) * TS;
-      ents.push(mkEnt("jaguar", (MW - 7) * TS, (MH / 2) * TS));
-      openDlg([l("J", "Huelo a plumas... Tú eres el cachorro de Iwia."), l("J", "Iwia me dio su oscuridad. Nadie cruza a la Amazonía Alta."), l("E", "Apártate. Voy a devolverle el canto a la selva."), l("N", "Mira sus señales rojas: te avisan dónde va a atacar.")], () => { say("¡Vence al Jaguar de Sombra!", 2.5); });
+      codex("corteza"); relFlash = 0; relHold = false; relTaught = false;
+      openDlg([l("J", "Crrrc... Huelo a plumas. Tú eres el cachorro de Iwia."), l("J", "Soy corteza y sombra. Nadie cruza a la Amazonía Alta."), l("E", "Suelta a esas aves. Voy a devolverle el canto a la selva."), l("N", "Escóndete tras los árboles: si te embiste y choca con uno, lo rompe y queda aturdido.")], () => { say("¡Vence al Emboscado de corteza!", 2.5); });
     } else {
       if (st.id === "b1") bigCard = "AMAZONÍA BAJA"; else if (st.id === "a1") bigCard = "AMAZONÍA ALTA"; else bigCard = "";
       bigT = bigCard ? 2.6 : 0;
-      say(st.n.replace(/^[0-9.]+ /, "") + " — sopla " + lc.n + " plumas" + (st.id === "b1" ? T(" · C: recargar", " · Recargar") : ""), 3.2);
+      say(NL[st.id] ? NL[st.id].intro + T(" · C: recargar", " · Recargar") : st.n.replace(/^[0-9.]+ /, "") + " — sopla " + lc.n + " plumas", 3.2);
       if (st.id === "b1") relTip = 4; else relTip = 0; relFlash = 0; relHold = false; relTaught = false;
-      const LT = LV[st.id]; if (LT) setTimeout(() => { if (scene === "top" && STAGES[stageI] === st && ov === "") say(T(LT.tk, LT.tt), 5); }, 3300);
-      if (amu()) codex("paloma"); if (R.birds.length) codex("aves"); if (st.id === "b2") codex("cueva"); if (st.id === "a3") codex("cascada");
+      const LT = NL[st.id]; if (LT && LT.tk) setTimeout(() => { if (scene === "top" && STAGES[stageI] === st && ov === "" && !exitOpen) sayQ(T(LT.tk, LT.tt), 5); }, 3300);
+      if (amu()) codex("paloma"); if (R.birds.length) codex("aves"); if (st.id === "b2") codex("cueva"); if (st.id === "a2") codex("cascada");
       if (has("ermitano") && R.flags.indexOf("tipD") < 0) { R.flags.push("tipD"); setTimeout(() => sayB("El ermitaño te dio el dash: Espacio o Shift para esquivar", "El ermitaño te dio el Dash: toca Dash para esquivar", "jmp", 3.6), 8600); }
     }
     camX = clamp(P.x - W / 2, 0, MW * TS - W); camY = clamp(P.y - H / 2, 0, MH * TS - H);
@@ -1037,8 +1517,9 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   // ---------- combate top-down ----------
   function hitE(e: Ent, base: number, src: string, kx: number, ky: number, fc: boolean): void {
     if (e.dead) return;
-    const crit = fc || Math.random() < R.crit + (e.mark > 0 ? 0.1 : 0);
-    const d = Math.max(1, Math.round(base * R.dmg * (crit ? 2 : 1) * (e.mark > 0 ? 1.25 : 1) * (e.k === "guardian" && e.st === "r" ? 1.5 : 1)));
+    const crit = fc || Math.random() < critCh() + (e.mark > 0 ? 0.1 : 0);
+    if (src === "d" || src === "n") rachaUp();
+    const d = Math.max(1, Math.round(base * R.dmg * (crit ? critMul() : 1) * (e.mark > 0 ? 1.25 : 1) * (e.k === "guardian" && e.st === "r" ? 1.5 : 1)));
     e.hp -= d; e.fl = 0.08;
     const kb = e.k === "jaguar" ? 0.15 : e.k === "espinero" ? 0 : e.k === "guardian" ? 0.4 : 1;
     e.kx += kx * kb; e.ky += ky * kb;
@@ -1059,7 +1540,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     burst(e.x, e.y - 6, 14, "#1a1024", 90); burst(e.x, e.y - 6, 6, "#8a5ad0", 120);
     noise(0.2, 400, 2, 0.04);
     if (Math.random() < (e.k === "guardian" ? 0.6 : 0.2) && stageI !== 1) picks.push({ x: e.x, y: e.y, t: 0 });
-    if (e.k === "jaguar") { bossDead = true; doneT = 1.4; shake = 10; for (const o of ents) if (!o.dead && o !== e) { o.dead = true; burst(o.x, o.y, 8, "#1a1024", 60); } say("¡Venciste al Jaguar de Sombra!", 3); R.cht += 3; chtShow = 4; }
+    if (e.k === "jaguar") { bossDead = true; doneT = -1; shake = 10; for (const o of ents) if (!o.dead && o !== e) { o.dead = true; burst(o.x, o.y, 8, "#1a1024", 60); } say(T("¡Venciste al Emboscado de corteza! Ve a la jaula y ábrela con F", "¡Venciste al Emboscado de corteza! Ve a la jaula y toca Abrir"), 3.4); R.cht += 3; chtShow = 4; }
   }
   function shieldHit(x: number, y: number): boolean {
     if (P.sh3 <= 0 || !has("guacamayo")) return false;
@@ -1072,7 +1553,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (STAGES[stageI].id === "tut") { P.inv = 0.7; flo(P.x, P.y - 30, "¡Cuidado!", "#ffd21a"); tone(220, 0.08, "square", 0.03, -60); return false; }
     if (shieldHit(P.x, P.y - 14)) return false;
     if (P.sh) { const a = Math.atan2(sy - P.y, sx - P.x), da = Math.abs(angD(a, Math.atan2(P.fy, P.fx))); if (da < 1.2) { P.sta -= 12 / R.shield; d *= 0.15; tone(320, 0.06, "square", 0.03, -100); burst(P.x + P.fx * 8, P.y - 10 + P.fy * 8, 5, "#d8b070", 60); if (d < 3) { P.inv = 0.25; return false; } } }
-    d = Math.round(d * (has("mirlo") ? 0.75 : 1)); R.hp -= d; P.inv = 0.7; shake = Math.max(shake, 4); hurtFl = 0.25; P.blow = false; stop = Math.max(stop, 0.04);
+    d = Math.round(d * (has("mirlo") ? 0.75 : 1)); R.hp -= d; rachaReset(); P.inv = 0.7; shake = Math.max(shake, 4); hurtFl = 0.25; P.blow = false; stop = Math.max(stop, 0.04);
     flo(P.x, P.y - 30, "-" + d, "#ff5a4a"); tone(150, 0.18, "sawtooth", 0.05, -70);
     if (R.hp <= 0) { R.hp = 0; ov = "dead"; sT = 0; tone(110, 1, "sawtooth", 0.06, -60); }
     return true;
@@ -1098,8 +1579,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     } else {
       P.cd = 0.42 * atkM(); P.slash = 0.14; P.slA = Math.atan2(ay, ax);
       noise(0.12, 1400, 1, 0.05); tone(300, 0.08, "triangle", 0.03, -150);
-      const dmg = 22 * (1 + pk("nankiF") * 0.25);
-      if (side) { if (Math.hypot(iwFoot() - 40 - ox2, GR - 60 - oy2) < 60 || ox2 > iwFoot() - 80) hitIw(dmg, ox2 + ax * 20, oy2 + ay * 20, false); for (const r of rocks) if (Math.hypot(r.x - ox2, r.y - oy2) < 26) { r.y = 999; burst(ox2 + ax * 16, oy2, 6, "#a08060", 80); } }
+      const dmg = 22;
+      if (side) { if (Math.hypot(iwFoot() - 40 - ox2, GR - 60 - oy2) < 60 || ox2 > iwFoot() - 80) hitIw(dmg, ox2 + ax * 20, oy2 + ay * 20, false, true); for (const r of rocks) if (Math.hypot(r.x - ox2, r.y - oy2) < 26) { r.y = 999; burst(ox2 + ax * 16, oy2, 6, "#a08060", 80); } }
       else {
         for (const e of ents) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - 6 - oy2, d = Math.hypot(dx, dy); if (d < 26 + e.r && Math.abs(angD(Math.atan2(dy, dx), P.slA)) < 1.05) hitE(e, dmg, "n", (dx / (d || 1)) * 120, (dy / (d || 1)) * 120, false); }
         for (const p of projs) if (p.foe && Math.hypot(p.x - P.x, p.y - oy2) < 24) { p.life = 0; burst(p.x, p.y, 4, "#c080ff", 50); }
@@ -1107,7 +1588,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     }
   }
   function heal(n: number): void { const h = Math.min(R.maxHp - R.hp, n); R.hp += h; if (h > 0) flo(P.x, P.y - 34, "+" + Math.round(h), "#7cff7a"); burst(P.x, P.y - 12, 10, "#7cff7a", 50); }
-  function eat(): void { if (P.eatCd > 0) return; if (R.cht <= 0) { say(T("No tienes chontaduros. Cosecha en las palmeras de chonta (E)", "No tienes chontaduros. Cosecha en las palmeras de chonta (toca Hablar)"), 2.4); return; } if (R.hp >= R.maxHp) { say("Ya tienes la vida llena", 1.4); return; } R.cht--; chtShow = 3; P.eatCd = 1; heal(30); tone(660, 0.1, "sine", 0.04, 200); }
+  function eat(): void { if (P.eatCd > 0) return; if (R.cht <= 0) { say(T("No tienes chontaduros. Cosecha en las palmeras de chonta (G)", "No tienes chontaduros. Cosecha en las palmeras de chonta (toca Cosechar)"), 2.4); return; } if (R.hp >= R.maxHp) { say("Ya tienes la vida llena", 1.4); return; } R.cht--; chtShow = 3; P.eatCd = 1; heal(30); tone(660, 0.1, "sine", 0.04, 200); if (STAGES[stageI].id === "tut" && tutStep === 5) tutAte = true; }
   function startRel(): void { if (!manRel() || P.ammo >= R.ammoMax) return; P.ammo = R.ammoMax; relHold = false; relTaught = true; relFlash = 0.28; burst(P.x, P.y - 12, 8, "#ffd21a", 55); tone(880, 0.06, "square", 0.025, 200); tone(1175, 0.07, "square", 0.02, 0, 0.04); }
   // Yápankam: 3 usos libres en toda la partida (R.dove)
   function shortcut(): void {
@@ -1117,7 +1598,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     const mg = g2(mapC), ng = g2(miniC), open: number[] = []; trail = [];
     for (let i = 0; i <= n; i++) {
       const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); trail.push([x * TS + 8, y * TS + 8]);
-      for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, id = yy * MW + xx; if (xx > 1 && yy > 1 && xx < MW - 2 && yy < MH - 2 && solidT(M[id])) { M[id] = 1; open.push(id); mg.fillStyle = reg ? "#5a4a3a" : "#6a4a2a"; mg.fillRect(xx * TS, yy * TS, TS, TS); ng.fillStyle = "#8a6a3a"; ng.fillRect(xx, yy, 1, 1); } }
+      for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, id = yy * MW + xx; if (xx > 1 && yy > 1 && xx < MW - 2 && yy < MH - 2 && solidT(M[id]) && M[id] !== 14 && M[id] !== 19 && M[id] !== 21) { M[id] = 1; open.push(id); mg.fillStyle = reg ? "#5a4a3a" : "#6a4a2a"; mg.fillRect(xx * TS, yy * TS, TS, TS); ng.fillStyle = "#8a6a3a"; ng.fillRect(xx, yy, 1, 1); } }
     }
     if (open.length) cans = cans.filter((c: Can) => open.indexOf(c.id) < 0);
   }
@@ -1141,7 +1622,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     say(R.dove <= 0 ? "Yápankam te ayudó. Ya no te quedan llamadas." : R.dove === 1 ? "Yápankam te ayudó. Te queda 1 llamada." : "Yápankam te ayudó. Te quedan " + R.dove + " llamadas.", 3);
   }
   function revive(f: Fea): void {
-    f.done = true; R.revived++; P.blow = false;
+    f.done = true; R.revived++; P.blow = false; flap();
     gainExp(20);
     { const cf = CUTF[STAGES[stageI].id] || 0; if (cf && feas.filter((q: Fea) => !q.opt).every((q: Fea) => q.done)) { R.revived += cf; gainExp(20 * cf); } }
     for (let i = 0; i < 26; i++) { const c = BC[f.sp][i % 3], a = rnd(0, 6.283), v = rnd(30, 120), lf = rnd(0.5, 1.1); parts.push({ x: f.x, y: f.y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: lf, max: lf, c, s: 2, gr: 80 }); }
@@ -1150,9 +1631,10 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     shake = 3; chirp(f.sp); tone(PEN[R.revived % 8] * 2, 0.6, "sine", 0.04, 0, 0.1);
     const nw: BK[] = STAGES[stageI].sp || [];
     if (f.sp === "perico" || f.sp === "paloma" || f.sp === "garza") say(`¡Un ${f.sp} vuelve a volar!`, 2);
+    else if ((f.sp === "ermitano" || f.sp === "carpintero") && nw.indexOf(f.sp) >= 0 && !has(f.sp)) { grant(R, f.sp); R.flags.push("mg_" + f.sp); if (f.sp === "ermitano") { R.flags.push("tipD"); sayB("¡El ermitaño te dio el DASH ya mismo! Espacio o Shift: cruza el agua por el estrecho", "¡El ermitaño te dio el DASH ya mismo! Toca Dash: cruza el agua por el estrecho", "jmp", 4); } else say("¡El carpintero te da velocidad de ataque ya mismo!", 3.2); }
     else if (nw.indexOf(f.sp) >= 0 && !has(f.sp)) say(`¡${AB[f.sp].n} revivió! Al final del nivel te dará: ${AB[f.sp].a}`, 3.4);
     else say(`¡Un ${AB[f.sp].n.toLowerCase()} vuelve a volar!`, 2);
-    if (feas.filter((q: Fea) => !q.opt).every((q: Fea) => q.done) && scene === "top" && STAGES[stageI].k === "lvl" && !exitOpen) { exitOpen = true; setTimeout(() => say("¡El sendero de luz se abrió! Sigue la flecha hasta la salida", 3.2), 1200); }
+    if (feas.filter((q: Fea) => !q.opt).every((q: Fea) => q.done) && scene === "top" && STAGES[stageI].k === "lvl" && !exitOpen && (!NL[STAGES[stageI].id] || nlReady())) { exitOpen = true; setTimeout(() => sayQ("¡El sendero de luz se abrió! Sigue la flecha hasta la salida", 3.2), 1200); }
   }
 
   function talkNpc(n: Npc): void {
@@ -1161,7 +1643,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     n.done = true;
     if (n.k === "garza") {
       openDlg([l("G", "Etsa... Iwia me lastimó el ala. Llevo días sin comer."), { w: "G", t: "¿Me ayudarás?", ch: ["Darle un chontaduro", "Preguntarle por Iwia", "Seguir mi camino"] }], () => { /* */ }, (c: number): Line[] => {
-        if (c === 0) { if (R.cht > 0) { R.cht--; chtShow = 3; gainExp(30); R.flags.push("garza"); feas.push({ x: n.x + 22, y: n.y + 4, sp: "guacamayo", done: false, prog: 0, opt: true }); return [l("G", "¡Gracias! Te diré un secreto: escondí una pluma de guacamayo. Está aquí, a mi lado."), l("N", "Ganaste 30 de EXP y una pluma extra.")]; } return [l("G", "No tienes chontaduros... Cosecha en las palmeras de chonta " + T("con E", "tocando Hablar") + ". Igual, gracias.")]; }
+        if (c === 0) { if (R.cht > 0) { R.cht--; chtShow = 3; gainExp(30); R.flags.push("garza"); feas.push({ x: n.x + 22, y: n.y + 4, sp: "guacamayo", done: false, prog: 0, opt: true }); return [l("G", "¡Gracias! Te diré un secreto: escondí una pluma de guacamayo. Está aquí, a mi lado."), l("N", "Ganaste 30 de EXP y una pluma extra.")]; } return [l("G", "No tienes chontaduros... Cosecha en las palmeras de chonta " + T("con G", "tocando Cosechar") + ". Igual, gracias.")]; }
         if (c === 1) { gainExp(10); return [l("G", "Iwia vive en lo alto de la Amazonía. Sus sirvientes le temen al canto de las aves."), l("G", "Mientras más aves revivas, más te ayudarán contra él.")]; }
         return [l("E", "Lo siento, tengo prisa."), l("G", "...Entiendo. Cuídate, Etsa.")];
       });
@@ -1177,7 +1659,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     } else if (n.k === "paloma") { completeStage(); }
   }
 
-  const TUT_MIN = [6, 6, 6.5, 6.5, 6, 6, 7]; const TUT_MAX = [13, 14, 15, 14, 14, 13, 16]; let tutPicked = false; let tutPend = -1, tutWait = 0;
+  const TUT_MIN = [6, 6, 6.5, 6.5, 6, 6, 7]; const TUT_MAX = [13, 14, 15, 14, 14, 13, 16]; let tutPicked = false, tutAte = false; let tutPend = -1, tutWait = 0;
   function tutClear(): void { for (const e of ents) if (!e.dead) { e.dead = true; burst(e.x, e.y - 6, 10, "#1a1024", 70); } }
   function tutGo(n: number): void {
     tutStep = n; tutT = 0; tutBlocks = 0;
@@ -1187,7 +1669,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     else if (n === 3) { const e = mkEnt("espinero", fx, P.y); e.hp = e.max = 999; e.cd = 0.5; ents.push(e); codex("tantar"); }
     else if (n === 4) { feas.push({ x: tutAh(36), y: P.y, sp: "perico", done: false, prog: 0, opt: false }); }
     else if (n === 5) {
-      tutPicked = false; P.eatCd = 0; R.hp = Math.min(R.hp, Math.round(R.maxHp * 0.7));
+      tutPicked = false; tutAte = false; P.eatCd = 0; R.hp = Math.min(R.hp, Math.round(R.maxHp * 0.7));
       const fx = tutAh(70); picks.push({ x: fx, y: P.y, t: 0 });
       if (tutPalmId < 0) {
         const tx0 = Math.floor(fx / TS), ty0 = Math.floor(P.y / TS) - 1;
@@ -1215,7 +1697,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     else if (tutStep === 2 && ready && alive === 0) { const e = mkEnt("sombra", tutAh(50), P.y); e.hp = e.max = 4; e.spd = 0; ents.push(e); say("Primero cambia al Nanki", 1.5); }
     else if (tutStep === 3 && ((ready && tutBlocks >= 1) || late)) { tutClear(); tutDone(4); }
     else if (tutStep === 4 && ((ready && feas.length && feas.every((f: Fea) => f.done)) || late)) { for (const f of feas) if (!f.done) revive(f); tutDone(5); }
-    else if (tutStep === 5 && ((ready && tutPicked) || late)) { picks.length = 0; R.hp = R.maxHp; tutDone(6); }
+    else if (tutStep === 5 && ((ready && tutAte) || late)) { picks.length = 0; if (!tutAte && R.flags.indexOf("tutFull") < 0) R.flags.push("tutFull"); tutDone(6); }
     else if (tutStep === 6 && late) { completeStage(); return; }
     const pal = tutStep === 6 ? npcs.find((n: Npc) => n.k === "paloma") : null;
     const tx2 = pal ? pal.x : P.x + 50, ty2 = pal ? pal.y - 14 : P.y - 22;
@@ -1227,19 +1709,19 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     let ix = 0, iy = 0;
     if (kd("KeyA", "ArrowLeft")) ix--; if (kd("KeyD", "ArrowRight")) ix++; if (kd("KeyW", "ArrowUp")) iy--; if (kd("KeyS", "ArrowDown")) iy++;
     if (tJ.on && Math.hypot(tJ.x, tJ.y) > 0.22) { ix = tJ.x; iy = tJ.y; }
-    const il = Math.hypot(ix, iy); if (il > 0) { ix /= il; iy /= il; mUsed -= dt * 0.5; }
+    const il = Math.hypot(ix, iy); if (il > 0) { ix /= il; iy /= il; }
     if (mUsed > 0) { const ax = mx + camX - P.x, ay = my + camY - (P.y - 12), al = Math.hypot(ax, ay) || 1; P.fx = ax / al; P.fy = ay / al; }
     else if (il > 0) { P.fx = ix; P.fy = iy; }
     P.cd -= dt; P.dashCd -= dt; P.inv -= dt; P.speedT -= dt; P.orb -= dt; P.eatCd -= dt; P.slash -= dt; P.ab[0] -= dt; P.ab[1] -= dt; P.anim += dt; P.pal -= dt; shieldRegen(dt);
     if (!manRel()) { P.ammoT += dt; if (P.ammoT > 0.55 * atkM() && P.ammo < R.ammoMax) { P.ammo++; P.ammoT = 0; } }
-    P.sh = (mR || kd("KeyF", "KeyK")) && P.sta > 4 && P.dash <= 0;
+    P.sh = (mR || kd("KeyK")) && P.sta > 4 && P.dash <= 0;
     if (P.sh && !P.shW) P.shT = 0; P.shW = P.sh; P.shT += dt;
     P.sta = P.sh ? Math.max(0, P.sta - (10 * dt) / R.shield) : Math.min(100, P.sta + 28 * dt);
     const colP = has("ermitano");
-    if (pr("Space", "ShiftLeft", "ShiftRight") && !colP && sT - P.lock > 2.5 && STAGES[stageI].id !== "tut") { P.lock = sT; say("Aún no tienes dash: te lo dará el ermitaño (nivel 4.2)", 2.2); }
+    if (pr("Space", "ShiftLeft", "ShiftRight") && !colP && sT - P.lock > 2.5 && STAGES[stageI].id !== "tut") { P.lock = sT; say("Aún no tienes dash: te lo dará el ermitaño (nivel 2)", 2.2); }
     if (pr("Space", "ShiftLeft", "ShiftRight") && colP && P.dashCd <= 0 && !P.blow) { P.ddx = il > 0 ? ix : P.fx; P.ddy = il > 0 ? iy : P.fy; P.dash = 0.16; P.dashCd = 0.85 * R.dashMul * (colP ? 0.7 : 1); P.inv = Math.max(P.inv, 0.2); tone(900, 0.1, "sine", 0.03, 700); noise(0.12, 2000, 1, 0.03); }
     if (pr("KeyQ") || wheel !== 0) { P.wpn = 1 - P.wpn; tone(P.wpn ? 400 : 800, 0.06, "square", 0.02, 0); if (P.wpn === 1) { codex("nanki"); tutSwap = true; } }
-    if (pr("KeyR")) eat();
+    if (pr("KeyZ")) eat();
     if (manRel() && pr("KeyC")) startRel();
     if (manRel() && P.ammo <= 0 && !relTaught) relHold = true;
     if (relHold && touchOn) { hlB = "rel"; hlT = Math.max(hlT, 0.3); }
@@ -1247,11 +1729,34 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     // E: hablar / cosechar / soplar
     let nearF: Fea | null = null;
     for (const f of feas) if (!f.done && Math.hypot(f.x - P.x, f.y - P.y) < 14) nearF = f;
+    // E: solo hablar · F: abrir (cofres y jaula) · G: cosechar chontaduro
+    const isOpen = (n: Npc): boolean => n.k === "cofre" || n.k === "jaula" || n.k === "palanca";
+    const nearN = (pred: (n: Npc) => boolean): Npc | null => { for (const n of npcs) if (!n.done && pred(n) && Math.hypot(n.x - P.x, n.y - P.y) < 26) return n; return null; };
+    const nearPalm = (): boolean => cans.some((c: Can) => c.palm && c.id !== tutPalmId && harvested.indexOf(c.id) < 0 && Math.hypot(c.x - P.x, c.y + 12 - P.y) < 22);
+    const nearCage = (): boolean => !!cageG && !cageG.open && Math.hypot(cageG.x - P.x, cageG.y - P.y) < 40;
+    const keyTip = (kb: string, tt: string, b: string): void => { if (sT - P.lock > 1.6) { P.lock = sT; sayB(kb, tt, b, 2.2); } };
     if (pr("KeyE")) {
-      for (const n of npcs) if (!n.done && Math.hypot(n.x - P.x, n.y - P.y) < 26) { talkNpc(n); return; }
-      for (const c of cans) if (c.palm && c.id !== tutPalmId && harvested.indexOf(c.id) < 0 && Math.hypot(c.x - P.x, c.y + 12 - P.y) < 22) { harvested.push(c.id); R.cht += 2; chtShow = 4; flo(c.x, c.y, "+2 chontaduro", "#ff8a4a"); codex("chonta"); tone(700, 0.1, "sine", 0.04, 300); }
+      const n = nearN((q: Npc) => !isOpen(q));
+      if (n) { talkNpc(n); return; }
+      if (nearN(isOpen) || nearCage()) keyTip("E es para hablar. Para abrir, pulsa F", "Para abrir, toca Abrir", "f");
+      else if (nearPalm()) keyTip("E es para hablar. Para cosechar, pulsa G", "Para cosechar, toca Cosechar", "g");
+      else if (nearF) keyTip("E es para hablar. Para revivir el ave, mantén R", "Para revivir el ave, mantén Revivir", "rv");
     }
-    if (kd("KeyE") && nearF && P.dash <= 0) {
+    if (pr("KeyF")) {
+      const n = nearN(isOpen);
+      if (n) { talkNpc(n); return; }
+      if (nearCage() && cageG) { if (bossDead) cageG.req = true; }
+      else if (nearN((q: Npc) => !isOpen(q))) keyTip("F es para abrir. Para hablar, pulsa E", "Para hablar, toca Hablar", "e");
+      else if (nearPalm()) keyTip("F es para abrir. Para cosechar, pulsa G", "Para cosechar, toca Cosechar", "g");
+    }
+    if (pr("KeyG")) {
+      let hv = false;
+      for (const c of cans) if (c.palm && c.id !== tutPalmId && harvested.indexOf(c.id) < 0 && Math.hypot(c.x - P.x, c.y + 12 - P.y) < 22) { hv = true; harvested.push(c.id); R.cht += 2; chtShow = 4; flo(c.x, c.y, "+2 chontaduro", "#ff8a4a"); codex("chonta"); tone(700, 0.1, "sine", 0.04, 300); noise(0.12, 1400, 1.2, 0.03); }
+      if (!hv && (nearN(isOpen) || nearCage())) keyTip("G es para cosechar. Para abrir, pulsa F", "Para abrir, toca Abrir", "f");
+      else if (!hv && nearN((q: Npc) => !isOpen(q))) keyTip("G es para cosechar. Para hablar, pulsa E", "Para hablar, toca Hablar", "e");
+    }
+    // R (mantener): soplar la pluma y revivir al ave
+    if (kd("KeyR") && nearF && P.dash <= 0) {
       P.blow = true; nearF.prog += dt / 1.2;
       if (Math.random() < 0.6) parts.push({ x: P.x, y: P.y - 18, vx: (nearF.x - P.x) * 2 + rnd(-10, 10), vy: (nearF.y - P.y) * 2 - 10, life: 0.4, max: 0.4, c: "#e8f4ff", s: 1, gr: -20 });
       if (Math.floor(nearF.prog * 6) !== Math.floor((nearF.prog - dt / 1.2) * 6)) noise(0.2, 900 + nearF.prog * 900, 1.2, 0.04);
@@ -1259,13 +1764,14 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     } else { P.blow = false; for (const f of feas) if (!f.done) f.prog = Math.max(0, f.prog - dt); }
     // movimiento
     const water = tileAt(P.x, P.y) === 2;
-    const sp = 72 * spdM() * (P.speedT > 0 ? 1.5 : 1) * (P.sh ? 0.5 : 1) * (water ? 0.6 : 1) * (tileAt(P.x, P.y) === 10 ? 0.68 : 1);
-    let vx = P.blow ? 0 : ix * sp, vy = P.blow ? 0 : iy * sp;
+    const sp = 72 * spdM() * (P.speedT > 0 ? 1.5 : 1) * (P.sh ? 0.5 : 1) * (water ? 0.6 : 1) * (tileAt(P.x, P.y) === 10 ? 0.68 : 1) * (tileAt(P.x, P.y) === 20 ? 0.75 : 1);
+    let vx = P.blow ? 0 : ix * sp, vy = P.blow ? 0 : iy * sp; footstep(dt, (vx !== 0 || vy !== 0) && P.dash <= 0);
     if (P.dash > 0) { P.dash -= dt; vx = P.ddx * 250; vy = P.ddy * 250; if (Math.random() < 0.8) parts.push({ x: P.x, y: P.y - 12, vx: 0, vy: 0, life: 0.2, max: 0.2, c: colP ? "#2fd39a" : "#e8e0d0", s: 2, gr: 0 }); }
     if (trapT > 0) { trapT -= dt; vx = 0; vy = 0; P.dash = 0; }
     const ox = P.x, oy = P.y;
-    moveC(P, vx * dt, vy * dt, 4);
-    updMech(dt);
+    passLog = P.dash > 0; moveC(P, vx * dt, vy * dt, 4); passLog = false;
+    if (P.dash <= 0 && boxHit(P.x, P.y, 4) && tileAt(P.x, P.y) === 21) P.dash = 0.03; // no quedarse dentro de un tronco al terminar el dash
+    updMech(dt); updNew(dt);
     tutMoved += Math.hypot(P.x - ox, P.y - oy); P.moving = il > 0 && !P.blow;
     if (water && P.moving && Math.random() < 0.2) parts.push({ x: P.x + rnd(-5, 5), y: P.y, vx: rnd(-10, 10), vy: -10, life: 0.4, max: 0.4, c: "#a8c8d0", s: 1, gr: 30 });
     if ((mL || kd("KeyJ")) && P.cd <= 0 && !P.blow && !P.sh) attack(false);
@@ -1276,7 +1782,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (const p of projs) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
       if (!p.foe && sw && !sw.on && Math.floor((p.y + 8) / TS) * MW + Math.floor(p.x / TS) === sw.i) { p.life = 0; hitSw(); continue; }
-      if (solidAt(p.x, p.y + 8)) { p.life = 0; burst(p.x, p.y, 3, "#a08060", 40); continue; }
+      { const tt = tileAt(p.x, p.y + 8); if (solidAt(p.x, p.y + 8) && tt !== 21 && !(p.k === 2 && tt === 19)) { p.life = 0; burst(p.x, p.y, 3, "#a08060", 40); continue; } }
       if (p.foe) {
         if (P.orb > 0) for (let k = 0; k < 5; k++) { const a = P.orbA + (k * 6.283) / 5; if (Math.hypot(P.x + Math.cos(a) * 18 - p.x, P.y - 12 + Math.sin(a) * 12 - p.y) < 6) { p.life = 0; burst(p.x, p.y, 4, "#ffd21a", 50); } }
         if (p.life > 0 && Math.hypot(p.x - P.x, p.y - (P.y - 10)) < 7) {
@@ -1328,6 +1834,42 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     camX += (clamp(P.x - W / 2, 0, MW * TS - W) - camX) * Math.min(1, dt * 8); camY += (clamp(P.y - 10 - H / 2, 0, MH * TS - H) - camY) * Math.min(1, dt * 8);
   }
 
+  // Emboscado de corteza: destino del camuflaje, largo de la lengua y árboles rotos
+  const corT = new WeakMap<Ent, number[]>(), corL = new WeakMap<Ent, number>();
+  function breakTree(e: Ent): void {
+    const cx0 = Math.floor((e.x + e.ax * 14) / TS), cy0 = Math.floor((e.y + e.ay * 14) / TS), ids: number[] = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = cx0 + dx, y = cy0 + dy, i = y * MW + x; if (x > 2 && y > 6 && x < MW - 3 && y < MH - 3 && M[i] === 3) { M[i] = 0; ids.push(i); for (let k = 0; k < 18; k++) parts.push({ x: x * TS + 8, y: y * TS + 4, vx: rnd(-90, 90), vy: rnd(-110, -20), life: 0.8, max: 0.8, c: pick(["#6a4424", "#3e2614", "#8a6038", "#4a8a30"]), s: 2, gr: 220 }); } }
+    if (ids.length) { cans = cans.filter((c: Can) => ids.indexOf(c.id) < 0); repaint(ids); noise(0.5, 500, 0.8, 0.07); flo(e.x, e.y - 34, "¡Rompió un árbol!", "#e0b048"); }
+  }
+  function drawCorteza(x: number, y: number, e: Ent | null, wh: boolean): void {
+    const st = e ? e.st : "", f = e && (st === "lunge" || st === "lw" || st === "tw" || st === "tongue") ? (e.ax < 0 ? -1 : 1) : e && P.x < e.x ? -1 : 1;
+    const B = wh ? "#fff" : "#6a4424", D = wh ? "#fff" : "#3e2614", Hh = wh ? "#fff" : "#8a6038", G1 = wh ? "#fff" : "#4a8a30", G2 = wh ? "#fff" : "#7ac04a", K = wh ? "#fff" : "#24140a";
+    const step = st === "lunge" || st === "camo" ? Math.sin(sT * 24) : Math.sin(sT * 6) * 0.5, jaw = st === "bw" || st === "tw" || st === "tongue" ? 3 : 1;
+    g.save(); g.translate(R0(x), R0(y)); g.scale(f, 1);
+    // cola en espiral
+    for (let k = 0; k < 26; k++) { const a = k * 0.42, rr = 8 - k * 0.27, px = -26 + Math.cos(a + 3.2) * rr, py = -19 + Math.sin(a + 3.2) * rr; rect(R0(px), R0(py), 2, 2, k % 5 === 0 ? D : B); }
+    rect(-24, -15, 8, 3, B); rect(-20, -14, 4, 2, D);
+    // patas del fondo
+    rect(-9, -11, 3, 7 + R0(step), D); rect(3, -11, 3, 7 - R0(step), D);
+    // cuerpo de corteza
+    rect(-17, -21, 29, 11, K); rect(-16, -20, 27, 9, B); rect(-15, -21, 23, 2, Hh); rect(-14, -12, 23, 2, D);
+    for (const cx2 of [-12, -6, 0, 6]) { rect(cx2, -19, 1, 4, D); rect(cx2 + 1, -16, 1, 3, D); }
+    // púas del lomo
+    for (const sx of [-13, -7, -1, 5]) { rect(sx, -24, 2, 3, Hh); rect(sx, -26, 1, 2, D); }
+    // musgo y lianas
+    rect(-15, -22, 9, 2, G1); rect(-5, -23, 7, 1, G2); rect(3, -22, 5, 1, G1); rect(-9, -20, 1, 9, G1); rect(-3, -19, 1, 6, G2); rect(-22, -16, 5, 1, G1); rect(-25, -21, 1, 4, G1);
+    // cabeza con cresta
+    rect(10, -25, 15, 14, K); rect(11, -24, 13, 12, B); rect(11, -24, 13, 2, Hh); rect(12, -29, 8, 4, B); rect(13, -32, 2, 3, Hh); rect(17, -31, 2, 2, Hh); rect(20, -28, 2, 3, D);
+    // ojo amarillo (brilla al preparar un ataque)
+    const ey = st === "lw" || st === "tw" || st === "bw" ? "#fff6a0" : "#ffd21a"; rect(17, -22, 5, 4, K); rect(18, -21, 3, 2, wh ? "#fff" : ey); rect(19, -21, 1, 2, K);
+    // boca con dientes
+    rect(13, -15, 12, 2 + jaw, K); for (let k = 0; k < 5; k++) { rect(14 + k * 2, -15, 1, 2, "#f4ead8"); rect(15 + k * 2, -14 + jaw, 1, 2, "#f4ead8"); }
+    // patas de adelante con garras
+    rect(-14, -11, 3, 7 - R0(step), B); rect(-16, -4, 7, 2, D); rect(-16, -3, 1, 2, "#e8dcc0"); rect(-12, -3, 1, 2, "#e8dcc0");
+    rect(8, -11, 3, 7 + R0(step), B); rect(6, -4, 7, 2, D); rect(6, -3, 1, 2, "#e8dcc0"); rect(11, -3, 1, 2, "#e8dcc0");
+    g.restore();
+    if (e && st === "tongue") { const L = corL.get(e) || 0, x0 = x + e.ax * 14, y0 = y - 10 + e.ay * 6; g.strokeStyle = "#e85a8a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + e.ax * L, y0 + e.ay * L); g.stroke(); rect(R0(x0 + e.ax * L) - 2, R0(y0 + e.ay * L) - 2, 4, 4, "#ff8ab0"); }
+  }
   function updEnt(e: Ent, dt: number): void {
     e.t += dt; e.fl -= dt; e.cd -= dt; e.hc -= dt; e.mark -= dt;
     if (e.pois > 0 || e.bleed > 0 || e.burn > 0) { e.dot += dt; if (e.dot >= 0.5) { e.dot = 0; if (e.pois > 0) dotHit(e, 1.5 + 1.5 * R.poison, "#8cff5a"); if (e.bleed > 0) dotHit(e, 4, "#ff5050"); if (e.burn > 0) dotHit(e, 4, "#ffa030"); } e.pois -= dt; e.bleed -= dt; e.burn -= dt; if (e.dead) return; }
@@ -1342,8 +1884,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       else if (e.st === "s") { mvx = e.ax * 150; mvy = e.ay * 150; if (e.t > 0.35) { e.st = ""; e.t = 0; e.cd = rnd(1.6, 2.6); } }
       else { if (d < 200) { const w = Math.sin(e.t * 4) * 40; mvx = ux * e.spd - uy * w; mvy = uy * e.spd + ux * w; } if (d < 90 && e.cd <= 0) { e.st = "w"; e.t = 0; e.ax = ux; e.ay = uy; } }
     } else if (e.k === "espinero") {
-      if (e.st === "w") { if (e.t > 0.6) { const n = reg ? 3 : 1, a0 = Math.atan2(P.y - 10 - (e.y - 8), dx); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.3; projs.push({ x: e.x, y: e.y - 8, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, dmg: 10 * (reg ? 1.3 : 1), life: 2.2, foe: true, pierce: 0, hits: [], k: 1 }); } e.st = ""; e.cd = stageI === 1 ? 1.4 : rnd(2, 2.8); tone(500, 0.08, "square", 0.02, -200); } }
-      else if (d < 150 && e.cd <= 0) { e.st = "w"; e.t = 0; }
+      if (e.st === "w") { if (e.t > 0.6) { const n = reg ? 3 : 1, a0 = Math.atan2(P.y - 10 - (e.y - 8), dx); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.3; projs.push({ x: e.x, y: e.y - 8, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, dmg: 10 * (reg ? 1.3 : 1), life: 2.2, foe: true, pierce: 0, hits: [], k: nlShoot(e) === 2 ? 2 : 1 }); } e.st = ""; e.cd = stageI === 1 ? 1.4 : rnd(2, 2.8); tone(500, 0.08, "square", 0.02, -200); } }
+      else if (d < 150 && e.cd <= 0 && nlShoot(e) > 0) { e.st = "w"; e.t = 0; }
     } else if (e.k === "guardian") {
       dmg = 12;
       if (e.st === "w") { if (e.t > 0.8) { e.st = "c"; e.t = 0; thud(0.05); } }
@@ -1358,40 +1900,49 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       if (e.st === "c") { mvx = ux * e.spd * 1.7; mvy = uy * e.spd * 1.7; if (d > 120 || Math.hypot(e.x - e.ax, e.y - e.ay) > 150) { e.st = ""; e.cd = 1.5; } }
       else { mvx = (gx - e.x) * 3; mvy = (gy - e.y) * 3; }
     } else {
-      // Jaguar de Sombra (mini jefe)
+      // Emboscado de corteza (mini jefe, invento del juego). Por dentro sigue siendo el tipo "jaguar".
       dmg = 14;
       if (e.st === "" || e.st === "stalk") {
         e.st = "stalk"; const tan = Math.sin(e.t * 0.7) > 0 ? 1 : -1;
-        mvx = -uy * tan * e.spd + ux * (d - 70) * 1.2; mvy = ux * tan * e.spd + uy * (d - 70) * 1.2;
+        mvx = -uy * tan * e.spd + ux * (d - 80) * 1.2; mvy = ux * tan * e.spd + uy * (d - 80) * 1.2;
         if (e.cd <= 0) {
-          const r2 = Math.random(), live = ents.filter((o: Ent) => !o.dead).length;
-          if (ph2 && r2 < 0.2 && live < 5) { e.st = "howl"; e.t = 0; tone(140, 0.9, "sawtooth", 0.05, 200); }
-          else if (r2 < 0.6) { e.st = "lw"; e.t = 0; e.ax = ux; e.ay = uy; tels.push({ x: e.x, y: e.y, r: 0, t: 0, max: ph2 ? 0.55 : 0.75, a: Math.atan2(uy, ux), len: 160 }); noise(0.6, 300, 1, 0.06); }
-          else { e.st = "bw"; e.t = 0; tels.push({ x: e.x, y: e.y, r: 46, t: 0, max: 0.8, a: 0, len: 0 }); tone(200, 0.7, "sawtooth", 0.03, 300); }
+          const r2 = Math.random();
+          if (r2 < 0.28) { e.st = "tw"; e.t = 0; e.ax = ux; e.ay = uy; tels.push({ x: e.x, y: e.y - 4, r: 0, t: 0, max: ph2 ? 0.5 : 0.65, a: Math.atan2(uy, ux), len: 120 }); tone(320, 0.4, "triangle", 0.03, 400); }
+          else if (r2 < 0.55) { e.st = "lw"; e.t = 0; e.ax = ux; e.ay = uy; tels.push({ x: e.x, y: e.y, r: 0, t: 0, max: ph2 ? 0.55 : 0.75, a: Math.atan2(uy, ux), len: 160 }); noise(0.6, 300, 1, 0.06); }
+          else if (r2 < 0.8) { e.st = "bw"; e.t = 0; tels.push({ x: e.x, y: e.y, r: 46, t: 0, max: 0.8, a: 0, len: 0 }); tone(200, 0.7, "sawtooth", 0.03, 300); }
+          else { const sp = nlFree([4, 8, 23, 15], -1, 100); e.st = "camo"; e.t = 0; corT.set(e, sp || [e.x, e.y]); noise(0.5, 900, 0.6, 0.03); flo(e.x, e.y - 30, "¡Se camufla!", "#c8e8a0"); }
         }
-      } else if (e.st === "lw") { if (e.t > (ph2 ? 0.55 : 0.75)) { e.st = "lunge"; e.t = 0; tone(90, 0.4, "sawtooth", 0.06, -30); } }
+      } else if (e.st === "camo") { const tg = corT.get(e) || [e.x, e.y], qx = tg[0] - e.x, qy = tg[1] - e.y, qd = Math.hypot(qx, qy) || 1; mvx = (qx / qd) * 150; mvy = (qy / qd) * 150; if (qd < 8 || e.t > 1.7) { e.st = "lw"; e.t = 0.2; e.ax = ux; e.ay = uy; tels.push({ x: e.x, y: e.y, r: 0, t: 0, max: 0.55, a: Math.atan2(uy, ux), len: 160 }); noise(0.6, 300, 1, 0.06); } }
+      else if (e.st === "tw") { if (e.t > (ph2 ? 0.5 : 0.65)) { e.st = "tongue"; e.t = 0; corL.set(e, 0); tone(500, 0.15, "square", 0.03, -300); } }
+      else if (e.st === "tongue") {
+        const k = e.t < 0.15 ? e.t / 0.15 : Math.max(0, 1 - (e.t - 0.2) / 0.15); let L = 0; const x0 = e.x + e.ax * 14, y0 = e.y - 10 + e.ay * 6;
+        while (L < 120 * k && !solidAt(x0 + e.ax * L, y0 + e.ay * L + 8)) L += 4; corL.set(e, L);
+        if (e.hc <= 0) for (let q = 0; q <= L; q += 4) if (Math.hypot(x0 + e.ax * q - P.x, y0 + e.ay * q - (P.y - 8)) < 8) { if (hurtP(16, e.x, e.y)) flo(P.x, P.y - 40, "¡Lengua!", "#ff8ab0"); e.hc = 0.6; break; }
+        if (e.t > 0.4) { e.st = "rec"; e.t = 0; corL.set(e, 0); }
+      }
+      else if (e.st === "lw") { if (e.t > (ph2 ? 0.55 : 0.75)) { e.st = "lunge"; e.t = 0; tone(90, 0.4, "sawtooth", 0.06, -30); } }
       else if (e.st === "lunge") { dmg = 22; mvx = e.ax * 250; mvy = e.ay * 250; if (e.t > 0.5) { e.st = "rec"; e.t = 0; } }
       else if (e.st === "bw") { if (e.t > 0.8) { const n = ph2 ? 12 : 9; for (let i = 0; i < n; i++) { const a = (i * 6.283) / n + e.t; projs.push({ x: e.x, y: e.y - 8, vx: Math.cos(a) * 85, vy: Math.sin(a) * 85, dmg: 12, life: 2.4, foe: true, pierce: 0, hits: [], k: 1 }); } if (ph2 && e.ph === 0) { e.ph = 1; e.t = 0.45; } else { e.ph = 0; e.st = "rec"; e.t = 0; } shake = 4; noise(0.3, 500, 1, 0.05); } }
-      else if (e.st === "howl") { if (e.t > 1) { for (let i = 0; i < 3; i++) { const s = freeSpot(60, 110); if (s) ents.push(mkEnt("sombra", s[0], s[1])); } e.st = "rec"; e.t = 0; } }
       else if (e.st === "rec") { if (e.t > 0.6) { e.st = "stalk"; e.cd = ph2 ? rnd(0.9, 1.3) : rnd(1.4, 2); } }
     }
     if (lc.mech === "pantano" && e.k !== "murci" && e.k !== "lazo" && tileAt(e.x, e.y) === 10) { mvx *= 0.75; mvy *= 0.75; }
     if ((has("hoacin") && d < 70) || (pIsl && d < 90)) { mvx *= pIsl ? 0.45 : 0.6; mvy *= pIsl ? 0.45 : 0.6; }
     if (e.k === "murci" || e.k === "lazo") { e.x = clamp(e.x + (mvx + e.kx) * dt, 20, MW * TS - 20); e.y = clamp(e.y + (mvy + e.ky) * dt, 20, MH * TS - 20); }
-    else { const bl = moveE(e, (mvx + e.kx) * dt, (mvy + e.ky) * dt, Math.min(6, e.r * 0.7)); if (bl && e.st === "lunge") { e.st = "rec"; e.t = -0.6; e.stun = 1; shake = 6; thud(0.08); flo(e.x, e.y - 24, "¡Aturdido!", "#ffd21a"); } if (bl && e.st === "c") { e.st = "r"; e.t = 0; } }
+    else { const bl = moveE(e, (mvx + e.kx) * dt, (mvy + e.ky) * dt, Math.min(6, e.r * 0.7)); if (bl && e.st === "lunge") { e.st = "rec"; e.t = -0.6; e.stun = 1; shake = 6; thud(0.08); flo(e.x, e.y - 24, "¡Aturdido!", "#ffd21a"); breakTree(e); } if (bl && e.st === "c") { e.st = "r"; e.t = 0; } }
     e.kx *= Math.pow(0.002, dt); e.ky *= Math.pow(0.002, dt);
     if (d < e.r + 6 && e.hc <= 0 && e.stun <= 0 && e.k !== "espinero") { if (hurtP(dmg * (reg ? 1.3 : 1), e.x, e.y)) e.hc = 0.9; else e.hc = 0.4; }
   }
 
   // ---------- escena lateral (Iwia) ----------
   function startSide(): void {
-    scene = "side"; sT = 0; reg = 1;
+    scene = "side"; sT = 0; reg = 1; racha = 0;
     P.x = 50; P.y = GR; P.vx = 0; P.vy = 0; P.gr = true; P.fx = 1; P.fy = 0; P.ammo = R.ammoMax; P.ab = [0, 0]; P.dash = 0; P.dashCd = 0; P.inv = 0; P.sta = 100; P.orb = 0; P.speedT = 0; P.wpn = 0; P.pal = 0; P.sh3 = has("guacamayo") ? 3 : 0; P.shRg = 0;
+    iwPos = iwTgt = IWX; iwN = 0; bar2T = 0;
     iw = { hp: 8000, max: 8000, ph: 1, st: "roar", t: 0, dur: 1.6, atk: "", arm: 0, arm2: 0, lean: 0, mouth: 1, fl: 0, stun: 0, deadT: 0, last: "", inv: 1.6, rage: 0, q: [], trans: 0, hurt: 0 };
     shocks = []; rocks = []; sweeps = []; marks = []; falls = []; asts = []; orbs = []; projs = []; parts = []; flos = [];
     astT = 4; sun = 0; sunT = 0; sunReady = false; astFirst = true;
     sideBg = mk(W, H); const sv = g; void sv;
-    shake = 8; thud(0.1); tone(70, 1.1, "sawtooth", 0.07, -30);
+    shake = 8; thud(0.1); tone(70, 1.1, "sawtooth", 0.07, -30); roar(true);
     sayB("¡Salta las ondas (W/Espacio) y dispara a la cabeza!", "¡Salta las ondas con Salto y dispara con Atacar!", "jmp", 3.5);
   }
   const pS = (): number => (iw.ph === 1 ? 1 : 0.78);
@@ -1403,21 +1954,23 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     }
     return [P.fx >= 0 ? 0.97 : -0.97, -0.24];
   }
-  function hitIw(d: number, x: number, y: number, crit: boolean): void {
+  function hitIw(d: number, x: number, y: number, crit: boolean, pl?: boolean): void {
     if (iw.st === "dead" || iw.inv > 0) { tone(180, 0.04, "square", 0.012, 0); return; }
-    const c = crit || Math.random() < R.crit;
-    const dmg = Math.round(d * R.dmg * (c ? 2 : 1) * (iw.stun > 0 ? 1.3 : 1));
+    const c = crit || Math.random() < critCh();
+    if (pl) rachaUp();
+    const dmg = Math.round(d * R.dmg * (c ? critMul() : 1) * (iw.stun > 0 ? 1.3 : 1));
     iw.hp -= dmg; iw.fl = 0.07; if (iw.ph === 1 && Math.hypot(x - iwHX(), y - iwHY()) < 26) iw.hurt = 0.35; sun = Math.min(100, sun + dmg * 0.13);
     flo(x, y, c ? dmg + "!" : String(dmg), c ? "#ffd21a" : "#f4ead8"); burst(x, y, 4, "#ffd24a", 60);
     tone(rnd(240, 320), 0.05, "square", 0.02, -100);
     if (sun >= 100 && !sunReady) { sunReady = true; sayB("¡El SOPLO DEL SOL está listo! Presiona X", "¡El SOPLO DEL SOL está listo! Toca Soplo del Sol", "x", 3.5); tone(880, 0.3, "triangle", 0.05, 0); }
     if (iw.hp <= 0) { iw.hp = 0; iw.st = "dead"; iw.deadT = 0; shake = 14; burst(iwFoot() - 10, GR - 100, 60, "#1a0f24", 160); tone(70, 1.5, "sawtooth", 0.08, -40); noise(1.2, 200, 0.7, 0.1); return; }
     if (iw.ph === 1 && iw.hp < iw.max * 0.5) {
-      iw.ph = 2; iw.trans = 1.15; iw.st = "roar"; iw.t = 0; iw.dur = 1.6; iw.inv = 1.6; shocks = []; sweeps = []; shake = 12; tone(60, 1.2, "sawtooth", 0.08, -20);
+      iw.hp = iw.max * 0.5; bar2T = 1.2; iwTgt = IWX + 24; iwN = 0;
+      iw.ph = 2; iw.trans = 1.15; iw.st = "roar"; iw.t = 0; iw.dur = 1.6; iw.inv = 1.6; shocks = []; sweeps = []; shake = 12; tone(60, 1.2, "sawtooth", 0.08, -20); roar(true);
       R.birds.forEach((s: Sp, i: number) => asts.push({ sp: s, x: -10 - i * 14, y: rnd(20, 80), t: -0.3 * i, heal: s === "eufonia", sy: 0 })); astT = 4;
-      openDlg([l("IE", "¡Esas aves eran MÍAS! ¡Las devoraré otra vez!"), l("E", "Nunca fueron tuyas. ¡Aves, conmigo!")], () => { if (amu() && R.dove > 0) sayB("FASE 2: todas tus aves te ayudan · V: llama a Yápankam", "FASE 2: todas tus aves te ayudan · toca Paloma: llama a Yápankam", "pal", 3.5); else say("FASE 2: cuidado con el barrido, su aliento y los espíritus", 3.2); }, undefined, true);
+      openDlg([l("IE", "¡Esas aves eran MÍAS! ¡Las devoraré otra vez!"), l("E", "Nunca fueron tuyas. ¡Aves, conmigo!")], () => { if (amu() && R.dove > 0) sayB("¡Todas tus aves te ayudan! · V: llama a Yápankam", "¡Todas tus aves te ayudan! · toca Paloma: llama a Yápankam", "pal", 3.5); else say("¡Sigue en pie! Cuidado con el barrido, su aliento y los espíritus", 3.2); }, undefined, true);
     }
-    if (iw.ph === 2 && !iw.rage && iw.hp < iw.max * 0.25) { iw.rage = 1; iw.st = "roar"; iw.t = 0; iw.dur = 1.4; iw.inv = 1.4; iw.q = ["slam", "throw", "sweep", "orbs"]; shake = 12; tone(55, 1.2, "sawtooth", 0.08, -20); say("¡Iwia se enfurece! Ataques en cadena: mira las señales", 3); }
+    if (iw.ph === 2 && !iw.rage && iw.hp < iw.max * 0.25) { iw.rage = 1; iw.st = "roar"; iw.t = 0; iw.dur = 1.4; iw.inv = 1.4; iw.q = ["slam", "throw", "sweep", "orbs"]; shake = 12; tone(55, 1.2, "sawtooth", 0.08, -20); roar(false); say("¡Iwia se enfurece! Ataques en cadena: mira las señales", 3); }
   }
   function pickAtk(): string {
     if (iw.q.length) { const a = iw.q.shift() as string; iw.last = a; return a; }
@@ -1429,10 +1982,11 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     const left = kd("KeyA", "ArrowLeft") || (tJ.on && tJ.x < -0.3), right = kd("KeyD", "ArrowRight") || (tJ.on && tJ.x > 0.3);
     P.cd -= dt; P.dashCd -= dt; P.inv -= dt; P.speedT -= dt; P.orb -= dt; P.eatCd -= dt; P.slash -= dt; P.ab[0] -= dt; P.ab[1] -= dt; P.anim += dt; iw.inv -= dt; iw.fl -= dt; P.pal -= dt; shieldRegen(dt);
     P.ammoT += dt; if (P.ammoT > 0.5 * atkM() && P.ammo < R.ammoMax) { P.ammo++; P.ammoT = 0; }
-    P.sh = (mR || kd("KeyF", "KeyK")) && P.sta > 4 && P.dash <= 0; if (P.sh && !P.shW) P.shT = 0; P.shW = P.sh; P.shT += dt;
+    P.sh = (mR || kd("KeyK")) && P.sta > 4 && P.dash <= 0; if (P.sh && !P.shW) P.shT = 0; P.shW = P.sh; P.shT += dt;
     P.sta = P.sh ? Math.max(0, P.sta - (10 * dt) / R.shield) : Math.min(100, P.sta + 28 * dt);
     if (pr("KeyQ") || wheel !== 0) P.wpn = 1 - P.wpn;
-    if (pr("KeyR")) eat(); if (pr("KeyV")) callDove();
+    if (pr("KeyZ")) eat(); if (pr("KeyV")) callDove();
+    if (pr("KeyC") && P.ammo < R.ammoMax) { P.ammo = R.ammoMax; P.ammoT = 0; relFlash = 0.28; tone(880, 0.06, "square", 0.025, 200); }
     if (pr("KeyX")) { if (sunReady) { sunReady = false; sun = 0; sunT = 2; sunTick = 0; iw.stun = Math.max(iw.stun, 3); iw.st = "idle"; iw.t = 0; iw.dur = 3; shocks = []; sweeps = []; shake = 10; hurtFl = 0; tone(523, 0.8, "triangle", 0.06, 0); tone(784, 0.8, "triangle", 0.05, 0, 0.15); tone(1046, 1, "triangle", 0.05, 0, 0.3); for (let i = 0; i < Math.min(30, R.revived + 6); i++) flys.push({ k: R.birds.length ? R.birds[i % R.birds.length] : SPL[i % 9], x: rnd(-40, 0), y: rnd(10, 150), vx: rnd(180, 260), vy: rnd(-40, 20), t: 2 }); } else say("El Soplo del Sol se carga al golpear a Iwia", 1.6); }
     if (sunT > 0) { sunT -= dt; sunTick -= dt; if (sunTick <= 0) { sunTick = 0.1; hitIw(9, iwFoot() + rnd(-30, 20), GR - rnd(40, 130), false); } }
     const colP = has("ermitano");
@@ -1440,13 +1994,13 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (pr("KeyW", "ArrowUp", "Space")) P.jb = 0.12;
     const sp = 92 * spdM() * (P.speedT > 0 ? 1.4 : 1) * (P.sh ? 0.5 : 1);
     if (P.dash > 0) { P.dash -= dt; P.vx = P.ddx * 260; P.vy = 0; parts.push({ x: P.x, y: P.y - 14, vx: 0, vy: 0, life: 0.2, max: 0.2, c: "#c8f0ff", s: 2, gr: 0 }); }
-    else { P.vx = left && !right ? -sp : right && !left ? sp : 0; if (P.vx) P.fx = Math.sign(P.vx); }
+    else { P.vx = left && !right ? -sp : right && !left ? sp : 0; if (P.vx) P.fx = Math.sign(P.vx); footstep(dt, P.vx !== 0 && P.gr); }
     if (mUsed > 0 && P.dash <= 0) P.fx = mx >= P.x ? 1 : -1;
     P.coy = P.gr ? 0.1 : P.coy - dt; P.jb -= dt;
     if (P.jb > 0 && P.coy > 0 && P.dash <= 0) { P.vy = -255; P.gr = false; P.coy = 0; P.jb = 0; tone(420, 0.08, "square", 0.02, -200); }
     if (P.dash <= 0) P.vy += 700 * dt;
     if (iw.st === "atk" && iw.atk === "inhale") { P.x += 62 * dt * (P.sh ? 0.4 : 1); if (Math.random() < 0.5) parts.push({ x: rnd(0, 200), y: rnd(40, 160), vx: 160, vy: (GR - 104 - 100) * 0.3, life: 0.6, max: 0.6, c: pick(["#3a7e3a", "#7a5a36", "#2a5a30"]), s: 2, gr: 0 }); }
-    const py0 = P.y; P.x = clamp(P.x + P.vx * dt, 10, 206); P.y += P.vy * dt; P.gr = false;
+    const py0 = P.y; P.x = clamp(P.x + P.vx * dt, 10, iwFoot() - 50); P.y += P.vy * dt; P.gr = false;
     if (P.vy >= 0 && P.y >= GR) { P.y = GR; P.vy = 0; P.gr = true; }
     if (!kd("KeyS", "ArrowDown") && !(tJ.on && tJ.y > 0.75)) for (const p of PLAT) if (P.x + 4 > p.x && P.x - 4 < p.x + p.w && P.vy >= 0 && py0 <= p.y + 2 && P.y >= p.y) { P.y = p.y; P.vy = 0; P.gr = true; }
     if ((mL || kd("KeyJ")) && P.cd <= 0 && !P.sh) attack(true);
@@ -1454,27 +2008,29 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (const p of projs) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0 || p.foe) continue;
       const head = Math.hypot(p.x - iwHX(), p.y - iwHY()) < 24, body = ((p.x - iwBX()) / iwBRX()) ** 2 + ((p.y - iwBY()) / iwBRY()) ** 2 < 1;
-      if (head || body) { p.life = 0; if (head) { hitIw(p.dmg * 1.5, p.x, p.y, false); if (Math.random() < 0.3) flo(p.x, p.y - 8, "¡Cabeza!", "#ffd21a"); } else hitIw(p.dmg, p.x, p.y, false); }
+      if (head || body) { p.life = 0; if (head) { hitIw(p.dmg * 1.5, p.x, p.y, false, true); if (Math.random() < 0.3) flo(p.x, p.y - 8, "¡Cabeza!", "#ffd21a"); } else hitIw(p.dmg, p.x, p.y, false, true); }
       for (const r of rocks) if (Math.hypot(r.x - p.x, r.y - p.y) < r.r + 2) { p.life = 0; }
       for (const o of orbs) if (p.life > 0 && o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) < 8) { p.life = 0; o.hp--; burst(o.x, o.y, 5, "#b48cff", 50); if (o.hp <= 0) { sun = Math.min(100, sun + 3); tone(700, 0.08, "triangle", 0.03, 200); } }
     }
     projs = projs.filter((p: Proj) => p.life > 0 && p.x > -10 && p.x < W + 10 && p.y > -20 && p.y < H);
     // IA de Iwia
+    if (bar2T > 0) bar2T = Math.max(0, bar2T - dt);
+    if (iw.st !== "dead" && Math.abs(iwTgt - iwPos) > 0.5) { const dv = Math.sign(iwTgt - iwPos) * Math.min(Math.abs(iwTgt - iwPos), 46 * dt); iwPos += dv; if (Math.floor(sT * 3) !== Math.floor((sT - dt) * 3)) { thud(0.04); burst(iwPos - 20, GR - 2, 4, "#6a4a28", 40, 20); } if (P.x > iwPos - 80) P.x = iwPos - 80; }
     if (iw.trans > 0) iw.trans = Math.max(0, iw.trans - dt);
     if (iw.hurt > 0) iw.hurt = Math.max(0, iw.hurt - dt);
     if (iw.st !== "dead") {
       iw.t += dt; const u = iw.dur > 0 ? clamp(iw.t / iw.dur, 0, 1) : 1;
       if (iw.stun > 0) { iw.stun -= dt; iw.arm = 0.5; iw.lean = 4; iw.mouth = 0.2; }
       else if (iw.st === "roar") { iw.mouth = 1; iw.arm = -0.3 + Math.sin(iw.t * 10) * 0.2; iw.lean = Math.sin(iw.t * 8) * 3; if (iw.t >= iw.dur) { iw.st = "idle"; iw.t = 0; iw.dur = 0.6; } }
-      else if (iw.st === "idle") { iw.arm *= 0.9; iw.arm2 *= 0.9; iw.mouth = 0.15; iw.lean = Math.sin(sT * 1.2) * 2; if (iw.t >= iw.dur) { iw.atk = pickAtk(); iw.st = "wind"; iw.t = 0; iw.dur = { slam: 0.85, throw: 0.7, sweep: 0.9, debris: 0.8, inhale: 0.6, orbs: 0.9 }[iw.atk] as number * pS(); if (iw.atk === "debris") { for (let i = 0; i < 4 + iw.ph; i++) marks.push({ x: rnd(14, 200), y: GR, t: 0, max: iw.dur }); const p = pick(PLAT); marks.push({ x: p.x + rnd(8, p.w - 8), y: p.y, t: 0, max: iw.dur }); } if (iw.atk === "slam") noise(0.4, 80, 0.8, 0.04); if (iw.atk === "inhale") say("¡Te jala! Corre a la izquierda o usa el Tantar", 2); } }
+      else if (iw.st === "idle") { iw.arm *= 0.9; iw.arm2 *= 0.9; iw.mouth = 0.15; iw.lean = Math.sin(sT * 1.2) * 2; if (iw.t >= iw.dur) { iw.atk = pickAtk(); iw.st = "wind"; if (iw.atk === "slam" || iw.atk === "sweep") growl(); else if (iw.atk === "inhale") roar(false); iw.t = 0; iw.dur = { slam: 0.85, throw: 0.7, sweep: 0.9, debris: 0.8, inhale: 0.6, orbs: 0.9 }[iw.atk] as number * pS(); if (iw.atk === "debris") { for (let i = 0; i < 4 + iw.ph; i++) marks.push({ x: rnd(14, iwFoot() - 30), y: GR, t: 0, max: iw.dur }); const p = pick(PLAT); marks.push({ x: p.x + rnd(8, p.w - 8), y: p.y, t: 0, max: iw.dur }); } if (iw.atk === "slam") noise(0.4, 80, 0.8, 0.04); if (iw.atk === "inhale") say("¡Te jala! Corre a la izquierda o usa el Tantar", 2); } }
       else if (iw.st === "wind") {
         if (iw.atk === "slam") { iw.arm = -1.6 * u; iw.lean = 6 * u; } else if (iw.atk === "throw") { iw.arm2 = -1.4 * u; } else if (iw.atk === "sweep") { iw.arm = 0.8 * u; iw.lean = -4 * u; } else if (iw.atk === "inhale") { iw.mouth = u; iw.lean = -3 * u; } else { iw.arm = -1 * u; iw.arm2 = -1 * u; }
         if (iw.t >= iw.dur) fireIw();
       } else if (iw.st === "atk") {
         if (iw.atk === "slam") { iw.arm = 0.6; iw.lean = -5; } else if (iw.atk === "sweep") iw.arm = 1.5; else if (iw.atk === "inhale") iw.mouth = 1;
-        if (iw.t >= iw.dur) { iw.st = "idle"; iw.t = 0; iw.dur = iw.q.length ? 0.45 : iw.ph === 1 ? 1.15 : iw.rage ? 0.65 : 0.8; iw.atk = ""; }
+        if (iw.t >= iw.dur) { iw.st = "idle"; iw.t = 0; iw.dur = iw.q.length ? 0.45 : iw.ph === 1 ? 1.15 : iw.rage ? 0.65 : 0.8; iw.atk = ""; if (!iw.q.length && ++iwN >= (iw.ph === 1 ? 4 : 3)) { iwN = 0; iwTgt = iwTgt > IWX + 8 ? IWX : IWX + 24; iw.dur += 0.7; flo(iwPos - 20, GR - 150, iwTgt > iwPos ? "Iwia retrocede" : "¡Iwia avanza!", "#ff8a6a"); } }
       }
-      if (iw.st === "atk" && iw.atk === "inhale" && P.x > iwFoot() - 72 && P.inv <= 0) { if (sHurt(18)) P.x -= 40; }
+      if (iw.st === "atk" && iw.atk === "inhale" && P.x > iwFoot() - 80 && P.inv <= 0) { if (sHurt(18)) P.x -= 40; }
     } else { iw.deadT += dt; iw.lean = iw.deadT * 10; if (iw.deadT > 3) goStage(stageI + 1); }
     // peligros
     for (const s of shocks) { s.x += s.vx * dt; if (Math.abs(s.x - P.x) < 9 && P.y > GR - 12) sHurt(16); }
@@ -1490,7 +2046,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     // espíritus de sombra (fase 2): persiguen lento; 2 dardos los deshacen; el Tantar los bloquea
     for (const o of orbs) { o.t += dt; const ax = P.x - o.x, ay = P.y - 16 - o.y, dd = Math.hypot(ax, ay) || 1; o.vx += (ax / dd) * 70 * dt; o.vy += (ay / dd) * 70 * dt; const v = Math.hypot(o.vx, o.vy), vm = has("hoacin") ? 46 : 58; if (v > vm) { o.vx *= vm / v; o.vy *= vm / v; } o.x += o.vx * dt; o.y += o.vy * dt; if (dd < 10 && o.hp > 0) { o.hp = 0; if (P.sh) { burst(o.x, o.y, 8, "#b48cff", 60); tone(500, 0.06, "square", 0.03, -200); } else sHurt(12); } }
     orbs = orbs.filter((o: { hp: number; t: number }) => o.hp > 0 && o.t < 7);
-    if (P.x > iwFoot() - 54 && P.y > GR - 100 && iw.st !== "dead") { if (sHurt(14)) { P.x -= 24; P.vx = -100; } }
+    if (P.x > iwFoot() - 76 && P.y > GR - 100 && iw.st !== "dead" && Math.abs(iwTgt - iwPos) < 0.5) { if (sHurt(14)) { P.x -= 24; P.vx = -100; } }
     // apoyo automático de las aves revividas
     astT -= dt;
     if (astT <= 0 && iw.st !== "dead") {
@@ -1507,8 +2063,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   function fireIw(): void {
     iw.st = "atk"; iw.t = 0;
     if (iw.atk === "slam") { iw.dur = 0.25; shake = 10; thud(0.1); burst(iwFoot() - 50, GR - 4, 16, "#6a4a28", 90, 60); shocks.push({ x: iwFoot() - 50, vx: -(150 + iw.ph * 25) }); if (iw.ph === 2) shocks.push({ x: iwFoot() - 50, vx: -95 }); }
-    else if (iw.atk === "throw") { iw.dur = 0.25; noise(0.2, 400, 1.2, 0.05); for (let i = 0; i < iw.ph; i++) { const ox = iwFoot() + 16, oy = GR - 130, tx2 = clamp(P.x + rnd(-14, 14), 12, 200), T = 0.9 + i * 0.18, gy = 500; rocks.push({ x: ox, y: oy, vx: (tx2 - ox) / T, vy: (P.y - 12 - oy) / T - 0.5 * gy * T, r: 6 }); marks.push({ x: tx2, y: P.gr ? P.y : GR, t: 0, max: -T }); } }
-    else if (iw.atk === "sweep") { iw.dur = 0.55 * pS(); noise(0.35, 220, 0.7, 0.07); sweeps.push({ x: 210, vx: -440, life: 0.6 }); }
+    else if (iw.atk === "throw") { iw.dur = 0.25; noise(0.2, 400, 1.2, 0.05); for (let i = 0; i < iw.ph; i++) { const ox = iwFoot() + 16, oy = GR - 130, tx2 = clamp(P.x + rnd(-14, 14), 12, iwFoot() - 30), T = 0.9 + i * 0.18, gy = 500; rocks.push({ x: ox, y: oy, vx: (tx2 - ox) / T, vy: (P.y - 12 - oy) / T - 0.5 * gy * T, r: 6 }); marks.push({ x: tx2, y: P.gr ? P.y : GR, t: 0, max: -T }); } }
+    else if (iw.atk === "sweep") { iw.dur = 0.55 * pS(); noise(0.35, 220, 0.7, 0.07); sweeps.push({ x: iwFoot() - 20, vx: -440, life: 0.6 }); }
     else if (iw.atk === "inhale") { iw.dur = 2.2; noise(2.2, 300, 0.5, 0.06); }
     else if (iw.atk === "orbs") { iw.dur = 0.4; tone(200, 0.5, "triangle", 0.05, -120); const n = iw.rage ? 4 : 3; for (let i = 0; i < n; i++) orbs.push({ x: iwFoot() - 10, y: GR - 124 + i * 16, vx: -30 - i * 8, vy: rnd(-20, 20), hp: 2, t: 0 }); }
     else { iw.dur = 0.3; noise(0.3, 300, 1, 0.06); }
@@ -1516,7 +2072,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   function sHurt(d: number): boolean {
     if (P.inv > 0 || P.dash > 0 || iw.st === "dead") return false;
     if (shieldHit(P.x, P.y - 16)) return false;
-    d = Math.round(d * (has("mirlo") ? 0.75 : 1)); R.hp -= d; P.inv = 0.9; shake = Math.max(shake, 6); hurtFl = 0.3; stop = Math.max(stop, 0.06);
+    d = Math.round(d * (has("mirlo") ? 0.75 : 1)); R.hp -= d; rachaReset(); P.inv = 0.9; shake = Math.max(shake, 6); hurtFl = 0.3; stop = Math.max(stop, 0.06);
     flo(P.x, P.y - 34, "-" + d, "#ff5a4a"); tone(150, 0.2, "sawtooth", 0.06, -70); burst(P.x, P.y - 14, 10, "#ff6a4a", 80, 40);
     if (R.hp <= 0) { R.hp = 0; ov = "dead"; sT = 0; tone(80, 0.8, "sawtooth", 0.07, -40); }
     return true;
@@ -1594,6 +2150,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   };
   const IW16_FR: Record<string, HTMLCanvasElement[]> = {};
   const iwia16On = (): boolean => IW16_ST.indexOf(STAGES[stageI].id) >= 0;
+  const iwV16 = (): boolean => iwia16On() || STAGES[stageI].id === "c5" || STAGES[stageI].id === "boss";
   function iwia16Frame(anim: string, t: number): HTMLCanvasElement {
     if (!IW16_FR[anim]) IW16_FR[anim] = IW16_DAT[anim].map((r: string) => spr(r.split("|"), IW16_PAL));
     const fr = IW16_FR[anim];
@@ -1612,6 +2169,31 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   function portraitIwia16(x: number, y: number): void {
     g.imageSmoothingEnabled = false;
     g.drawImage(iwia16Frame("idle", 0), 13, 3, 20, 20, x, y, 40, 40);
+  }
+  // Iwia de la pelea final: mismo sprite v16 de la cinemática inicial, a 3× entero. Animaciones por transformación.
+  const iwTint: Record<string, HTMLCanvasElement> = {};
+  function iwTinted(im: HTMLCanvasElement, key: string, col: string): HTMLCanvasElement {
+    if (!iwTint[key]) { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d") as CanvasRenderingContext2D; x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); iwTint[key] = c; }
+    return iwTint[key];
+  }
+  function drawIwiaBoss(fx: number, gy: number, alpha: number): void {
+    const moving = Math.abs(iwTgt - iwPos) > 0.5 && iw.st !== "dead", anim = moving ? "walk" : "idle";
+    const fr = Math.floor(sT * (moving ? 7 : 1.8)), im = iwia16Frame(anim, sT), sc = 3, dw = im.width * sc, dh = im.height * sc;
+    const sq = clamp(-iw.arm, -1.6, 1.6) * 0.035 + (iw.st === "atk" && iw.atk === "slam" ? -0.06 : 0);
+    const inh = iw.st === "atk" && iw.atk === "inhale" ? 0.04 * Math.sin(sT * 30) : 0;
+    g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = false;
+    g.translate(R0(fx), R0(gy)); g.rotate(iw.lean * 0.012); g.scale(1 - sq * 0.5 + inh, 1 + sq);
+    if (iw.ph === 2) { g.fillStyle = `rgba(150,60,220,${0.16 + 0.08 * Math.sin(sT * 4)})`; ell(0, -dh * 0.45, dw * 0.55, dh * 0.5); }
+    g.fillStyle = "rgba(0,0,0,0.35)"; ell(0, 0, dw * 0.38, 5);
+    const x0 = -23 * sc, y0 = -(dh - 1);
+    g.drawImage(im, 0, 0, im.width, im.height, x0, y0, dw, dh);
+    if (iw.ph === 2) { g.globalAlpha = alpha * (0.22 + 0.1 * Math.sin(sT * 6)); g.drawImage(iwTinted(im, anim + fr % 4 + "p", "#a040ff"), x0, y0, dw, dh); g.globalAlpha = alpha; }
+    if (iw.fl > 0 || iw.hurt > 0.08) { g.globalAlpha = alpha * 0.65; g.drawImage(iwTinted(im, anim + fr % 4 + "w", "#ffffff"), x0, y0, dw, dh); g.globalAlpha = alpha; }
+    // ojos encendidos al preparar un ataque; boca abierta al rugir o aspirar
+    if (iw.st === "wind" || iw.st === "roar" || iw.rage) { const eg = iw.st === "wind" ? 0.5 + 0.5 * Math.sin(iw.t * 24) : 0.8; g.fillStyle = `rgba(255,${iw.ph === 2 ? 80 : 190},30,${eg})`; g.fillRect(x0 + 18 * sc, y0 + 11 * sc, 2 * sc, 2 * sc); g.fillRect(x0 + 26 * sc, y0 + 11 * sc, 2 * sc, 2 * sc); }
+    if (iw.mouth > 0.35) { g.fillStyle = `rgba(${iw.ph === 2 ? "200,80,255" : "255,110,40"},${Math.min(0.85, iw.mouth)})`; ell(0, y0 + 18 * sc, 13 * iw.mouth + 4, 3 + 5 * iw.mouth); }
+    if (iw.arm2 < -0.5) { rect(x0 + 40 * sc, y0 + 6 * sc, 8, 8, "#6a4a28"); rect(x0 + 40 * sc, y0 + 6 * sc, 8, 2, "#9a7448"); }
+    g.restore();
   }
   function iwiaDraw(x: number, y: number, s: number, arm: number, arm2: number, mouth: number, sil: boolean, fl: boolean, alpha: number): void {
     g.save(); g.globalAlpha = alpha; g.translate(R0(x), R0(y)); g.scale(s, s);
@@ -2620,6 +3202,15 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     }
     g.restore();
   }
+  // espina de Iwia: estrella magenta que gira, borde negro, halo que late y estela (distinta de las hojas, que son verdes/ocre y caen lento)
+  function foeShot(px: number, py: number, vx: number, vy: number): void {
+    const pu = 0.5 + 0.5 * Math.sin(sT * 16 + px * 0.2), vl = Math.hypot(vx, vy) || 1, ux = vx / vl, uy = vy / vl;
+    g.fillStyle = `rgba(255,40,190,${0.2 + 0.2 * pu})`; ell(px, py, 7, 7);
+    rect(px - ux * 6 - 1, py - uy * 6 - 1, 2, 2, "rgba(255,110,220,0.75)"); rect(px - ux * 10, py - uy * 10, 1, 1, "rgba(255,110,220,0.5)");
+    if (Math.floor(sT * 12 + px * 0.05) % 2 === 0) { rect(px - 4, py - 1, 9, 3, "#14000c"); rect(px - 1, py - 4, 3, 9, "#14000c"); rect(px - 3, py, 7, 1, "#ff2ec4"); rect(px, py - 3, 1, 7, "#ff2ec4"); }
+    else { rect(px - 3, py - 3, 7, 7, "#14000c"); rect(px - 2, py - 2, 5, 5, "#ff2ec4"); rect(px - 3, py - 3, 1, 1, "#ff2ec4"); rect(px + 3, py - 3, 1, 1, "#ff2ec4"); rect(px - 3, py + 3, 1, 1, "#ff2ec4"); rect(px + 3, py + 3, 1, 1, "#ff2ec4"); }
+    rect(px - 1, py - 1, 3, 3, "#ffe6f6"); rect(px, py, 1, 1, "#ffffff");
+  }
   function drawEnt(e: Ent): void {
     const x = R0(e.x), y = R0(e.y), w = e.fl > 0;
     g.fillStyle = "rgba(0,0,0,0.3)"; ell(x, y, e.r + 1, 2);
@@ -2628,7 +3219,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     else if (e.k === "murci") { const fy = y - 14 + Math.sin(e.t * 6) * 2, up = Math.sin(e.t * 20) > 0, c = w ? "#fff" : e.st === "w" ? "#5a1a2a" : "#221428"; rect(x - 2, fy - 2, 5, 4, c); if (up) { rect(x - 8, fy - 4, 6, 2, c); rect(x + 3, fy - 4, 6, 2, c); } else { rect(x - 7, fy, 5, 2, c); rect(x + 3, fy, 5, 2, c); } rect(x - 1, fy - 1, 1, 1, "#ff4a2a"); rect(x + 1, fy - 1, 1, 1, "#ff4a2a"); }
     else if (e.k === "espinero") { const c = w ? "#fff" : "#2a3a1e"; rect(x - 6, y - 9, 12, 9, c); rect(x - 4, y - 12, 8, 3, c); rect(x - 7, y - 6, 1, 3, "#9a7aa0"); rect(x + 6, y - 6, 1, 3, "#9a7aa0"); rect(x - 1, y - 15, 2, 3, "#9a7aa0"); rect(x - 3, y - 10, 6, 3, e.st === "w" ? (Math.floor(e.t * 20) % 2 ? "#ffd21a" : "#ff4a2a") : "#5a1a3a"); }
     else if (e.k === "guardian") { const c = w ? "#fff" : "#3a3836"; const sh2 = e.st === "w" ? rnd(-1, 1) : 0; rect(x - 8 + sh2, y - 18, 16, 18, c); rect(x - 10 + sh2, y - 14, 3, 8, c); rect(x + 7 + sh2, y - 14, 3, 8, c); rect(x - 6 + sh2, y - 18, 6, 3, "#3a6a40"); rect(x - 2 + sh2, y - 13, 4, 3, e.st === "w" || e.st === "c" ? "#ff3a1a" : e.st === "r" ? "#ffd21a" : "#a02010"); if (e.st === "r") tx("!", x, y - 30, "#ffd21a", 8, 1); }
-    else { const f = e.ax < 0 ? -1 : 1, c = w ? "#fff" : "#120e18"; g.save(); g.translate(x, y); g.scale(f, 1); rect(-14, -14, 26, 10, c); rect(8, -18, 10, 9, c); rect(-18, -16, 6, 2, c); rect(-12, -5, 4, 5, c); rect(6, -5, 4, 5, c); rect(-8, -5, 4, 5, c); rect(2, -5, 4, 5, c); for (let i = 0; i < 5; i++) rect(-11 + i * 5, -12 + (i % 2) * 3, 2, 2, "#2a2238"); rect(14, -16, 2, 2, e.st === "lw" || e.st === "bw" ? "#ffd21a" : "#ff3a1a"); g.restore(); }
+    else { if (e.st === "camo") g.globalAlpha = 0.22 + 0.08 * Math.sin(sT * 12); drawCorteza(x, y, e, w); g.globalAlpha = 1; }
     const hy = y - (e.k === "murci" ? 24 : e.k === "guardian" ? 24 : e.k === "jaguar" ? 24 : 18);
     if (e.hp < e.max && e.k !== "jaguar") { rect(x - 7, hy, 14, 2, "#200808"); rect(x - 7, hy, 14 * clamp(e.hp / e.max, 0, 1), 2, "#e84a4a"); }
     let ix = x - 6; if (e.pois > 0) { rect(ix, hy - 4, 2, 2, "#8cff5a"); ix += 3; } if (e.bleed > 0) { rect(ix, hy - 4, 2, 2, "#ff5050"); ix += 3; } if (e.burn > 0) { rect(ix, hy - 4, 2, 2, "#ffa030"); ix += 3; } if (e.mark > 0) rect(ix, hy - 4, 2, 2, "#ff5a12");
@@ -2949,6 +3540,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     else if (m === "trampas") { g.fillStyle = "rgba(70,60,90,0.08)"; g.fillRect(0, 0, W, H); for (let i = 0; i < 18; i++) rect((i * 61 + sT * 5) % W, (i * 23 + Math.sin(sT + i) * 8 + 20) % H, 1, 1, "rgba(220,210,190,0.5)"); }
     else if (m === "cueva") { g.fillStyle = "rgba(40,80,100,0.06)"; g.fillRect(0, 0, W, H); for (let i = 0; i < 14; i++) rect((i * 71 + sT * (3 + (i % 3))) % W, (i * 37 + Math.sin(sT * 0.7 + i) * 6 + 10) % H, 1, 1, "rgba(200,220,230,0.35)"); }
     else if (m === "cascada") { g.fillStyle = "rgba(170,205,225,0.06)"; g.fillRect(0, 0, W, H); for (let i = 0; i < 24; i++) rect((i * 37 + sT * 40) % W, (i * 53 + sT * 220) % H, 1, 4, "rgba(190,215,235,0.3)"); if (sT % 9 < 0.1) { g.fillStyle = "rgba(230,240,255,0.2)"; g.fillRect(0, 0, W, H); } }
+    else if (m === "puente" || m === "dash" || m === "embosc" || m === "corteza") { for (let i = 0; i < 12; i++) { const x = R0((i * 53 + Math.sin(sT * 0.8 + i) * 18 + 40) % W), y = R0(((sT * (10 + (i % 4) * 3) + i * 37) % (H + 20)) - 10), fl = Math.sin(sT * 2.2 + i) > 0, c = i % 3 === 0 ? "#c8a040" : i % 3 === 1 ? "#6aa83a" : "#4a8a30"; if (fl) { rect(x, y, 4, 2, c); rect(x + 1, y + 1, 2, 1, "#2a4a1a"); } else { rect(x + 1, y - 1, 2, 4, c); rect(x + 1, y, 1, 2, "#2a4a1a"); } } }
+    else if (m === "derrumbe" || m === "mega") { for (let i = 0; i < 14; i++) rect(R0((i * 61 + sT * 6) % W), R0((i * 29 + Math.sin(sT * 0.9 + i) * 10 + 20) % H), 1, 1, "rgba(200,170,120,0.45)"); }
     else if (m === "caza") { for (let i = 0; i < 40; i++) rect((i * 37 + sT * 60) % W, (i * 53 + sT * 260) % H, 1, 5, "rgba(170,190,220,0.35)"); if (sT % 7 < 0.12) { g.fillStyle = "rgba(230,240,255,0.25)"; g.fillRect(0, 0, W, H); } }
   }
   function drawMech2(cx: number, cy: number): void {
@@ -2962,9 +3555,9 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     // agua animada
     const t0x = Math.floor(cx / TS), t0y = Math.floor(cy / TS);
     for (let ty = t0y; ty < t0y + 13; ty++) for (let tx2 = t0x; tx2 < t0x + 22; tx2++) if (tx2 >= 0 && ty >= 0 && tx2 < MW && ty < MH && M[ty * MW + tx2] === 2) { const ph = (sT * 12 + tx2 * 5 + ty * 3) % 16; rect(tx2 * TS - cx + ph, ty * TS - cy + ((tx2 + ty) % 3) * 5 + 3, 3, 1, reg ? "rgba(160,200,210,0.35)" : "rgba(220,180,110,0.3)"); }
-    drawMechG(cx, cy); drawMech2(cx, cy); if (rks.length) drawRks(cx, cy);
+    drawMechG(cx, cy); drawMech2(cx, cy); if (rks.length) drawRks(cx, cy); drawNewG(cx, cy);
     // salida
-    if (exitOpen || STAGES[stageI].k === "mini" && bossDead) { const ex = exitX - cx, ey = exitY - cy; g.fillStyle = `rgba(255,220,120,${0.25 + Math.sin(sT * 4) * 0.1})`; ell(ex, ey, 14, 7); g.strokeStyle = "#ffd21a"; g.lineWidth = 1; g.beginPath(); g.ellipse(ex, ey, 11 + Math.sin(sT * 4) * 2, 5, 0, 0, 6.283); g.stroke(); tx("Salida", ex, ey - 20, "#ffd27a", 8, 1); }
+    if (exitOpen) { const ex = exitX - cx, ey = exitY - cy; g.fillStyle = `rgba(255,220,120,${0.25 + Math.sin(sT * 4) * 0.1})`; ell(ex, ey, 14, 7); g.strokeStyle = "#ffd21a"; g.lineWidth = 1; g.beginPath(); g.ellipse(ex, ey, 11 + Math.sin(sT * 4) * 2, 5, 0, 0, 6.283); g.stroke(); tx("Salida", ex, ey - 20, "#ffd27a", 8, 1); }
     // telegráfos
     for (const t of tels) {
       if (t.max < 0) { const k = t.t / -t.max; g.strokeStyle = `rgba(255,240,180,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.ellipse(t.x - cx, t.y - cy, t.r * k + 2, (t.r * k + 2) * 0.6, 0, 0, 6.283); g.stroke(); continue; }
@@ -2985,7 +3578,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (const b of fols) bird(b.x - cx, b.y - cy, b.sp, b.fl, (b.tg ? b.tg.x : P.x) < b.x, 1);
     for (const f of flys) bird(f.x - cx, f.y - cy, f.k, sT * 18, f.vx < 0, 1);
     if (P.sh3 > 0) for (let k = 0; k < P.sh3; k++) { const a = P.orbA * 0.6 + (k * 6.283) / P.sh3; featherIco(P.x - cx + Math.cos(a) * 12, P.y - 12 - cy + Math.sin(a) * 8, "guacamayo", a); }
-    for (const p of projs) { const px = p.x - cx, py = p.y - cy; if (p.foe) { rect(px - 2, py - 2, 4, 4, "#3a1050"); rect(px - 1, py - 1, 2, 2, "#e080ff"); } else { g.save(); g.translate(px, py); g.rotate(Math.atan2(p.vy, p.vx)); rect(-5, 0, 7, 1, "#e8dcc0"); rect(2, -1, 2, 2, R.poison ? "#8cff5a" : "#c04a3a"); g.restore(); } }
+    for (const p of projs) { const px = p.x - cx, py = p.y - cy; if (p.foe) { foeShot(px, py, p.vx, p.vy); } else { g.save(); g.translate(px, py); g.rotate(Math.atan2(p.vy, p.vx)); rect(-5, 0, 7, 1, "#e8dcc0"); rect(2, -1, 2, 2, R.poison ? "#8cff5a" : "#c04a3a"); g.restore(); } }
     for (const p of parts) { g.globalAlpha = clamp(p.life / p.max, 0, 1); rect(p.x - cx, p.y - cy, p.s, p.s, p.c); } g.globalAlpha = 1;
     // copas de árboles (encima de los personajes)
     let etsaHid = false;
@@ -2999,7 +3592,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (lc.mech === "caza" && Math.hypot(chs.x - P.x, chs.y - P.y) < 30) etsaHid = true;
     if (etsaHid) { g.globalAlpha = 0.55; drawPlayerTop(); g.globalAlpha = 1; g.strokeStyle = "rgba(255,246,200,0.55)"; g.lineWidth = 1; g.beginPath(); g.ellipse(R0(P.x - cx), R0(P.y - cy) - 12, 8, 15, 0, 0, 6.283); g.stroke(); }
     if (lc.mech === "cascada") drawCurtainOver(cx, cy);
-    drawAmb(); drawMechT(cx, cy);
+    drawAmb(); drawMechT(cx, cy); drawNewT(cx, cy);
     // oscuridad / niebla
     if (lc.dark > 0) {
       lg.globalCompositeOperation = "source-over"; lg.clearRect(0, 0, W, H); lg.fillStyle = `rgba(4,6,12,${lc.dark})`; lg.fillRect(0, 0, W, H);
@@ -3016,11 +3609,13 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     // indicaciones contextuales
     if (ov === "") {
       const px = P.x - cx, py = P.y - cy; let hint = "";
-      for (const n of npcs) if (!n.done && Math.hypot(n.x - P.x, n.y - P.y) < 26) hint = n.k === "cofre" ? T("E: abrir cofre", "Toca Hablar: abrir cofre") : n.k === "jaula" ? T("E: liberar al ave", "Toca Hablar: liberar al ave") : n.k === "palanca" ? T("E: mover la palanca", "Toca Hablar: mover la palanca") : T("E: hablar", "Toca Hablar");
-      if (!hint) for (const f of feas) if (!f.done && Math.hypot(f.x - P.x, f.y - P.y) < 14) hint = P.blow ? "Soplando..." : T("Mantén E: soplar", "Mantén Soplar");
-      if (!hint) for (const c of cans) if (c.palm && c.id !== tutPalmId && harvested.indexOf(c.id) < 0 && Math.hypot(c.x - P.x, c.y + 12 - P.y) < 22) hint = T("E: cosechar chontaduro", "Toca Hablar: cosechar chontaduro");
+      let hb = "e";
+      for (const n of npcs) if (!n.done && Math.hypot(n.x - P.x, n.y - P.y) < 26) { if (n.k === "cofre" || n.k === "jaula" || n.k === "palanca") hb = "f"; else hb = "e"; hint = n.k === "cofre" ? T("F: abrir cofre", "Toca Abrir: abrir cofre") : n.k === "jaula" ? T("F: abrir la jaula", "Toca Abrir: abrir la jaula") : n.k === "palanca" ? T("F: mover la palanca", "Toca Abrir: mover la palanca") : T("E: hablar", "Toca Hablar"); }
+      if (!hint && cageG && !cageG.open && bossDead && Math.hypot(cageG.x - P.x, cageG.y - P.y) < 40) { hint = T("F: abrir la jaula", "Toca Abrir: abrir la jaula"); hb = "f"; }
+      if (!hint) for (const f of feas) if (!f.done && Math.hypot(f.x - P.x, f.y - P.y) < 14) { hint = P.blow ? "Soplando..." : T("Mantén R: revivir ave", "Mantén Revivir"); hb = "rv"; }
+      if (!hint) for (const c of cans) if (c.palm && c.id !== tutPalmId && harvested.indexOf(c.id) < 0 && Math.hypot(c.x - P.x, c.y + 12 - P.y) < 22) { hint = T("G: cosechar chontaduro", "Toca Cosechar: chontaduro"); hb = "g"; }
       let swH = false; if (!hint && sw && !sw.on && arena.st !== 1 && Math.hypot(sw.x - P.x, sw.y - P.y) < 80) { hint = T("Dispara al ojo de piedra (clic o J)", "Toca Atacar mirando al ojo de piedra"); swH = true; }
-      if (hint) { tx(hint, px, py - 44, "#fff6c8", 8, 1); if (touchOn && hint !== "Soplando..." && !swH && (hlT <= 0 || hlB === "e")) { hlB = "e"; hlT = Math.max(hlT, 0.2); } }
+      if (hint) { tx(hint, px, py - 44, "#fff6c8", 8, 1); if (touchOn && hint !== "Soplando..." && !swH && (hlT <= 0 || hlB === hb)) { hlB = hb; hlT = Math.max(hlT, 0.2); } }
       // flecha al objetivo
       let tg: number[] | null = null;
       if (STAGES[stageI].id === "tut") tg = [doveX, doveY]; else if (exitOpen) tg = [exitX, exitY]; else { let bd = 1e9; for (const f of feas) if (!f.done) { const d = Math.hypot(f.x - P.x, f.y - P.y); if (d < bd) { bd = d; tg = [f.x, f.y]; } } }
@@ -3053,7 +3648,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     for (const m of marks) { const pp = 0.4 + 0.4 * Math.sin(m.t * 20); g.strokeStyle = `rgba(255,80,40,${pp})`; g.lineWidth = 1; g.beginPath(); g.ellipse(m.x, m.y - 1, 7, 2, 0, 0, 6.283); g.stroke(); if (m.max > 0) { g.fillStyle = `rgba(255,60,30,${pp * 0.3})`; g.fillRect(m.x - 1, 0, 2, m.y); } }
     marks = marks.filter((m: { t: number; max: number }) => (m.max > 0 ? true : m.t < -m.max));
     const dead = iw.st === "dead";
-    iwiaDraw(iwFoot() + (iw.ph === 2 ? iw.lean : 0), GR + (dead ? iw.deadT * 12 : Math.sin(sT * 1.5) * 1), 1, iw.arm, iw.arm2, iw.mouth, false, iw.fl > 0, dead ? Math.max(0, 1 - iw.deadT / 3) : 1);
+    drawIwiaBoss(iwFoot(), GR + (dead ? iw.deadT * 12 : 0), dead ? Math.max(0, 1 - iw.deadT / 3) : 1);
     if (iw.stun > 0) for (let i = 0; i < 4; i++) { const a = sT * 5 + i * 1.6; rect(iwHX() + Math.cos(a) * 26, iwHY() - 28 + Math.sin(a) * 4, 2, 2, "#ffd21a"); }
     for (const s of shocks) { rect(s.x - 7, GR - 12, 14, 12, "#c45a20"); rect(s.x - 7, GR - 12, 14, 2, "#ffd27a"); }
     for (const s of sweeps) { rect(s.x, GR - 34, 46, 30, "#0e0a12"); g.fillStyle = "#c8bca8"; tri(s.x, GR - 30, s.x - 12, GR - 20, s.x, GR - 12); tri(s.x, GR - 16, s.x - 12, GR - 6, s.x, GR - 4); }
@@ -3094,7 +3689,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (P.wpn === 1) tx("Nanki", 27, y + 8, "#c9b48c", 8, 0); else for (let i = 0; i < R.ammoMax; i++) rect(27 + i * 4, y + 11, 2, 4, i < P.ammo ? "#e8dcc0" : "#3a2a1a");
     const colP = has("ermitano"), dmax = 0.85 * R.dashMul * (colP ? 0.7 : 1), sy = y + 2;
     slot(101, sy, "⇧", colP ? P.dashCd / dmax : 0, () => { rect(104, sy + 6, 7, 2, "#e8e0d0"); rect(109, sy + 4, 2, 6, "#e8e0d0"); }, colP);
-    slot(115, sy, "F", 1 - P.sta / 100, () => { g.fillStyle = "#8a5a2a"; ell(121, sy + 7, 3, 5); rect(120, sy + 5, 2, 1, "#b5201c"); }, true);
+    slot(115, sy, "K", 1 - P.sta / 100, () => { g.fillStyle = "#8a5a2a"; ell(121, sy + 7, 3, 5); rect(120, sy + 5, 2, 1, "#b5201c"); }, true);
     const palOk = amu() && R.dove > 0;
     slot(129, sy, "V", 0, () => bird(136, sy + 8, "paloma", 0, false, 1), palOk);
     const shOn = has("guacamayo"); slot(143, sy, shOn ? String(P.sh3) : "", shOn ? 1 - P.sh3 / 3 : 0, () => { if (shOn) featherIco(149, sy + 8, "guacamayo", -0.5); }, P.sh3 > 0);
@@ -3103,7 +3698,8 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     btns = [];
     frameBox(2, 2, 32, 12); tx("Menú", 18, 4, "#f4ead8", 8, 1); btns.push({ x: 2, y: 2, w: 32, h: 12, id: 99 });
     frameBox(W - 38, 2, 36, 12); tx(fmt(R.time), W - 20, 4, "#f4ead8", 8, 1);
-    if (side) sideStrip(); else {
+    if (side) { sideStrip(); rachaHud(2, 18); } else {
+    rachaHud(158, H - 14);
     const by = H - 36; frameBox(2, by, 152, 34);
     rect(6, by + 4, 18, 18, "#24180e"); wIcon(P.wpn, 15, by + 12); g.save(); g.globalAlpha = 0.6; wIcon(1 - P.wpn, 12, by + 27); g.restore(); if (!touchOn) tx("Q", 23, by + 22, "#ffd27a", 8, 0);
     rect(28, by + 5, 48, 5, "#3a1010"); rect(28, by + 5, 48 * clamp(R.hp / R.maxHp, 0, 1), 5, "#e84a4a"); rect(28, by + 5, 48 * clamp(R.hp / R.maxHp, 0, 1), 1, "#ff8a7a"); tx(`${Math.ceil(R.hp)}/${R.maxHp}`, 78, by + 2, "#f4ead8", 8, 0);
@@ -3115,7 +3711,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     rect(28, by + 25, 64, 3, "#0a2028"); rect(28, by + 25, 64 * clamp(R.exp / nextExp(), 0, 1), 3, "#5ae8f0"); tx(`Nv ${R.lvl}`, 94, by + 22, "#5ae8f0", 8, 0);
     const colP = has("ermitano"), dmax = 0.85 * R.dashMul * (colP ? 0.7 : 1);
     slot(118, by + 3, "⇧", colP ? P.dashCd / dmax : 0, () => { rect(121, by + 9, 7, 2, "#e8e0d0"); rect(126, by + 7, 2, 6, "#e8e0d0"); }, colP);
-    slot(135, by + 3, "F", 1 - P.sta / 100, () => { g.fillStyle = "#8a5a2a"; ell(141, by + 10, 3, 5); rect(140, by + 8, 2, 1, "#b5201c"); }, true);
+    slot(135, by + 3, "K", 1 - P.sta / 100, () => { g.fillStyle = "#8a5a2a"; ell(141, by + 10, 3, 5); rect(140, by + 8, 2, 1, "#b5201c"); }, true);
     const palOk = amu() && R.dove > 0;
     slot(118, by + 18, "V", 0, () => bird(125, by + 26, "paloma", 0, false, 1), palOk);
     const shOn = has("guacamayo"); slot(135, by + 18, shOn ? String(P.sh3) : "", shOn ? 1 - P.sh3 / 3 : 0, () => { if (shOn) featherIco(141, by + 26, "guacamayo", -0.5); }, P.sh3 > 0);
@@ -3130,14 +3726,14 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       if (exitOpen) dot(exitX, exitY, "#ffffff", 2);
       for (const n of npcs) if (!n.done && (n.k !== "cofre" || chestSeen)) dot(n.x, n.y, "#5ae8d0", 2);
       if (Math.floor(sT * 4) % 2) dot(P.x, P.y, "#ffffff", 2); else dot(P.x, P.y, "#2fd39a", 2);
-      if (chtShow > 0) { frameBox(W - 54, H - 48, 52, 13); rect(W - 49, H - 44, 4, 5, "#d8401c"); rect(W - 48, H - 45, 2, 1, "#3a7a30"); tx("x" + R.cht + T(" (R)", ""), W - 42, H - 46, "#ffb08a", 8, 0); }
+      if (chtShow > 0) { frameBox(W - 54, H - 48, 52, 13); rect(W - 49, H - 44, 4, 5, "#d8401c"); rect(W - 48, H - 45, 2, 1, "#3a7a30"); tx("x" + R.cht + T(" (Z)", ""), W - 42, H - 46, "#ffb08a", 8, 0); }
       const req = feas.filter((f: Fea) => !f.opt), dn = req.filter((f: Fea) => f.done).length;
-      if (STAGES[stageI].k === "lvl") { frameBox(W / 2 - 34, 2, 68, 12); tx(exitOpen ? "¡A la salida!" : `Plumas ${dn}/${req.length}`, W / 2, 4, exitOpen ? "#ffd27a" : "#f4ead8", 8, 1); }
+      if (STAGES[stageI].k === "lvl") { const lb = NL[STAGES[stageI].id] ? nlLabel(dn, req.length) : [exitOpen ? "¡A la salida!" : `Plumas ${dn}/${req.length}`, exitOpen ? "#ffd27a" : "#f4ead8"]; frameBox(W / 2 - 46, 2, 92, 12); tx(lb[0], W / 2, 4, lb[1], 8, 1); }
       if (STAGES[stageI].id === "tut" && tutStep < TUT.length) { const twMax = touchOn ? 248 : 226, ln = tutPend >= 0 ? ["¡Bien! Siguiente paso..."] : wrapT((touchOn ? TUTT : TUT)[tutStep], twMax, 8), gap = touchOn ? 8 : 9, bh = (touchOn ? 15 : 17) + ln.length * gap, bx = 38, by = 2, bw = W - 78; frameBox(bx, by, bw, bh, "#2a74e8"); ln.forEach((s: string, i: number) => tx(s, W / 2, by + 2 + i * gap, "#fff6c8", 8, 1)); tx("Paso " + (tutStep + 1) + "/" + TUT.length + (touchOn ? "  ·  Botón: Saltar tutorial" : "  ·  Tab: saltar tutorial"), W / 2, by + 2 + ln.length * gap, "#9ad0ff", 8, 1); const pw = Math.max(0, 1 - tutT / TUT_MAX[tutStep]); rect(bx + 8, by + bh - 3, (bw - 16) * pw, 1, "#5ae8d0"); }
       const jag = ents.find((e: Ent) => e.k === "jaguar");
-      if (jag) { frameBox(60, 2, 200, 14); rect(64, 9, 192, 4, "#200606"); rect(64, 9, 192 * clamp(jag.hp / jag.max, 0, 1), 4, "#a01818"); tx("JAGUAR DE SOMBRA", 160, 1, "#ff8a6a", 8, 1); }
+      if (jag) { frameBox(60, 2, 200, 14); rect(64, 9, 192, 4, "#200606"); rect(64, 9, 192 * clamp(jag.hp / jag.max, 0, 1), 4, "#a01818"); tx("EMBOSCADO DE CORTEZA", 160, 1, "#ffd27a", 8, 1); }
     } else {
-      frameBox(44, 2, 232, 15); rect(48, 10, 224, 4, "#200606"); rect(48, 10, 224 * clamp(iw.hp / iw.max, 0, 1), 4, iw.ph === 1 ? "#a01818" : "#e02a1a"); rect(48 + 112, 9, 1, 6, "#f4ead8"); tx(`IWIA — FASE ${iw.ph}`, 160, 1, "#ff8a6a", 8, 1);
+      frameBox(44, 2, 232, 15); rect(48, 10, 224, 4, "#200606"); { const hf = iw.max * 0.5, fr = iw.ph === 1 ? clamp((iw.hp - hf) / hf, 0, 1) : clamp(iw.hp / hf, 0, 1) * (1 - bar2T / 1.2); if (iw.ph === 2) { rect(47, 9, 226, 6, bar2T > 0 && Math.floor(sT * 12) % 2 ? "#fff" : "#5a1030"); rect(48, 10, 224, 4, "#200606"); } rect(48, 10, 224 * fr, 4, iw.ph === 1 ? "#a01818" : "#c02ad8"); if (iw.ph === 2) rect(48, 10, 224 * fr, 1, "#f0a0ff"); } tx("IWIA", 160, 1, "#ff8a6a", 8, 1);
       frameBox(162, GR + 1, 106, H - GR - 1, "#ffd21a"); rect(166, GR + 11, 98, 4, "#2a1a08"); rect(166, GR + 11, 98 * sun / 100, 4, sunReady && Math.floor(sT * 6) % 2 ? "#fff6c8" : "#ffb21a"); tx(sunReady ? T("SOPLO DEL SOL: ¡X!", "¡SOPLO DEL SOL listo!") : "Soplo del Sol", 215, GR + 2, "#ffd27a", 8, 1);
     }
     if (!side && ov === "" && (bannerT > 0 || (bigT > 0 && bigCard))) {
@@ -3152,6 +3748,33 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   }
 
   // ---------- cajas de diálogo (retrato + nombre + texto) ----------
+  // Retrato del Emboscado de corteza: cabeza de camaleón de corteza oscura, lianas y musgo verde, ojo amarillo brillante (igual paleta que drawCorteza)
+  function portraitCorteza(x: number, y: number): void {
+    const B = "#6a4424", D = "#3e2614", Hh = "#8a6038", K = "#24140a", G1 = "#4a8a30", G2 = "#7ac04a";
+    const poly = (pts: number[], c: string): void => { g.fillStyle = c; g.beginPath(); g.moveTo(x + pts[0], y + pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(x + pts[i], y + pts[i + 1]); g.closePath(); g.fill(); };
+    g.save(); g.beginPath(); g.rect(x, y, 40, 40); g.clip();
+    // cuello y lomo
+    poly([22, 40, 25, 29, 40, 25, 40, 40], K); poly([24, 40, 26, 30, 40, 27, 40, 40], B); for (const q of [28, 33, 38]) rect(x + q, y + 29, 1, 9, D);
+    // casco (cresta) que sube hacia atrás
+    poly([11, 17, 29, 3, 37, 21, 24, 22], K); poly([13, 17, 29, 5, 35, 20, 24, 21], Hh); for (let i = 0; i < 4; i++) rect(x + 17 + i * 4, y + 13 - i * 2, 1, 6 + i, D);
+    // cabeza con hocico redondeado hacia la izquierda
+    poly([2, 23, 7, 15, 25, 13, 36, 21, 34, 32, 20, 35, 5, 30], K); poly([3, 23, 8, 16, 25, 14, 35, 22, 33, 31, 20, 34, 6, 29], B);
+    rect(x + 8, y + 16, 16, 2, Hh);
+    // grietas de corteza
+    for (const q of [[22, 19, 7], [27, 22, 6], [31, 24, 5], [11, 29, 3], [17, 30, 3]]) rect(x + q[0], y + q[1], 1, q[2], D);
+    // boca con dientes
+    rect(x + 4, y + 26, 19, 2, K); for (let i = 0; i < 6; i++) rect(x + 6 + i * 3, y + 26, 1, 1, "#f4ead8"); rect(x + 4, y + 22, 1, 1, K);
+    // musgo y lianas
+    rect(x + 15, y + 10, 8, 2, G1); rect(x + 20, y + 7, 6, 1, G2); rect(x + 26, y + 5, 4, 2, G1); rect(x + 8, y + 15, 6, 2, G1); rect(x + 10, y + 14, 3, 1, G2);
+    rect(x + 30, y + 20, 1, 15, G1); rect(x + 29, y + 26, 3, 2, G2); rect(x + 31, y + 33, 2, 2, G1); rect(x + 24, y + 31, 8, 2, G1); rect(x + 26, y + 30, 4, 1, G2);
+    rect(x + 6, y + 30, 1, 7, G1); rect(x + 5, y + 35, 3, 2, G2);
+    // ojo de torreta con brillo amarillo
+    const pu = 0.3 + Math.sin(sT * 3) * 0.12; g.fillStyle = `rgba(255,210,26,${pu})`; g.beginPath(); g.arc(x + 15, y + 21, 8, 0, 6.283); g.fill();
+    g.fillStyle = K; g.beginPath(); g.arc(x + 15, y + 21, 6, 0, 6.283); g.fill(); g.fillStyle = D; g.beginPath(); g.arc(x + 15, y + 21, 5, 0, 6.283); g.fill();
+    g.fillStyle = "#ffd21a"; g.beginPath(); g.arc(x + 15, y + 21, 3.2, 0, 6.283); g.fill();
+    rect(x + 14, y + 19, 2, 4, K); rect(x + 16, y + 19, 1, 1, "#fff6a0");
+    g.restore();
+  }
   function portrait(k: string, x: number, y: number): void {
     rect(x, y, 40, 40, "#0e0a08");
     if (k === "E") {
@@ -3162,12 +3785,12 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
         g.restore();
       }
     }
-    else if ((k === "I" || k === "IE") && iwia16On()) portraitIwia16(x, y);
+    else if ((k === "I" || k === "IE") && iwV16()) portraitIwia16(x, y);
     else if (k === "I" || k === "IE") { const ox = 20 - 7 * 1.25, oy = 20 - (-86) * 1.25; g.save(); g.beginPath(); g.rect(x, y, 40, 40); g.clip(); iwiaDraw(x + ox, y + oy, 1.25, 0, 0, 0.3 + (k === "IE" ? Math.abs(Math.sin(sT * 10)) * 0.4 : 0), false, false, 1); g.restore(); }
     else if (k === "Y" || k === "Q") { const f = [0, 1, 0, 2][Math.floor(sT * 2.5) % 4]; g.drawImage(doveFrm(f), 9, 3, 19, 19, x + 1, y + 1, 38, 38); }
     else if (k === "G") bird(x + 18, y + 26, "garza", 0, false, 3);
     else if (k === "A") { g.fillStyle = `rgba(90,232,208,${0.3 + Math.sin(sT * 2) * 0.1})`; ell(x + 20, y + 20, 15, 18); rect(x + 12, y + 10, 16, 20, "#1a3a38"); rect(x + 14, y + 16, 4, 2, "#5ae8d0"); rect(x + 22, y + 16, 4, 2, "#5ae8d0"); for (let i = 0; i < 4; i++) rect(x + 13 + i * 4, y + 24 + (i % 2), 3, 1, i % 2 ? "#b5201c" : "#ffd21a"); }
-    else if (k === "J") { rect(x + 6, y + 10, 28, 24, "#120e18"); rect(x + 6, y + 6, 6, 6, "#120e18"); rect(x + 28, y + 6, 6, 6, "#120e18"); rect(x + 12, y + 18, 4, 3, "#ffd21a"); rect(x + 24, y + 18, 4, 3, "#ffd21a"); rect(x + 14, y + 26, 12, 3, "#3a0608"); for (let i = 0; i < 4; i++) rect(x + 9 + i * 7, y + 12 + (i % 2) * 14, 2, 2, "#2a2238"); }
+    else if (k === "J") portraitCorteza(x, y);
   }
   // Diálogo según el boceto: texto ancho abajo a la izquierda; retrato cuadrado a la derecha (más arriba) con el nombre debajo.
   function dlgBoxCine(ln: Line, n: number, full: boolean): void {
@@ -3241,32 +3864,35 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   }
 
   // ---------- pantallas ----------
-  const TITLE_OPTS = ["Jugar", "Elegir sección (para el equipo)", "Controles", "Leyenda e invención"];
+  // id de cada opción: 0 Jugar · 1 Elegir sección (solo depuración) · 2 Controles · 3 Leyenda e invención
+  const TITLE_IDS = DEBUG ? [0, 1, 2, 3] : [0, 2, 3];
+  const TITLE_TXT = ["Jugar", "Elegir sección (para el equipo)", "Controles", "Leyenda e invención"];
+  const TITLE_OPTS = TITLE_IDS.map((id: number) => TITLE_TXT[id]);
   function drawTitle(): void {
     scenery(SC(0.9, 0.1, 6, 1, false, 1, false), sT);
     rect(0, 0, W, H, "rgba(0,0,0,0.25)");
     tx("ETSA", W / 2, 16, "#ffd27a", 30, 1); tx("y el demonio Iwia", W / 2, 50, "#f4ead8", 12, 1);
     for (let i = 70; i < 250; i += 4) rect(i, 68 + ((i >> 2) % 2), 2, 1, i % 8 ? "#b5201c" : "#ffd21a");
-    btns = []; frameBox(78, 76, 164, 62);
+    btns = []; frameBox(78, 76, 164, DEBUG ? 62 : 49);
     TITLE_OPTS.forEach((o: string, i: number) => { tx((i === menuSel ? "▸ " : "") + o, W / 2, 82 + i * 13, i === menuSel ? "#ffd27a" : "#e8dcc0", 9, 1); btns.push({ x: 80, y: 80 + i * 13, w: 160, h: 13, id: i }); });
     tx("Equipo Pluma viva · ESPOL PyWeekend", W / 2, 142, "#c9b48c", 8, 1);
     tx(T("Flechas/W/S y Enter, o clic · M: sonido", "Toca una opción"), W / 2, 152, "#a89878", 8, 1);
   }
   function drawSelect(): void {
-    rect(0, 0, W, H, "#0e0a08"); frameBox(4, 2, 312, 176); tx("Elegir sección (prueba del equipo)", W / 2, 6, "#ffd27a", 9, 1);
+    rect(0, 0, W, H, "#0e0a08"); frameBox(4, 2, 312, 176); tx("Elegir sección", W / 2, 6, "#ffd27a", 9, 1);
     btns = [];
     STAGES.forEach((s: Stage, i: number) => { const y = 20 + i * 11; if (i === menuSel) rect(10, y - 1, 300, 11, "rgba(181,32,28,0.4)"); tx(s.n, 16, y, i === menuSel ? "#ffd27a" : "#e8dcc0", 8, 0); btns.push({ x: 10, y: y - 1, w: 300, h: 11, id: i }); });
     tx(T("Enter: jugar desde ahí (con progreso simulado) · Esc: volver", "Toca una sección para jugarla (con progreso simulado)"), W / 2, 166, "#a89878", 8, 1);
   }
   const INFO: string[][] = [
-    ["CONTROLES (teclado y mouse)", "WASD o flechas: moverte", "Mouse: apuntar · Clic izq. o J: atacar", "Q o rueda: cambiar cerbatana / Nanki", "Espacio o Shift: dash (tras el nivel 4.2; lateral: Shift)", "Clic der. o F: Tantar (escudo). A tiempo = parada", "E: soplar pluma (mantener), hablar, cosechar", "V: llamar a Yápankam (3 llamadas) · R: comer chontaduro · En 4.1: C recarga la cerbatana", "X: Soplo del Sol (pelea final) · P/Esc: pausa · M: sonido", "Diálogo: Enter/Espacio/clic avanza · Shift: rápido", "Retroceso: línea anterior · Tab: saltar todo"],
-    ["LEYENDA E INVENCIÓN", "De la tradición shuar: Iwia mató a los padres de Etsa", "y lo crio como suyo; se comía a las aves que Etsa cazaba.", "La paloma Yápankam le contó la verdad. Etsa revivió", "a las aves soplando sus plumas y venció a Iwia.", "", "Inventado: pesadilla, regiones, Jaguar, enemigos,", "monstruitos, garza, espíritu, Soplo del Sol, amuleto,", "la ayuda de Yápankam y los dones de las aves.", "Las 10 aves son especies reales (guiapuyo.com).", "Tantar, Nanki, dardos, chonta y tzantza: texto del equipo."],
+    ["CONTROLES (teclado y mouse)", "WASD o flechas: moverte", "Mouse: apuntar · Clic izq. o J: atacar", "Q o rueda: cerbatana / Nanki · C: recargar dardos", "Espacio o Shift: dash (desde el nivel 2; lateral: Shift)", "Clic der. o K: Tantar (escudo). A tiempo = parada", "E: hablar · F: abrir · G: cosechar · R (mant.): revivir", "Z: comer chontaduro · V: Yápankam (3 llamadas)", "X: Soplo del Sol (pelea final) · P/Esc: pausa · M: sonido", "Racha: golpes seguidos sin daño suben tu crítico", "Diálogo: Enter/Espacio/clic · Retroceso · Tab: saltar"],
+    ["LEYENDA E INVENCIÓN", "De la tradición shuar: Iwia mató a los padres de Etsa", "y lo crio como suyo; se comía a las aves que Etsa cazaba.", "La paloma Yápankam le contó la verdad. Etsa revivió", "a las aves soplando sus plumas y venció a Iwia.", "", "Inventado: pesadilla, regiones, mini jefe, enemigos,", "reflexión, garza, espíritu, Soplo del Sol, amuleto,", "la ayuda de Yápankam y los dones de las aves.", "Las 10 aves son especies reales (guiapuyo.com).", "Tantar, Nanki, dardos, chonta y tzantza: texto del equipo."],
   ];
   function helpRows(sec: HelpSec, info: boolean): HelpRow[] {
     const id = STAGES[stageI].id, out: HelpRow[] = [];
     for (const r of sec.rows) {
       if (!r.only) out.push(r);
-      else if (info) out.push({ k: r.k, a: r.a + " (solo en 4.1)" });
+      else if (info) out.push({ k: r.k, a: r.a + " (solo en el nivel 1)" });
       else if (r.only === id) out.push(r);
     }
     return out;
@@ -3368,7 +3994,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (sh.bg === "jea") { if (iwia16On()) jeaInCine(t); else jeaIn(t); } else if (sh.s) { if (iwia16On()) sceneryCine(sh.s as Scn, t, sh); else scenery(sh.s as Scn, t, silIw ? "back" : "all"); }
     if (sh.bg === "lair") { g.fillStyle = "#16121a"; tri(0, 160, 40, 120, 90, 160); tri(170, 160, 200, 132, 230, 160); for (let i = 0; i < 6; i++) rect(20 + i * 30, 156, 6, 2, "#c8bca8"); if (Math.sin(t * 1.3) > 0.985) { g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, 0, W, H); } }
     if (sh.beam) { const bx = (iwia16On() && sh.dove) ? sh.dove[0] : 214; g.fillStyle = `rgba(255,250,230,${0.12 + Math.sin(t * 2) * 0.03})`; tri(bx - 24, 0, bx + 26, 0, bx + 14, 150); tri(bx - 24, 0, bx - 14, 150, bx + 14, 150); }
-    if (sh.iw) { const sil = sh.iw[2] === 2, talk = cine[cineI].L[lineI] && (cine[cineI].L[lineI].w === "I" || cine[cineI].L[lineI].w === "IE"); if (iwia16On()) drawIwia16(sh.iw[0], sh.iw[1], t); else iwiaDraw(sh.iw[0], sh.iw[1], 1, Math.sin(t) * 0.1, Math.sin(t * 0.8) * 0.1, talk ? 0.3 + Math.abs(Math.sin(t * 10)) * 0.5 : 0.1, sil, false, 1); }
+    if (sh.iw) { const sil = sh.iw[2] === 2, talk = cine[cineI].L[lineI] && (cine[cineI].L[lineI].w === "I" || cine[cineI].L[lineI].w === "IE"); if (iwV16()) drawIwia16(sh.iw[0], sh.iw[1], t); else iwiaDraw(sh.iw[0], sh.iw[1], 1, Math.sin(t) * 0.1, Math.sin(t * 0.8) * 0.1, talk ? 0.3 + Math.abs(Math.sin(t * 10)) * 0.5 : 0.1, sil, false, 1); }
     if (silIw && sh.s && !iwia16On()) { scenery(sh.s as Scn, t, "front"); sceneryFx(sh.s as Scn, t, false); }
     if (sh.dove) doveBig(sh.dove[0], sh.dove[1], t, true, true);
     if (sh.etsa) {
@@ -3465,6 +4091,9 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     tx(T("Enter confirmar · 1/2 comprar · ↑/↓ elegir", "Toca una opción"), 210, 164, "#a89878", 8, 1);
   }
   function updCamp(dt: number): void {
+    // subida de nivel pendiente: se elige al entrar al campamento
+    if (ov === "lvlup") { updOverlay(dt); return; }
+    if (pendLv > 0) { openLvlUp(); return; }
     R.time += dt; campLock -= dt; const n = 1 + offers.length;
     if (pr("ArrowUp", "KeyW")) { campSel = (campSel + n - 1) % n; campAuto = 0; } if (pr("ArrowDown", "KeyS")) { campSel = (campSel + 1) % n; campAuto = 0; }
     let act = confirmP();
@@ -3490,7 +4119,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       tx("Códice: " + c.t, W / 2, 20, "#ffd27a", 10, 1); let y = 38;
       for (const s of wrapT(c.d, 260, 9)) { tx(s, 30, y, "#f4ead8", 9, 0); y += 11; } y += 5;
       for (const s of wrapT(touchOn && CODEXT[codexK] ? CODEXT[codexK] : c.g, 260, 8)) { tx(s, 30, y, "#a8e8d0", 8, 0); y += 10; }
-      tx(STAGES[stageI].id === "b1" ? "Basado en relatos de la tradición shuar." : "Fuente: material del equipo. Verifícalo con fuentes shuar.", W / 2, 142, "#a89878", 8, 1); tx(T("Enter para continuar", "Toca para continuar"), W / 2, 153, "#ffd27a", 8, 1);
+      tx(["corteza", "cueva", "cascada", "aves"].indexOf(codexK) >= 0 ? "Creado para el juego." : "Basado en relatos de la tradición shuar.", W / 2, 142, "#a89878", 8, 1); tx(T("Enter para continuar", "Toca para continuar"), W / 2, 153, "#ffd27a", 8, 1);
     } else if (ov === "lvlup") {
       rect(0, 0, W, H, "rgba(0,0,0,0.6)"); tx(`¡Nivel ${R.lvl}! Elige una mejora ${T("(1, 2, 3 o clic)", "(toca una)")}`, W / 2, 34, "#ffd27a", 10, 1); btns = [];
       lvOpts.forEach((id: string, i: number) => { const p = PERKS.find((q: { id: string }) => q.id === id) || PERKS[0], x = 14 + i * 100; frameBox(x, 54, 92, 70, "#5ae8f0"); tx(`[${i + 1}]`, x + 46, 58, "#ffd27a", 8, 1); wrapT(p.n, 82, 9).forEach((s: string, j: number) => tx(s, x + 46, 72 + j * 11, "#f4ead8", 9, 1)); wrapT(p.d, 82, 8).forEach((s: string, j: number) => tx(s, x + 46, 96 + j * 9, "#a8c8b0", 8, 1)); btns.push({ x, y: 54, w: 92, h: 70, id: i }); });
@@ -3554,9 +4183,22 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   // ---------- música muy simple ----------
   let musT = 0, musStep = 0;
   function music(dt: number): void {
-    musT += dt; const st = scene === "side" ? 0.22 : 0.3; if (musT < st) return; musT -= st; const s = musStep++ % 16;
+    ambience(dt);
+    musT += dt; const st = scene === "side" ? (iw.ph === 2 ? (iw.rage ? 0.15 : 0.17) : 0.21) : 0.3; if (musT < st) return; musT -= st; const s = musStep++ % 16;
     if (scene === "top") { if (s % 4 === 0) tone(PEN[0] / (reg ? 2 : 1), 0.5, "triangle", 0.012, 0); if (s === 6 || s === 14) tone(PEN[(R.revived + s) % 8], 0.25, "sine", 0.01, 0); if (R.revived > 0 && Math.random() < 0.02 + R.revived * 0.002) chirp(pick(R.birds.length ? R.birds : SPL)); }
-    else if (scene === "side") { if (s % 4 === 0) tone(55, 0.2, "sawtooth", 0.02, -10); if (s === 6 || s === 14) tone(PEN[2], 0.1, "square", 0.008, -40); }
+    else if (scene === "side") {
+      // música de jefe original: bombo, golpe, bajo en ostinato con tritono; con la 2ª barra, más rápida y con capas
+      const p2 = iw.ph === 2, b = BOSSB[(s >> 1) % 8];
+      if (s % 4 === 0) tone(120, 0.12, "sine", 0.05, -80);
+      if (s % 8 === 4) noise(0.08, 1800, 0.8, 0.03);
+      if (s % 2 === 0) tone(b, 0.18, "sawtooth", 0.018, 0);
+      if (p2) { if (s % 2 === 1) noise(0.03, 6000, 1, 0.012); if (s % 4 === 2) tone(b * 4, 0.1, "square", 0.008, 0); if (iw.rage && s % 4 === 3) tone(120, 0.1, "sine", 0.04, -80); }
+    }
+    else if (scene === "cine" && STAGES[stageI].id === "c3" && cine[cineI] && cine[cineI].dove) {
+      // motivo emotivo de la paloma (la verdad): melodía suave en la menor con pedal grave
+      if (s % 2 === 0) { const f = MOT[motI++ % MOT.length]; if (f) { tone(f, 0.9, "sine", 0.014, 0); tone(f / 2, 1.2, "triangle", 0.005, 0); } }
+      if (s % 8 === 0) tone(110, 2.4, "sine", 0.01, 0);
+    }
     else if (scene === "cine" || scene === "camp") { if (s % 8 === 0) tone(PEN[s % 3] / 2, 1.6, "sine", 0.012, 0); }
     else if (scene === "title" || scene === "credits") { if (s % 2 === 0) tone(PEN[(s * 3) % 8], 0.4, "triangle", 0.01, 0); }
   }
@@ -3564,17 +4206,20 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   // ---------- bucle principal ----------
   function update(dt: number): void {
     sT += dt;
-    bannerT -= dt; bigT -= dt; hlT -= dt; chtShow -= dt; hurtFl -= dt; relFlash -= dt; relTip -= dt; shake = Math.max(0, shake - dt * 25);
+    bannerT -= dt; if (bannerT <= 0 && sayQs.length && (scene === "top" || scene === "side")) { const q = sayQs.shift() as [string, number]; say(q[0], q[1]); } bigT -= dt; hlT -= dt; chtShow -= dt; hurtFl -= dt; relFlash -= dt; relTip -= dt; shake = Math.max(0, shake - dt * 25);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy = p.vy * 0.92 + p.gr * dt; p.life -= dt; }
     parts = parts.filter((p: Part) => p.life > 0);
     for (const f of flos) { f.t -= dt; f.y -= 18 * dt; } flos = flos.filter((f: Flo) => f.t > 0);
     if (pr("KeyM")) { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.7; }
     if (scene === "title") {
-      if (pr("ArrowUp", "KeyW")) menuSel = (menuSel + 3) % 4; if (pr("ArrowDown", "KeyS")) menuSel = (menuSel + 1) % 4;
-      let c = -1; if (pr("Enter", "Space")) c = menuSel; if (mClick) for (const b of btns) if (mx >= b.x && my >= b.y && mx < b.x + b.w && my < b.y + b.h) c = b.id;
-      if (c === 0) { R = newRun(); goStage(0); } else if (c === 1) { scene = "select"; menuSel = 0; } else if (c === 2 || c === 3) { scene = "info"; infoPage = c === 2 ? 0 : 1; }
+      const nT = TITLE_OPTS.length; menuSel = Math.min(menuSel, nT - 1);
+      if (pr("ArrowUp", "KeyW")) menuSel = (menuSel + nT - 1) % nT; if (pr("ArrowDown", "KeyS")) menuSel = (menuSel + 1) % nT;
+      let ci = -1; if (pr("Enter", "Space")) ci = menuSel; if (mClick) for (const b of btns) if (mx >= b.x && my >= b.y && mx < b.x + b.w && my < b.y + b.h) ci = b.id;
+      const c = ci >= 0 && ci < nT ? TITLE_IDS[ci] : -1;
+      if (c === 0) { R = newRun(); goStage(0); } else if (c === 1 && DEBUG) { scene = "select"; menuSel = 0; } else if (c === 2 || c === 3) { scene = "info"; infoPage = c === 2 ? 0 : 1; }
       return;
     }
+    if (scene === "select" && !DEBUG) { scene = "title"; menuSel = 0; return; }
     if (scene === "select") {
       const n = STAGES.length; if (pr("ArrowUp", "KeyW")) menuSel = (menuSel + n - 1) % n; if (pr("ArrowDown", "KeyS")) menuSel = (menuSel + 1) % n;
       let c = -1; if (pr("Enter", "Space")) c = menuSel; if (mClick) for (const b of btns) if (mx >= b.x && my >= b.y && mx < b.x + b.w && my < b.y + b.h) c = b.id;
@@ -3582,7 +4227,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
       if (c >= 0) { R = preset(c); goStage(c); }
       return;
     }
-    if (scene === "info") { if (pr("Enter", "Escape", "Space") || mClick) { scene = "title"; menuSel = infoPage ? 3 : 2; } return; }
+    if (scene === "info") { if (pr("Enter", "Escape", "Space") || mClick) { scene = "title"; menuSel = Math.max(0, TITLE_IDS.indexOf(infoPage ? 3 : 2)); } return; }
     if (scene === "credits") { if (pr("Enter", "Escape") || (mClick && sT > 2)) { scene = "title"; menuSel = 0; } return; }
     if (scene === "cine") { updCine(dt); return; }
     if (scene === "camp") { updCamp(dt); return; }
@@ -3596,12 +4241,14 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     if (codexQ.length) { codexK = codexQ.shift() as string; ov = "codex"; return; }
     if (pendLv > 0) { openLvlUp(); return; }
     // tras cerrar un diálogo, Enter/Espacio/clic no se filtran al juego (ni ataque, ni dash, ni salto)
-    if (rdG > 0) { rdG -= dt; for (const k of ["Space", "ShiftLeft", "ShiftRight", "Enter", "KeyE", "KeyW", "ArrowUp"]) hit[k] = false; mL = false; mClick = false; P.cd = Math.max(P.cd, rdG); }
+    // 2 s sin mover el mouse: vuelve la puntería automática (igual que solo con teclado)
+    if (mUsed > 0) mUsed -= dt;
+    if (rdG > 0) { rdG -= dt; for (const k of ["Space", "ShiftLeft", "ShiftRight", "Enter", "KeyE", "KeyF", "KeyG", "KeyW", "ArrowUp"]) hit[k] = false; mL = false; mClick = false; P.cd = Math.max(P.cd, rdG); }
     if (scene === "top") updTop(dt); else updSide(dt);
   }
   function render(): void {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingEnabled = false;
-    if (scene === "title") drawTitle(); else if (scene === "select") drawSelect(); else if (scene === "info") drawInfo(); else if (scene === "cine") drawCine(); else if (scene === "camp") drawCamp(); else if (scene === "credits") drawCredits();
+    if (scene === "title") drawTitle(); else if (scene === "select") drawSelect(); else if (scene === "info") drawInfo(); else if (scene === "cine") drawCine(); else if (scene === "camp") { drawCamp(); if (ov === "lvlup") drawOverlays(); } else if (scene === "credits") drawCredits();
     else { if (scene === "top") drawTop(); else drawSide(); hud(scene === "side"); drawOverlays(); if (manRel() && relHold && ov !== "" && scene === "top") tx(touchOn ? "Recargar" : "C: recargar", 50, 4, "#ffd21a", 8, 0); }
     dc.setTransform(1, 0, 0, 1, 0, 0); dc.fillStyle = "#000"; dc.fillRect(0, 0, cv.width, cv.height); dc.imageSmoothingEnabled = false;
     dc.drawImage(scr, ox, oy, W * K, H * K);
@@ -3657,13 +4304,13 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     const items: { id: string; k: string; l: string; pri: number }[] = [];
     items.push({ id: "atk", k: "KeyJ", l: "Atacar", pri: 2 });
     if (side || has("ermitano")) items.push({ id: "jmp", k: "Space", l: side ? "Salto" : "Dash", pri: 1 });
-    items.push({ id: "sh", k: "KeyF", l: "Tantar", pri: 1 });
+    items.push({ id: "sh", k: "KeyK", l: "Tantar", pri: 1 });
     if (side) { if (has("ermitano")) items.push({ id: "dsh", k: "ShiftLeft", l: "Dash", pri: 1 }); }
-    else items.push({ id: "e", k: "KeyE", l: "Soplar\nHablar", pri: 1 });
+    else { items.push({ id: "rv", k: "KeyR", l: "Revivir", pri: 1 }); items.push({ id: "e", k: "KeyE", l: "Hablar", pri: 1 }); items.push({ id: "f", k: "KeyF", l: "Abrir", pri: 0 }); items.push({ id: "g", k: "KeyG", l: "Cosechar", pri: 0 }); }
     items.push({ id: "q", k: "KeyQ", l: "Arma", pri: 0 });
     if (amu()) items.push({ id: "pal", k: "KeyV", l: "Paloma", pri: 0 });
-    items.push({ id: "r", k: "KeyR", l: "Chonta\nduro", pri: 0 });
-    if (manRel()) items.push({ id: "rel", k: "KeyC", l: "Recargar", pri: 0 });
+    items.push({ id: "r", k: "KeyZ", l: "Comer", pri: 0 });
+    if (manRel() || side) items.push({ id: "rel", k: "KeyC", l: "Recargar", pri: 0 });
     if (side) items.push({ id: "x", k: "KeyX", l: "Soplo\ndel Sol", pri: 1 });
     const skipTut = scene === "top" && STAGES[stageI].id === "tut";
     let topR = y0 + pr * 2 + 8;
@@ -3819,7 +4466,7 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
   const onKU = (e: KeyboardEvent): void => { keys[e.code] = false; };
   const onPD = (e: PointerEvent): void => { e.preventDefault(); ensureAudio(); try { cv.focus(); } catch (err) { /* */ } if (tPress(e)) return; toNative(e); if (e.button === 2) mR = true; else { mL = true; mClick = true; } };
   const onPU = (e: PointerEvent): void => { tRelease(e); if (e.button === 2) mR = false; else mL = false; };
-  const onPM = (e: PointerEvent): void => { tMove(e); if (e.pointerType !== "mouse" && touchOn) return; toNative(e); if (e.pointerType === "mouse") mUsed = 3; };
+  const onPM = (e: PointerEvent): void => { tMove(e); if (e.pointerType !== "mouse" && touchOn) return; toNative(e); if (e.pointerType === "mouse") mUsed = 2; };
   const noTouch = (e: Event): void => { e.preventDefault(); };
   const onWh = (e: WheelEvent): void => { if (scene === "top" || scene === "side") { e.preventDefault(); wheel = Math.sign(e.deltaY); } };
   const onBlur = (): void => { for (const k in keys) keys[k] = false; mL = false; mR = false; if ((scene === "top" || scene === "side") && ov === "") { ov = "pause"; menuSel = 0; } };
@@ -3835,15 +4482,15 @@ function createGame(cv: HTMLCanvasElement, box: HTMLElement): () => void {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     try {
       if (vertical()) { /* en vertical el juego espera */ } else if (stop > 0) stop -= dt; else update(dt);
-      if (mUsed > 0 && scene !== "top" && scene !== "side") mUsed = 3;
+      if (mUsed > 0 && scene !== "top" && scene !== "side") mUsed = 2;
       music(dt); render();
     } catch (err) { console.error(err); }
     for (const k in hit) hit[k] = false; mClick = false; wheel = 0;
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
-  const api = { map: () => ({ M: Array.from(M), MW, MH, ex: [exitX, exitY], npcs: npcs.map((n: Npc) => [n.x, n.y, n.k]), logs: logs, isl: isl, cages: cages, chs: chs, ls: lastSafe, sw: sw, arena: { st: arena.st, x: arena.x, y: arena.y, n: arena.wave.length } }), state: () => ({ scene, ov, stageI, hp: R.hp, time: R.time, ents: ents.length, iw: iw.hp, tutStep, pend: tutPend, exitOpen, feas: feas.map((f: Fea) => f.done), lvl: R.lvl, birds: R.birds.slice() }), go: (i: number) => { R = preset(i); goStage(i); }, P, feas: () => feas, warp: (x: number, y: number) => { P.x = x; P.y = y; }, R: () => R, ents: () => ents, npcs: () => npcs, done: () => completeStage(), iw: () => iw, camp: () => ({ campNew, offers, campSel }), dove: () => callDove(), touch: () => tLayout().map((b: TBtn) => b.id), touchLay: () => { const u = touchUI(); return { jx: u.jx, jy: u.jy, jr: u.jr, x0: u.x0, y0: u.y0, x1: u.x1, y1: u.y1, cssW, cssH, rs: rightSafe(), gx: ox / dpr, gy: oy / dpr, gw: (W * K) / dpr, gh: (H * K) / dpr, btns: u.L.map((b: TBtn) => ({ id: b.id, l: b.l, x: b.x, y: b.y, r: b.r })) }; }, setTouch: (v: boolean) => { touchOn = v; resize(); }, tut: (n: number) => { tutStep = n; }, tutGo: (n: number) => { tutGo(n); }, tutSkip: () => { tutSkip(); }, clearOv: () => { ov = "" as Ov; bannerT = 0; bigT = 0; }, cineSt: () => ({ cineId, cineI, lineI, lineT, t: cine[cineI] && cine[cineI].L[lineI] ? cine[cineI].L[lineI].t : "", amuFly, amuDone, amuFlash, amu: amu(), collar: doveCollarVis() }), cineTo: (si: number, li: number) => { cineI = si; lineI = li; cineT = 1; const ln = cine[si] && cine[si].L[li]; lineT = ln ? ln.t.length / 45 + 1 : 0; syncAmuCine(); }, sun: () => { sun = 99; }, hl: () => (hlT > 0 ? hlB : "") };
-  (window as unknown as { __etsa?: unknown }).__etsa = api;
+  const api = { nl: () => ({ n: nlN, plan: nlPlan, ambs: ambs.map((a: AmbS) => ({ n: a.d.n, st: a.st, wave: a.wave, cnt: a.cnt, alive: a.ents.filter((e: Ent) => !e.dead).length, pend: a.pend.length, chunks: a.chunks.length, r: a.d.r, zone: a.d.zone })), cage: cageG, ready: nlReady() }), map: () => ({ M: Array.from(M), MW, MH, ex: [exitX, exitY], npcs: npcs.map((n: Npc) => [n.x, n.y, n.k]), logs: logs, isl: isl, cages: cages, chs: chs, ls: lastSafe, sw: sw, arena: { st: arena.st, x: arena.x, y: arena.y, n: arena.wave.length } }), state: () => ({ scene, ov, stageI, hp: R.hp, time: R.time, ents: ents.length, iw: iw.hp, tutStep, pend: tutPend, exitOpen, feas: feas.map((f: Fea) => f.done), lvl: R.lvl, birds: R.birds.slice() }), go: (i: number) => { R = preset(i); goStage(i); }, P, feas: () => feas, warp: (x: number, y: number) => { P.x = x; P.y = y; }, R: () => R, ents: () => ents, npcs: () => npcs, done: () => completeStage(), iw: () => iw, iwp: () => ({ pos: iwPos, tgt: iwTgt, bar2T }), camp: () => ({ campNew, offers, campSel }), dove: () => callDove(), touch: () => tLayout().map((b: TBtn) => b.id), touchLay: () => { const u = touchUI(); return { jx: u.jx, jy: u.jy, jr: u.jr, x0: u.x0, y0: u.y0, x1: u.x1, y1: u.y1, cssW, cssH, rs: rightSafe(), gx: ox / dpr, gy: oy / dpr, gw: (W * K) / dpr, gh: (H * K) / dpr, btns: u.L.map((b: TBtn) => ({ id: b.id, l: b.l, x: b.x, y: b.y, r: b.r })) }; }, setTouch: (v: boolean) => { touchOn = v; resize(); }, tut: (n: number) => { tutStep = n; }, tutGo: (n: number) => { tutGo(n); }, tutSkip: () => { tutSkip(); }, clearOv: () => { ov = "" as Ov; bannerT = 0; bigT = 0; }, cineSt: () => ({ cineId, cineI, lineI, lineT, t: cine[cineI] && cine[cineI].L[lineI] ? cine[cineI].L[lineI].t : "", amuFly, amuDone, amuFlash, amu: amu(), collar: doveCollarVis() }), cineTo: (si: number, li: number) => { cineI = si; lineI = li; cineT = 1; const ln = cine[si] && cine[si].L[li]; lineT = ln ? ln.t.length / 45 + 1 : 0; syncAmuCine(); }, sun: () => { sun = 99; }, hl: () => (hlT > 0 ? hlB : ""), msg: () => ({ banner, bannerT, q: sayQs.map((q: [string, number]) => q[0]) }), mouse: () => mUsed, codexK: () => codexK, pend: () => pendLv, setPend: (n: number) => { pendLv = n; }, debug: DEBUG };
+  if (DEBUG) (window as unknown as { __etsa?: unknown }).__etsa = api;
   return () => {
     alive = false; cancelAnimationFrame(raf);
     window.removeEventListener("keydown", onKD); window.removeEventListener("keyup", onKU); window.removeEventListener("blur", onBlur); window.removeEventListener("resize", resize); window.removeEventListener("orientationchange", onOrient); if (window.visualViewport) { window.visualViewport.removeEventListener("resize", onVV); window.visualViewport.removeEventListener("scroll", onVV); }

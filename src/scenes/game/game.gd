@@ -222,13 +222,10 @@ func _paint(g: Gfx, layer: int) -> void:
 			got = MenuView.draw_title(g, layer, flow, on)
 		"select":
 			if layer == 1:
-				got = MenuView.draw_select(g, flow, on, GameFlow.SELECTABLE_STAGES - 1)
+				got = MenuView.draw_select(g, flow, on)
 		"info":
 			if layer == 1:
 				MenuView.draw_info(g, flow, on)
-		"soon":
-			if layer == 1:
-				MenuView.draw_soon(g, on)
 		"credits":
 			MenuView.draw_credits(g, layer, flow, on)
 		"cine":

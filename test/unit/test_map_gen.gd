@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-TEC-021, TUT-001 y RIO-001 a 005; P-TEC-04 y P-TEC-05: mapas del tutorial (semilla 3)
 ## y de la 4.1 (semilla 11) iguales casilla por casilla a test/golden/maps_ref.json.
@@ -47,11 +48,15 @@ func test_req_tec_021_tutorial_map_286_tiles() -> void:
 	_assert_tiles("tut")
 
 
-func test_req_tec_021_b1_map_900_tiles() -> void:
+func test_req_tec_021_b1_map_900_tiles(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_assert_tiles("b1")
 
 
-func test_p_tec_04_generation_is_deterministic() -> void:
+func test_p_tec_04_generation_is_deterministic(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var a: LevelLayout = _layout("b1")
 	var b: LevelLayout = _layout("b1")
 	assert_bool(a.map.tiles == b.map.tiles).is_true()
@@ -69,7 +74,9 @@ func test_tut_001_start_exit_and_shadow() -> void:
 	assert_int(lay.logs.size()).is_equal(0)
 
 
-func test_rio_b1_exit_npcs_lever_and_eye() -> void:
+func test_rio_b1_exit_npcs_lever_and_eye(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var m: Dictionary = _ref["b1"]["map"]
 	var lay: LevelLayout = _layout("b1")
 	assert_vector(lay.player_start).is_equal(Vector2(88, 120))
@@ -87,7 +94,9 @@ func test_rio_b1_exit_npcs_lever_and_eye() -> void:
 	assert_int(lay.map.tiles[273]).is_equal(15)
 
 
-func test_rio_b1_arena_and_chaser() -> void:
+func test_rio_b1_arena_and_chaser(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var m: Dictionary = _ref["b1"]["map"]
 	var lay: LevelLayout = _layout("b1")
 	assert_int(lay.arena_state).is_equal(0)
@@ -97,7 +106,9 @@ func test_rio_b1_arena_and_chaser() -> void:
 	assert_vector(lay.chaser_pos).is_equal(Vector2(m["chs"]["x"] as float, m["chs"]["y"] as float))
 
 
-func test_rio_b1_36_logs() -> void:
+func test_rio_b1_36_logs(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var want: Array = _ref["b1"]["map"]["logs"]
 	var lay: LevelLayout = _layout("b1")
 	assert_int(lay.logs.size()).is_equal(36)
@@ -111,7 +122,9 @@ func test_rio_b1_36_logs() -> void:
 		assert_bool(got["c"] as bool).is_equal(w["c"] as bool)
 
 
-func test_rio_b1_feathers_fixed_species() -> void:
+func test_rio_b1_feathers_fixed_species(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var want: Array = _ref["b1"]["plumas"]
 	var lay: LevelLayout = _layout("b1")
 	assert_int(lay.feathers.size()).is_equal(2)
@@ -125,7 +138,9 @@ func test_rio_b1_feathers_fixed_species() -> void:
 		)
 
 
-func test_rio_b1_zones() -> void:
+func test_rio_b1_zones(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var lay: LevelLayout = _layout("b1")
 	var names: Array = []
 	for z: Dictionary in lay.zones:

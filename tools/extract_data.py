@@ -1,4 +1,5 @@
-"""Extrae las constantes de datos del prototipo (etsa_iwia.tsx) y genera src/data/*.gd.
+"""Extrae las constantes de datos del prototipo (etsa_iwia.tsx) y genera data/*.json (contenido
+editable) y las fachadas src/data/*.gd que los leen.
 
 Uso:  py -3 -I tools/extract_data.py
 Los archivos generados llevan la cabecera "GENERADO" y no se editan a mano: si el
@@ -19,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TSX = ROOT / "recursos" / "prototipo" / "fuente" / "etsa_iwia.tsx"
 OUT = ROOT / "src" / "data"
+DATA = ROOT / "data"
 
 
 # ---------------------------------------------------------------- lexer y parser
@@ -164,6 +166,8 @@ class Parser:
 
 
 def extract(src: str, name: str):
+    """Valor literal de `const NAME = ...` (también dentro de createGame) con los
+    `Object.assign(NAME, {...})` que vienen después aplicados encima (clave por clave)."""
     m = re.search(r"\bconst " + re.escape(name) + r"\b", src)
     if not m:
         raise KeyError(name)
@@ -173,10 +177,14 @@ def extract(src: str, name: str):
         if src[i + 1] != ">":
             break
         i += 2
-    return Parser(src, i + 1).value()
+    value = Parser(src, i + 1).value()
+    for a in re.finditer(r"\bObject\.assign\(\s*" + re.escape(name) + r"\s*,", src):
+        extra = Parser(src, a.end()).value()
+        value.update(extra)
+    return value
 
 
-# ---------------------------------------------------------------- emisión GDScript
+# ---------------------------------------------------------------- emisión
 def gd(v) -> str:
     if isinstance(v, bool):
         return "true" if v else "false"
@@ -196,13 +204,18 @@ def gd(v) -> str:
     raise TypeError(type(v))
 
 
+# Cada archivo de datos (data/<nombre>.json) y su fachada GDScript (src/data/<archivo>.gd):
+# (clase, descripción, json, [(nombre en GDScript, nombre en el .tsx, tipo)]).
 FILES = {
     "stages.gd": (
         "Stages",
-        "Etapas, configuración de niveles y mapas por zonas (STAGES, LCF, LV, LZ, CUTF, CQ).",
+        "Etapas, configuración de niveles y mapas de texto (STAGES, LCF, NL, cantidad_enemigos, LV, LZ, CUTF, CQ).",
+        "etapas",
         [
             ("LIST", "STAGES", "Array"),
             ("LCF", "LCF", "Dictionary"),
+            ("NL", "NL", "Dictionary"),
+            ("CANT", "cantidad_enemigos", "Dictionary"),
             ("LV", "LV", "Dictionary"),
             ("LZ", "LZ", "Dictionary"),
             ("CUTF", "CUTF", "Dictionary"),
@@ -212,18 +225,21 @@ FILES = {
     "birds.gd": (
         "Birds",
         "Aves: orden (SPL), nombres, nombres científicos y dones (AB) y colores (BC).",
+        "aves",
         [("SPL", "SPL", "Array"), ("AB", "AB", "Dictionary"), ("BC", "BC", "Dictionary")],
     ),
     "glyph_data.gd": (
         "GlyphData",
         "Glifos de la fuente de píxeles (GLY): [desplazamiento de fila, filas con '#'].",
+        "glifos",
         [("GLY", "GLY", "Dictionary")],
     ),
-    "perks.gd": ("Perks", "Mejoras al subir de nivel (PERKS).", [("LIST", "PERKS", "Array")]),
-    "shop.gd": ("Shop", "Ofertas del campamento (SHOP).", [("LIST", "SHOP", "Array")]),
+    "perks.gd": ("Perks", "Mejoras al subir de nivel (PERKS).", "mejoras", [("LIST", "PERKS", "Array")]),
+    "shop.gd": ("Shop", "Ofertas del campamento (SHOP).", "tienda", [("LIST", "SHOP", "Array")]),
     "texts.gd": (
         "Texts",
-        "Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda y títulos.",
+        "Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda, créditos y títulos.",
+        "textos",
         [
             ("CODEX", "CODEX", "Dictionary"),
             ("CODEXT", "CODEXT", "Dictionary"),
@@ -237,11 +253,10 @@ FILES = {
             ("HELP", "HELP", "Array"),
             ("HELPT", "HELPT", "Array"),
             ("CREDITS", "CREDITS", "Array"),
-            ("TITLE_OPTS", "TITLE_OPTS", "Array"),
+            ("TITLE_OPTS", "TITLE_TXT", "Array"),
         ],
     ),
 }
-
 
 def nfd_base_table() -> dict:
     import unicodedata
@@ -260,26 +275,45 @@ def main() -> int:
     src = raw.decode("utf-8")
     sha = hashlib.sha256(raw).hexdigest()
     OUT.mkdir(parents=True, exist_ok=True)
-    for file_name, (cls, doc, consts) in FILES.items():
+    DATA.mkdir(parents=True, exist_ok=True)
+    for file_name, (cls, doc, json_name, consts) in FILES.items():
+        data = {"_fuente": f"recursos/prototipo/fuente/etsa_iwia.tsx sha256 {sha}"}
+        for gd_name, js_name, _typ in consts:
+            data[gd_name] = extract(src, js_name)
+        if "CINE" in data:
+            # "amu" marca la línea que entrega el amuleto (endCine/isAmuLine la buscan por su
+            # texto); con la marca, el texto se puede editar en data/textos.json.
+            for shot in data["CINE"]["c3"]:
+                for ln in shot.get("L", []):
+                    if ln["t"].startswith("Lleva este amuleto"):
+                        ln["amu"] = True
+        if file_name == "glyph_data.gd":
+            data["NFD_BASE"] = nfd_base_table()
+            consts = consts + [("NFD_BASE", "", "Dictionary")]
+        (DATA / f"{json_name}.json").write_text(
+            json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
         lines = [
-            "# gdlint: disable=max-line-length,max-file-lines",
+            "# gdlint: disable=max-line-length,max-file-lines,class-variable-name",
             f"class_name {cls}",
             "extends RefCounted",
             f"## {doc}",
+            f"## Los valores se leen de res://data/{json_name}.json (contenido editable, REQ-TEC-041);",
+            "## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).",
             "## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx",
             f"## (sha256 {sha}). No editar a mano.",
             "",
+            f'const ARCHIVO: String = "{json_name}"',
+            "",
         ]
-        for gd_name, js_name, typ in consts:
-            value = extract(src, js_name)
-            lines.append(f"const {gd_name}: {typ} = {gd(value)}")
+        for gd_name, _js, typ in consts:
+            lines.append(f"const DEF_{gd_name}: {typ} = {gd(data[gd_name])}")
             lines.append("")
-        if file_name == "glyph_data.gd":
-            lines.append("## Letra base de ch.normalize(\"NFD\").charAt(0) para U+00C0..U+024F.")
-            lines.append(f"const NFD_BASE: Dictionary = {gd(nfd_base_table())}")
+        for gd_name, _js, typ in consts:
+            lines.append(f"static var {gd_name}: {typ} = Datos.valor(ARCHIVO, \"{gd_name}\", DEF_{gd_name})")
             lines.append("")
         (OUT / file_name).write_text("\n".join(lines), encoding="utf-8", newline="\n")
-        print(f"{file_name}: {', '.join(c[0] for c in consts)}")
+        print(f"{file_name} + data/{json_name}.json: {', '.join(c[0] for c in consts)}")
     gdformat = shutil.which("gdformat") or next(
         (str(p) for p in Path.home().glob("AppData/Roaming/Python/Python3*/Scripts/gdformat.exe")), None
     )

@@ -1,18 +1,29 @@
-# gdlint: disable=max-line-length,max-file-lines
+# gdlint: disable=max-line-length,max-file-lines,class-variable-name
 class_name Texts
 extends RefCounted
-## Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda y títulos.
+## Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda, créditos y títulos.
+## Los valores se leen de res://data/textos.json (contenido editable, REQ-TEC-041);
+## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).
 ## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
-## (sha256 36366bc705ee219b0badca462d7f023d082d384cab9f5ab486e555a9197b66b9). No editar a mano.
+## (sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280). No editar a mano.
 
-const CODEX: Dictionary = {
+const ARCHIVO: String = "textos"
+
+const DEF_CODEX: Dictionary = {
+	"corteza":
+	{
+		"t": "Emboscado de corteza (invento del juego)",
+		"d":
+		"Invento del equipo: este mini jefe no sale en la leyenda de Etsa. Es un camaleón hecho de corteza y lianas, creado para el juego.",
+		"g":
+		"En el juego: se camufla, lanza astillas y embiste. Escóndete tras los árboles: si choca con uno, lo rompe y queda aturdido."
+	},
 	"cueva":
 	{
-		"t": "La cueva (invento del juego)",
+		"t": "El claro de rocas (invento del juego)",
 		"d":
-		"Invento del equipo: esta cueva no sale en la leyenda de Etsa. Dato real (verifícalo): la Cueva de los Tayos, en Morona Santiago, la cuidan comunidades shuar y se llama así por los tayos o guácharos, aves nocturnas.",
-		"g":
-		"En el juego: avanza con tu antorcha, sigue las esporas luminosas hasta cada pluma y no te quedes bajo una estalactita cuando veas su sombra."
+		"Invento del equipo: este rincón de rocas no sale en la leyenda de Etsa. En la selva amazónica, los claros rodeados de piedras sirven de refugio natural.",
+		"g": "En el juego: en el nivel 2, el cofre de la isla está rodeado de rocas."
 	},
 	"cascada":
 	{
@@ -20,7 +31,7 @@ const CODEX: Dictionary = {
 		"d":
 		"Invento del equipo: esta cascada no sale en la leyenda de Etsa. Dato real (verifícalo con fuentes shuar): las cascadas son lugares sagrados ligados a Arútam; aquí solo son un obstáculo y no se muestra ningún ritual.",
 		"g":
-		"En el juego: cruza el remanso por las piedras, sube por las cornisas, pasa tras la cortina de agua y llega a la cima. Cuidado con las rocas que arrastra."
+		"En el juego: en el nivel 6 (meganivel), la salida hacia Iwia está junto a una cascada."
 	},
 	"tantar":
 	{
@@ -28,7 +39,7 @@ const CODEX: Dictionary = {
 		"d":
 		"Escudo shuar. Se usaba para protegerse durante la guerra y también con fines ceremoniales en los ritos.",
 		"g":
-		"En el juego: mantén clic derecho o F para bloquear. Si lo levantas justo a tiempo, devuelves las espinas."
+		"En el juego: mantén clic derecho o K para bloquear. Si lo levantas justo a tiempo, devuelves las espinas."
 	},
 	"nanki":
 	{
@@ -50,7 +61,7 @@ const CODEX: Dictionary = {
 		"t": "Chonta y chontaduro",
 		"d":
 		"La chonta es una palmera. Su fruto rojizo, el chontaduro, es muy nutritivo y un alimento principal de los pueblos de la Amazonía.",
-		"g": "En el juego: pulsa R para comer y curarte, o guárdalo para el campamento."
+		"g": "En el juego: pulsa Z para comer y curarte, o guárdalo para el campamento."
 	},
 	"tzantza":
 	{
@@ -77,17 +88,17 @@ const CODEX: Dictionary = {
 	}
 }
 
-const CODEXT: Dictionary = {
+const DEF_CODEXT: Dictionary = {
 	"tantar":
 	"En el juego: mantén Tantar para bloquear. Si lo levantas justo a tiempo, devuelves las espinas.",
 	"nanki":
 	"En el juego: arma cuerpo a cuerpo (toca Arma para cambiar). Empuja a los enemigos y puede causar sangrado.",
-	"chonta": "En el juego: toca Chontaduro para comer y curarte, o guárdalo para el campamento.",
+	"chonta": "En el juego: toca Comer para comer y curarte, o guárdalo para el campamento.",
 	"paloma":
 	"Con el amuleto, toca Paloma para llamar a Yápankam. Puede ayudarte tres veces en toda la aventura."
 }
 
-const WHO: Dictionary = {
+const DEF_WHO: Dictionary = {
 	"N": {"n": "Narrador", "c": "#c9b48c"},
 	"E": {"n": "Etsa", "c": "#ffd21a"},
 	"I": {"n": "Iwia", "c": "#ff6a4a"},
@@ -96,10 +107,10 @@ const WHO: Dictionary = {
 	"Q": {"n": "???", "c": "#e8eef4"},
 	"G": {"n": "Garza", "c": "#b8d8e8"},
 	"A": {"n": "Espíritu ancestral", "c": "#5ae8d0"},
-	"J": {"n": "Jaguar de Sombra", "c": "#ff4a2a", "tag": "Enemigo"}
+	"J": {"n": "Emboscado de corteza", "c": "#e0b048", "tag": "Enemigo"}
 }
 
-const CINE: Dictionary = {
+const DEF_CINE: Dictionary = {
 	"c1":
 	[
 		{
@@ -233,7 +244,7 @@ const CINE: Dictionary = {
 			"iw": [252, 126, 2],
 			"L":
 			[
-				# gdlint: disable=max-line-length,max-file-lines
+				# gdlint: disable=max-line-length,max-file-lines,class-variable-name
 				{
 					"w": "Y",
 					"t": "Iwia los mató. Luego te llevó con él y te crio como si fuera tu padre."
@@ -258,7 +269,7 @@ const CINE: Dictionary = {
 			"bg": "sc",
 			"s":
 			{
-				## Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda y títulos.
+				## Textos literales del prototipo (DOD-06): códices, cinemáticas, tutorial, ayuda, créditos y títulos.
 				"sat": 0.7,
 				"dark": 0.05,
 				"birds": 0,
@@ -271,12 +282,12 @@ const CINE: Dictionary = {
 			"etsa": [86, 126, 0],
 			"L":
 			[
-				## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
+				## Los valores se leen de res://data/textos.json (contenido editable, REQ-TEC-041);
 				{
 					"w": "Y",
 					"t":
 					"Pero las plumas todavía guardan el aliento de las aves. Sopla sobre ellas y volverán a vivir."
-					## (sha256 36366bc705ee219b0badca462d7f023d082d384cab9f5ab486e555a9197b66b9). No editar a mano.
+					## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).
 				},
 				{
 					"w": "E",
@@ -284,14 +295,46 @@ const CINE: Dictionary = {
 				},
 				{
 					"w": "Y",
-					# "amu" marca la línea que entrega el amuleto; su texto se puede cambiar.
-					"amu": true,
-					"t": "Lleva este amuleto. Cuando de verdad me necesites, llámame y vendré."
+					"t": "Lleva este amuleto. Cuando de verdad me necesites, llámame y vendré.",
+					"amu": true
 				},
 				{"w": "N", "t": "Recibiste el amuleto de Yápankam."}
 			]
-		},
-		{"bg": "card", "card": "AMAZONÍA BAJA", "dur": 2.5, "L": []}
+		}
+	],
+	"r1":
+	[
+		## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
+		{
+			"bg": "sc",
+			"s":
+			{
+				## (sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280). No editar a mano.
+				"sat": 0.85,
+				"dark": 0.08,
+				"birds": 12,
+				"huts": 0,
+				"fire": false,
+				"sky": 1,
+				"ruin": false
+			},
+			"etsa": [118, 126, 0],
+			"L":
+			[
+				{
+					"w": "N",
+					"t":
+					"Al dejar la Amazonía Baja, Etsa descansó junto a las aves que había salvado."
+				},
+				{"w": "E", "t": "Sombras, emboscadas, jaulas... Iwia llenó la selva de caos."},
+				{
+					"w": "E",
+					"t": "Y yo le llevaba aves sin saber nada. También fui parte de ese caos."
+				},
+				{"w": "N", "t": "Las aves se posaron a su lado y cantaron bajito."},
+				{"w": "E", "t": "Gracias. Ahora subamos juntos a la Amazonía Alta."}
+			]
+		}
 	],
 	"c5":
 	[
@@ -344,41 +387,41 @@ const CINE: Dictionary = {
 	]
 }
 
-const TUT: Array = [
+const DEF_TUT: Array = [
 	"Muévete con WASD o las flechas. Camina un poco para continuar.",
 	"Apunta con el ratón y dispara a la sombra: clic izquierdo o J.",
 	"Pulsa Q (o la rueda del ratón) para el Nanki y golpea a la sombra con J.",
-	"Mantén clic derecho o F (Tantar) y bloquea una espina.",
-	"Párate sobre la pluma y mantén E para soplarla y revivir al ave.",
-	"Chontaduro: cómelo con R para curarte, o guárdalo para cambiarlo por mejoras en los campamentos de los siguientes niveles.",
-	"Acércate a la paloma y pulsa E para hablar."
+	"Mantén clic derecho o K (Tantar) y bloquea una espina.",
+	"Párate sobre la pluma y mantén R para soplarla y revivir al ave.",
+	"Recoge el chontaduro y presiona Z para comerlo",
+	"Acércate a la paloma y pulsa E para hablar. (F: abrir · G: cosechar)"
 ]
 
-const TUTT: Array = [
+const DEF_TUTT: Array = [
 	"Muévete con el joystick (abajo a la izquierda). Camina un poco para continuar.",
 	"Toca Atacar para disparar a la sombra: apunta sola.",
 	"Toca Arma para cambiar al Nanki y golpea a la sombra con Atacar.",
 	"Mantén Tantar y bloquea una espina.",
-	"Párate sobre la pluma y mantén Soplar para revivir al ave.",
-	"Chontaduro: recógelo en la palma. Toca Chontaduro para curarte, o guárdalo para el campamento.",
+	"Párate sobre la pluma y mantén Revivir para soplarla y revivir al ave.",
+	"Recoge el chontaduro y toca Comer",
 	"Acércate a la paloma y toca Hablar."
 ]
 
-const TUTB: Array = ["joy", "atk", "q", "sh", "e", "joy", "e"]
+const DEF_TUTB: Array = ["joy", "atk", "q", "sh", "rv", "joy", "e"]
 
-const INFO: Array = [
+const DEF_INFO: Array = [
 	[
 		"CONTROLES (teclado y mouse)",
 		"WASD o flechas: moverte",
 		"Mouse: apuntar · Clic izq. o J: atacar",
-		"Q o rueda: cambiar cerbatana / Nanki",
-		"Espacio o Shift: dash (tras el nivel 4.2; lateral: Shift)",
-		"Clic der. o F: Tantar (escudo). A tiempo = parada",
-		"E: soplar pluma (mantener), hablar, cosechar",
-		"V: llamar a Yápankam (3 llamadas) · R: comer chontaduro · En 4.1: C recarga la cerbatana",
+		"Q o rueda: cerbatana / Nanki · C: recargar dardos",
+		"Espacio o Shift: dash (desde el nivel 2; lateral: Shift)",
+		"Clic der. o K: Tantar (escudo). A tiempo = parada",
+		"E: hablar · F: abrir · G: cosechar · R (mant.): revivir",
+		"Z: comer chontaduro · V: Yápankam (3 llamadas)",
 		"X: Soplo del Sol (pelea final) · P/Esc: pausa · M: sonido",
-		"Diálogo: Enter/Espacio/clic avanza · Shift: rápido",
-		"Retroceso: línea anterior · Tab: saltar todo"
+		"Racha: golpes seguidos sin daño suben tu crítico",
+		"Diálogo: Enter/Espacio/clic · Retroceso · Tab: saltar"
 	],
 	[
 		"LEYENDA E INVENCIÓN",
@@ -387,29 +430,29 @@ const INFO: Array = [
 		"La paloma Yápankam le contó la verdad. Etsa revivió",
 		"a las aves soplando sus plumas y venció a Iwia.",
 		"",
-		"Inventado: pesadilla, regiones, Jaguar, enemigos,",
-		"monstruitos, garza, espíritu, Soplo del Sol, amuleto,",
+		"Inventado: pesadilla, regiones, mini jefe, enemigos,",
+		"reflexión, garza, espíritu, Soplo del Sol, amuleto,",
 		"la ayuda de Yápankam y los dones de las aves.",
 		"Las 10 aves son especies reales (guiapuyo.com).",
 		"Tantar, Nanki, dardos, chonta y tzantza: texto del equipo."
 	]
 ]
 
-const INFOT: Array = [
+const DEF_INFOT: Array = [
 	"CONTROLES (pantalla táctil)",
 	"Joystick (abajo a la izquierda): moverte",
 	"Atacar: dispara al enemigo cercano (apunta solo)",
-	"Arma: cambiar cerbatana / Nanki",
+	"Arma: cerbatana / Nanki · Recargar: llena los dardos",
 	"Tantar: escudo (mantener). A tiempo = parada",
-	"Soplar/Hablar: mantén para soplar; toca para hablar",
-	"Chontaduro: comer y curarte · Pausa: menú · En 4.1: Recargar",
-	"Dash: esquivar (te lo da el ermitaño en el 4.2)",
+	"Revivir: mantén sobre la pluma · Hablar: solo hablar",
+	"Abrir: cofre, jaula · Cosechar: chonta · Comer: curar",
+	"Dash: esquivar (te lo da el ermitaño en el nivel 2)",
 	"Paloma: llamar a Yápankam (3 llamadas, con el amuleto)",
-	"Pelea final: Salto, Dash y Soplo del Sol",
-	"Diálogo: toca para avanzar · Saltar: omitir"
+	"Racha: golpes seguidos sin daño suben tu crítico",
+	"Final: Salto, Dash, Soplo del Sol · Saltar: omitir"
 ]
 
-const HELP: Array = [
+const DEF_HELP: Array = [
 	{
 		"t": "Movimiento y combate",
 		"rows":
@@ -418,25 +461,28 @@ const HELP: Array = [
 			{"k": "Mouse", "a": "apuntar"},
 			{"k": "Clic izq. o J", "a": "atacar"},
 			{"k": "Q o rueda", "a": "cerbatana / Nanki"},
-			{"k": "Espacio o Shift", "a": "dash (desde 4.2)"},
-			{"k": "Clic der. o F", "a": "Tantar (parada)"}
+			{"k": "Espacio/Shift", "a": "dash (nivel 2+)"},
+			{"k": "Clic der. o K", "a": "Tantar (parada)"}
 		]
 	},
 	{
 		"t": "Objetos y ayuda",
 		"rows":
 		[
-			{"k": "E", "a": "soplar, hablar, cosechar"},
-			{"k": "V", "a": "Yápankam (3 llamadas)"},
-			{"k": "R", "a": "comer chontaduro"},
-			{"k": "C", "a": "recargar", "only": "b1"},
-			{"k": "X", "a": "Soplo del Sol (final)"}
+			{"k": "E", "a": "hablar"},
+			{"k": "F", "a": "abrir (cofre, jaula)"},
+			{"k": "G", "a": "cosechar chontaduro"},
+			{"k": "R (mant.)", "a": "revivir ave (pluma)"},
+			{"k": "Z", "a": "comer chontaduro"},
+			{"k": "C", "a": "recargar dardos"}
 		]
 	},
 	{
 		"t": "Diálogo y menú",
 		"rows":
 		[
+			{"k": "V", "a": "Yápankam (3 llamadas)"},
+			{"k": "X", "a": "Soplo del Sol (final)"},
 			{"k": "Enter, Espacio, clic", "a": "avanzar"},
 			{"k": "Retroceso", "a": "línea anterior"},
 			{"k": "Tab", "a": "saltar todo"},
@@ -447,7 +493,7 @@ const HELP: Array = [
 	}
 ]
 
-const HELPT: Array = [
+const DEF_HELPT: Array = [
 	{
 		"t": "Movimiento y combate",
 		"rows":
@@ -456,19 +502,21 @@ const HELPT: Array = [
 			{"k": "Atacar", "a": "disparar (apunta solo)"},
 			{"k": "Arma", "a": "cerbatana / Nanki"},
 			{"k": "Tantar", "a": "escudo (parada)"},
-			{"k": "Dash", "a": "esquivar (desde 4.2)"}
+			{"k": "Dash", "a": "esquivar (desde el nivel 2)"},
+			{"k": "Paloma", "a": "Yápankam (3 llamadas)"},
+			{"k": "Salto, Soplo", "a": "pelea final"}
 		]
 	},
 	{
 		"t": "Objetos y ayuda",
 		"rows":
 		[
-			{"k": "Soplar", "a": "pluma (mantén)"},
-			{"k": "Hablar", "a": "hablar, cosechar"},
-			{"k": "Chontaduro", "a": "comer y curarte"},
-			{"k": "Paloma", "a": "Yápankam (3 llamadas)"},
-			{"k": "Recargar", "a": "cerbatana", "only": "b1"},
-			{"k": "Salto, Soplo", "a": "pelea final"}
+			{"k": "Hablar", "a": "hablar"},
+			{"k": "Abrir", "a": "cofre, jaula"},
+			{"k": "Cosechar", "a": "chontaduro"},
+			{"k": "Revivir", "a": "pluma (mantén)"},
+			{"k": "Comer", "a": "chontaduro: curarte"},
+			{"k": "Recargar", "a": "cerbatana"}
 		]
 	},
 	{
@@ -482,12 +530,12 @@ const HELPT: Array = [
 	}
 ]
 
-const CREDITS: Array = [
+const DEF_CREDITS: Array = [
 	"ETSA Y EL DEMONIO IWIA",
 	"Equipo Pluma viva",
 	"",
-	"Integrante 1 · Integrante 2",
-	"Integrante 3 · Integrante 4",
+	"Marcelo Loor · César Lino",
+	"Germain García · Lisneiry Torres",
 	"",
 	"ESPOL",
 	"PyWeekend 19na edición",
@@ -504,7 +552,7 @@ const CREDITS: Array = [
 	"",
 	"INVENTADO PARA EL JUEGO",
 	"La pesadilla, los años que pasan, las regiones,",
-	"el Jaguar de Sombra, los enemigos y monstruitos,",
+	"el Emboscado de corteza, los enemigos, la reflexión,",
 	"la garza, el espíritu ancestral, el Soplo del Sol,",
 	"el amuleto y la ayuda de la paloma,",
 	"y los dones y la ayuda de cada ave.",
@@ -519,11 +567,40 @@ const CREDITS: Array = [
 	"Fuente: guiapuyo.com (aves de la región amazónica)",
 	"",
 	"Arte, sonido y código hechos en código.",
+	"Sonidos sintetizados en código (Web Audio),",
+	"inspirados en referencias de sfxmint.com y YouTube",
+	"sugeridas por el equipo (no se usan sus archivos).",
 	"Sin recursos de terceros.",
 	"",
 	"Gracias por jugar"
 ]
 
-const TITLE_OPTS: Array = [
+const DEF_TITLE_OPTS: Array = [
 	"Jugar", "Elegir sección (para el equipo)", "Controles", "Leyenda e invención"
 ]
+
+static var CODEX: Dictionary = Datos.valor(ARCHIVO, "CODEX", DEF_CODEX)
+
+static var CODEXT: Dictionary = Datos.valor(ARCHIVO, "CODEXT", DEF_CODEXT)
+
+static var WHO: Dictionary = Datos.valor(ARCHIVO, "WHO", DEF_WHO)
+
+static var CINE: Dictionary = Datos.valor(ARCHIVO, "CINE", DEF_CINE)
+
+static var TUT: Array = Datos.valor(ARCHIVO, "TUT", DEF_TUT)
+
+static var TUTT: Array = Datos.valor(ARCHIVO, "TUTT", DEF_TUTT)
+
+static var TUTB: Array = Datos.valor(ARCHIVO, "TUTB", DEF_TUTB)
+
+static var INFO: Array = Datos.valor(ARCHIVO, "INFO", DEF_INFO)
+
+static var INFOT: Array = Datos.valor(ARCHIVO, "INFOT", DEF_INFOT)
+
+static var HELP: Array = Datos.valor(ARCHIVO, "HELP", DEF_HELP)
+
+static var HELPT: Array = Datos.valor(ARCHIVO, "HELPT", DEF_HELPT)
+
+static var CREDITS: Array = Datos.valor(ARCHIVO, "CREDITS", DEF_CREDITS)
+
+static var TITLE_OPTS: Array = Datos.valor(ARCHIVO, "TITLE_OPTS", DEF_TITLE_OPTS)

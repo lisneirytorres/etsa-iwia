@@ -1,11 +1,15 @@
-# gdlint: disable=max-line-length,max-file-lines
+# gdlint: disable=max-line-length,max-file-lines,class-variable-name
 class_name GlyphData
 extends RefCounted
 ## Glifos de la fuente de píxeles (GLY): [desplazamiento de fila, filas con '#'].
+## Los valores se leen de res://data/glifos.json (contenido editable, REQ-TEC-041);
+## los de abajo son los valores por defecto si el archivo falta o un campo no sirve (REQ-TEC-049).
 ## GENERADO por tools/extract_data.py desde recursos/prototipo/fuente/etsa_iwia.tsx
-## (sha256 36366bc705ee219b0badca462d7f023d082d384cab9f5ab486e555a9197b66b9). No editar a mano.
+## (sha256 408f5a8e77dbf5cdaf3f576fef6c0349328732e93feac8bf65dcd7734d62a280). No editar a mano.
 
-const GLY: Dictionary = {
+const ARCHIVO: String = "glifos"
+
+const DEF_GLY: Dictionary = {
 	"A": [0, ".##./#..#/#..#/####/#..#/#..#/#..#"],
 	"B": [0, "###./#..#/#..#/###./#..#/#..#/###."],
 	"C": [0, ".###/#.../#.../#.../#.../#.../.###"],
@@ -123,8 +127,7 @@ const GLY: Dictionary = {
 	"Ü": [-2, "..../#..#/#..#/#..#/#..#/#..#/#..#/#..#/.##."]
 }
 
-## Letra base de ch.normalize("NFD").charAt(0) para U+00C0..U+024F.
-const NFD_BASE: Dictionary = {
+const DEF_NFD_BASE: Dictionary = {
 	"À": "A",
 	"Á": "A",
 	"Â": "A",
@@ -378,3 +381,7 @@ const NFD_BASE: Dictionary = {
 	"Ȳ": "Y",
 	"ȳ": "y"
 }
+
+static var GLY: Dictionary = Datos.valor(ARCHIVO, "GLY", DEF_GLY)
+
+static var NFD_BASE: Dictionary = Datos.valor(ARCHIVO, "NFD_BASE", DEF_NFD_BASE)

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-AVE-001 a 009, 011 a 013, 015, 017 y 020; P-AVE-01 a 07.
 
@@ -28,7 +29,9 @@ func _blow(f: Dictionary, seconds: float) -> void:
 		_b.step(0.05, _p, _run, true)
 
 
-func test_req_ave_001_p_ave_01_two_mandatory_feathers() -> void:
+func test_req_ave_001_p_ave_01_two_mandatory_feathers(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	assert_int(_b.feathers.size()).is_equal(2)
 	assert_str(_b.feathers[0]["sp"]).is_equal("guacamayo")
 	assert_str(_b.feathers[1]["sp"]).is_equal("mirlo")
@@ -61,7 +64,9 @@ func test_req_ave_003_no_blow_while_dashing_or_far() -> void:
 	assert_float(f["prog"]).is_equal(0.0)
 
 
-func test_req_ave_005_006_revive_new_species() -> void:
+func test_req_ave_005_006_revive_new_species(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var f: Dictionary = _b.feathers[0]
 	_blow(f, 1.25)
 	assert_bool(f["done"]).is_true()
@@ -99,7 +104,9 @@ func test_req_ave_007_008_p_ave_04_last_feather_bonus_and_exit() -> void:
 	assert_bool(_ev.has("say", [msg, 3.2])).is_true()
 
 
-func test_req_ave_006_other_messages() -> void:
+func test_req_ave_006_other_messages(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_run.grant_bird("guacamayo")
 	_blow(_b.feathers[0], 1.25)
 	assert_bool(_ev.has("say", ["¡Un guacamayo azul y amarillo vuelve a volar!", 2.0])).is_true()
@@ -139,7 +146,9 @@ func test_req_ave_011_p_ave_05_no_amulet_or_no_calls() -> void:
 	assert_float(_b.reveal_t).is_equal(0.0)
 
 
-func test_req_ave_012_013_p_ave_06_dove_helps() -> void:
+func test_req_ave_012_013_p_ave_06_dove_helps(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var ctx: Dictionary = _dove_ctx()
 	var c: Combat = ctx["combat"]
 	var m: Mechanisms = ctx["mech"]

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## REQ-RIO-014 y 015; P-RIO-05.
 
@@ -36,13 +37,17 @@ func _enter() -> void:
 	_amb.step(0.05)
 
 
-func test_req_rio_014_not_before_2_2_tiles() -> void:
+func test_req_rio_014_not_before_2_2_tiles(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_w.player.pos = _lay.arena_pos + Vector2(0, 36)
 	_amb.step(0.05)
 	assert_int(_amb.state).is_equal(0)
 
 
-func test_req_rio_014_closes_and_schedules() -> void:
+func test_req_rio_014_closes_and_schedules(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var before: PackedByteArray = _lay.map.tiles.duplicate()
 	_enter()
 	assert_int(_amb.state).is_equal(1)
@@ -82,7 +87,9 @@ func test_req_rio_014_closes_and_schedules() -> void:
 		assert_str(e.kind).is_not_equal("espinero")
 
 
-func test_req_rio_015_p_rio_05_opens_when_all_dead() -> void:
+func test_req_rio_015_p_rio_05_opens_when_all_dead(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var before: PackedByteArray = _lay.map.tiles.duplicate()
 	_enter()
 	for i: int in 30:

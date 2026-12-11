@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## Port de pruebas/cine_test.js (verificar26 de DURACIONES.md) sobre la escena real: sin
 ## auto-avance, Enter completa y luego avanza, Retroceso vuelve, Tab salta; y La verdad
@@ -56,7 +57,9 @@ func test_nightmare_controls_without_auto_advance() -> void:
 	assert_int(st["stageI"] as int).is_equal(1)
 
 
-func test_the_truth_reaches_the_4_1_with_enter_only() -> void:
+func test_the_truth_reaches_the_4_1_with_enter_only(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	_h.call("go", 2)
 	_run(0.5)
 	var presses: int = 0

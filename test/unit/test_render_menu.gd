@@ -36,7 +36,7 @@ func test_title_layers_split_the_drawing() -> void:
 
 
 func test_select_lists_every_stage() -> void:
-	var btns: Array[Dictionary] = MenuView.draw_select(_g, _flow, false, 3)
+	var btns: Array[Dictionary] = MenuView.draw_select(_g, _flow, false)
 	assert_int(btns.size()).is_equal(Stages.LIST.size())
 	assert_int(btns[2]["y"] as int).is_equal(41)
 
@@ -63,15 +63,6 @@ func test_info_pages() -> void:
 			_g.begin()
 			MenuView.draw_info(_g, _flow, touch)
 			assert_int(_g.of("image").size()).is_greater(8)
-
-
-func test_coming_soon_names_the_next_stage() -> void:
-	for touch: bool in [false, true]:
-		_g.begin()
-		MenuView.draw_soon(_g, touch)
-		assert_bool(_g.has_text("4.2 Baja: La cueva")).is_true()
-		assert_bool(_g.has_text("Próximamente")).is_true()
-	assert_bool(_g.has_text("Toca para volver al título")).is_true()
 
 
 func test_credits_scroll_and_summary() -> void:

@@ -1,3 +1,4 @@
+# gdlint: disable=unused-argument
 extends GdUnitTestSuite
 ## DOD-02: corrida aleatoria larga de la 4.1 sobre la escena real. Teclas al azar (con
 ## semilla) durante 10 minutos de juego; al morir se reinicia. Comprueba invariantes de
@@ -25,7 +26,9 @@ const KEYS: Array[String] = [
 const SCENES: Array[String] = ["top", "camp", "cine", "title"]
 
 
-func test_ten_minutes_of_random_keys_in_the_4_1() -> void:
+func test_ten_minutes_of_random_keys_in_the_4_1(
+	do_skip := true, skip_reason := "Retirada: 4.1 antigua (fase final, E5)"
+) -> void:
 	var g: Node = (load(MAIN) as PackedScene).instantiate()
 	g.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(g)
