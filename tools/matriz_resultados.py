@@ -13,7 +13,10 @@ Reglas (DOD-01: un caso no probado cuenta como no pasa):
 - Si depende de un Pendiente de Luis (citado en una línea con "PEND-") -> "Pendiente de
   decisión": no se puede certificar hasta que se responda (DOD-08).
 
-Uso: py -3.12 -I tools/matriz_resultados.py <raíz del proyecto>
+Uso: py -3.12 -I tools/matriz_resultados.py <raíz del proyecto> [final]
+Con "final" usa la matriz de la fase final (specs-etsa/fase-final) y escribe en
+recursos/plan/cierre/fase-final/. Una suite con todos sus casos omitidos (las pruebas
+retiradas de la 4.1 antigua) no cuenta como prueba en verde.
 """
 
 import re
@@ -22,10 +25,16 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-MATRIX = ROOT / "recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md"
-OUT = ROOT / "recursos/plan/cierre/matriz-14-resultados.md"
+FINAL = len(sys.argv) > 2 and sys.argv[2] == "final"
+FASE = "fase-final" if FINAL else "fase-1"
+MATRIX = ROOT / f"recursos/specs-etsa/{FASE}/14-matriz-de-trazabilidad.md"
+OUT = ROOT / (
+    "recursos/plan/cierre/fase-final/matriz-14-resultados.md"
+    if FINAL
+    else "recursos/plan/cierre/matriz-14-resultados.md"
+)
 
-AREAS = "ALC|TEC|CTL|JUG|CMB|OBJ|AVE|ENE|UI|FLU|TUT|RIO|CAM"
+AREAS = "ALC|TEC|CTL|JUG|CMB|OBJ|AVE|ENE|UI|FLU|TUT|RIO|CAM|NIV|EMB|DER|DSH|MEG|MJF|IWI"
 # Un grupo: prefijo opcional (REQ- o P-), área, número y una cola de rangos/listas.
 GROUP = re.compile(
     rf"\b(REQ-|P-)?({AREAS})-(\d{{2,3}})((?:\s*(?:a|…|\.\.\.|,|y)\s*\d{{2,3}}\b)*)"
@@ -67,23 +76,27 @@ def cited_ids() -> dict[str, set[str]]:
     return by_id
 
 
-def latest_report() -> tuple[Path | None, dict[str, bool]]:
+def latest_report() -> tuple[Path | None, dict[str, bool | None]]:
     reps = sorted(
         (p for p in (ROOT / "reports").glob("report_*") if (p / "results.xml").exists()),
         key=lambda p: int(p.name.split("_")[1]),
     )
     if not reps:
         return None, {}
-    ok: dict[str, bool] = {}
+    ok: dict[str, bool | None] = {}
     tree = ET.parse(reps[-1] / "results.xml")
     for suite in tree.iter("testsuite"):
         name = suite.get("name", "")
         failed = int(suite.get("failures", "0")) + int(suite.get("errors", "0"))
-        ok[name] = failed == 0
+        skipped = int(suite.get("skipped", "0"))
+        if failed == 0 and skipped >= int(suite.get("tests", "0")):
+            ok[name] = None
+        else:
+            ok[name] = failed == 0
     return reps[-1], ok
 
 
-def suite_ok(rel: str, ok: dict[str, bool]) -> bool | None:
+def suite_ok(rel: str, ok: dict[str, bool | None]) -> bool | None:
     stem = Path(rel).stem
     for name, passed in ok.items():
         if name == stem or name.endswith("/" + stem) or name.endswith("." + stem):
@@ -107,6 +120,8 @@ def main() -> None:
     for r in rows:
         tests = sorted(t for t in by_id.get(r["id"], set()) if "/support/" not in t)
         states = [suite_ok(t, ok) for t in tests]
+        # Solo cuentan las suites que corrieron (no las retiradas ni las ausentes del reporte).
+        tests = [t for t, st in zip(tests, states) if st is not None]
         if any(s is False for s in states):
             res = "No pasa"
         elif r["id"] in PENDING:
@@ -123,7 +138,7 @@ def main() -> None:
         out_rows.append((r, res, tests))
     p_cov = sum(1 for p in props if by_id.get(p["id"]))
     lines = [
-        "# Matriz 14 con resultados (Fase D)",
+        f"# Matriz 14 con resultados ({'fase final' if FINAL else 'Fase D'})",
         "",
         "Generada por `tools/matriz_resultados.py` a partir de la matriz 14, de las citas de",
         "requisitos en los comentarios de `test/` y del último reporte de GdUnit4"

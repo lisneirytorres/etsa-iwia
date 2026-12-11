@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## El juego (main.tscn) usa las piezas de la fase final: el nivel con nodos en los niveles
 ## de datos y el mini jefe, y la pelea lateral con Iwia en la etapa "boss".
+## REQ-FLU-030 (avance entre etapas).
 
 const MAIN: String = "res://src/scenes/main.tscn"
 const FRAME: float = 1.0 / 60.0

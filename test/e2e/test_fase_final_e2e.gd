@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## título hasta los créditos, pasando por las 13 etapas. El bot pulsa teclas por el
 ## InputRouter para menús, cinemáticas, diálogos y campamentos; en los niveles hace
 ## trampa (revive las plumas, vence a los enemigos, abre la jaula) y camina a la salida;
-## en la pelea con Iwia le quita la vida. Lo que se prueba es el flujo entre etapas.
+## en la pelea con Iwia le quita la vida. Lo que se prueba es el flujo entre etapas
+## (REQ-FLU-027 y 030).
 
 const MAIN: String = "res://src/scenes/main.tscn"
 const FRAME: float = 1.0 / 60.0

@@ -1,20 +1,23 @@
 """Genera recursos/plan/cierre/hoja-pruebas-manuales.md: los requisitos con parte manual
 (o pendientes de decisión) según matriz-14-resultados.md, con su criterio Gherkin y casillas
 para anotar el resultado en escritorio, web y celular.
-Uso: py -3.12 -I tools/hoja_manual.py <raíz del proyecto>"""
+Uso: py -3.12 -I tools/hoja_manual.py <raíz del proyecto> [final]
+Con "final" usa las specs de la fase final y escribe en recursos/plan/cierre/fase-final/."""
 
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-SPECS = ROOT / "recursos/specs-etsa/fase-1"
-RES = ROOT / "recursos/plan/cierre/matriz-14-resultados.md"
-OUT = ROOT / "recursos/plan/cierre/hoja-pruebas-manuales.md"
+FINAL = len(sys.argv) > 2 and sys.argv[2] == "final"
+SPECS = ROOT / ("recursos/specs-etsa/fase-final" if FINAL else "recursos/specs-etsa/fase-1")
+CIERRE = ROOT / ("recursos/plan/cierre/fase-final" if FINAL else "recursos/plan/cierre")
+RES = CIERRE / "matriz-14-resultados.md"
+OUT = CIERRE / "hoja-pruebas-manuales.md"
 
 
 def gherkin(rid: str) -> tuple[str, str]:
-    for f in sorted(SPECS.glob("[01][0-9]-*.md")):
+    for f in sorted(SPECS.glob("[01][0-9]*-*.md")):
         txt = f.read_text(encoding="utf-8")
         m = re.search(rf"^### {rid} · (.+?)$(.*?)(?=^### |\Z)", txt, re.M | re.S)
         if m:
@@ -30,7 +33,7 @@ for line in RES.read_text(encoding="utf-8").splitlines():
         rows.append((c[0], c[3]))
 
 out = [
-    "# Hoja de pruebas manuales (Fase D)",
+    f"# Hoja de pruebas manuales ({'fase final' if FINAL else 'Fase D'})",
     "",
     "Generada por `tools/hoja_manual.py` desde `matriz-14-resultados.md`. La completa una persona",
     "que no hizo el desarrollo (DOD-05). En cada plataforma anota P (pasa), N (no pasa) o — (no aplica).",

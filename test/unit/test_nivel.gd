@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 ## Nivel genérico con nodos (fase final, iteraciones 2-3): se arma desde los datos,
 ## reparte los enemigos, cierra y abre las emboscadas y abre la salida.
+## REQ-NIV-001, 002, 005, 007, 008, 010 a 014; REQ-EMB-002; REQ-DER-003; REQ-MEG-002, 003, 005;
+## REQ-MJF-002, 003, 015, 017; REQ-CMB-022, 024; REQ-CTL-012, 026, 029; REQ-DSH-006;
+## REQ-EMB-004; REQ-DER-006; REQ-MEG-004.
 
 var _ev: GameEvents
 
@@ -147,3 +150,142 @@ func test_dash_requiere_ermitano() -> void:
 	n.etsa.empezar_dash(Vector2.RIGHT)
 	assert_float(n.etsa.dash).is_greater(0.0)
 	assert_bool(n.etsa.recibir_dano(10.0, Vector2.ZERO)).is_false()
+
+
+func _buscar(n: Nivel, casilla: int) -> Vector2i:
+	for y: int in n.mapa.height:
+		for x: int in n.mapa.width:
+			if n.mapa.tile(x, y) == casilla:
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+
+func _entrar(n: Nivel, a: Dictionary) -> void:
+	var r: Array = a["d"]["r"]
+	n.etsa.global_position = MapaTexto.centro(
+		Vector2i(((r[0] as int) + (r[2] as int)) / 2, ((r[1] as int) + (r[3] as int)) / 2)
+	)
+	n.paso(1.0 / 60.0, InputFrame.new())
+
+
+func test_entrada_cartel_y_mensaje() -> void:
+	var n: Nivel = _nivel(_indice("b1"))
+	_pasos(n, 0.1)
+	assert_str(n.cartel).is_equal("AMAZONÍA BAJA")
+	assert_str(n.aviso).ends_with(" · C: recargar")
+	var alta: Nivel = _nivel(_indice("a1"))
+	_pasos(alta, 0.1)
+	assert_str(alta.cartel).is_equal("AMAZONÍA ALTA")
+
+
+func test_espinas_del_suelo_hieren() -> void:
+	var n: Nivel = _nivel(_indice("a1"))
+	var c: Vector2i = _buscar(n, 20)
+	assert_int(c.x).is_greater_equal(0)
+	n.etsa.escudo_plumas = 0
+	var hp: float = n.run.hp
+	n.etsa.global_position = MapaTexto.centro(c)
+	n.paso(1.0 / 60.0, InputFrame.new())
+	assert_float(n.run.hp).is_less(hp)
+
+
+func test_derrumbe_cierra_con_tierra_y_hace_caer_bloques() -> void:
+	var n: Nivel = _nivel(_indice("a1"))
+	var a: Dictionary = {}
+	for x: Dictionary in n.ambs:
+		if (x["d"] as Dictionary).get("slide", false):
+			a = x
+			break
+	assert_bool(a.is_empty()).is_false()
+	n.etsa.escudo_plumas = 0
+	_entrar(n, a)
+	assert_int(a["st"] as int).is_equal(1)
+	assert_str(n.aviso).starts_with("¡Derrumbe!")
+	var puerta: Array = (a["d"]["gates"] as Array)[0]
+	assert_int(n.mapa.tile(puerta[0] as int, puerta[1] as int)).is_equal(19)
+	_pasos(n, 3.5)
+	assert_int((a["chunks"] as PackedInt32Array).size()).is_greater(0)
+
+
+func test_gran_emboscada_trae_segunda_oleada() -> void:
+	var n: Nivel = _nivel(_indice("b3"))
+	var a: Dictionary = {}
+	for x: Dictionary in n.ambs:
+		if ((x["d"] as Dictionary)["waves"] as Array).size() > 1:
+			a = x
+	assert_bool(a.is_empty()).is_false()
+	n.etsa.escudo_plumas = 0
+	_entrar(n, a)
+	_pasos(n, 2.0)
+	for e: EnemigoBody in n.enemigos():
+		e.morir()
+	_pasos(n, 1.4)
+	assert_int(a["wave"] as int).is_equal(2)
+	assert_int(a["st"] as int).is_equal(1)
+	assert_str(n.aviso).starts_with("¡Segunda oleada!")
+
+
+func test_meganivel_subregion_se_despeja() -> void:
+	var n: Nivel = _nivel(_indice("a2"))
+	assert_int(n.ambs.size()).is_equal(4)
+	var a: Dictionary = n.ambs[1]
+	n.etsa.escudo_plumas = 0
+	_entrar(n, a)
+	assert_int(a["st"] as int).is_equal(1)
+	assert_str(n.etiqueta()[0] as String).starts_with("Subregión 2/4")
+	for e: Enemy in a["ents"]:
+		e.dead = true
+	for e: EnemigoBody in n.enemigos():
+		if (a["ents"] as Array).has(e.datos):
+			e.morir()
+	_pasos(n, 0.1)
+	assert_int(a["st"] as int).is_equal(2)
+
+
+func test_tecla_equivocada_da_un_consejo() -> void:
+	var n: Nivel = _nivel(_indice("b1"))
+	var palmeras: Array[Node] = n.get_tree().get_nodes_in_group("palmeras")
+	assert_bool(palmeras.is_empty()).is_false()
+	n.etsa.global_position = (palmeras[0] as Node2D).global_position + Vector2(0, 14)
+	_pasos(n, 3.5)
+	assert_object(n._palmera_cerca()).is_not_null()
+	var f := InputFrame.new()
+	f.interact = true
+	n.paso(1.0 / 60.0, f)
+	assert_str(n.aviso).is_equal("E es para hablar. Para cosechar, pulsa G")
+
+
+func test_salidas_de_los_niveles_en_su_casilla() -> void:
+	var salidas: Dictionary = {"b2": Vector2i(41, 29), "b3": Vector2i(6, 3), "a1": Vector2i(63, 9)}
+	for id: String in salidas:
+		var n: Nivel = _nivel(_indice(id))
+		assert_vector(n.salida.global_position).override_failure_message(id).is_equal(
+			MapaTexto.centro(salidas[id] as Vector2i)
+		)
+		n.paso(1.0 / 60.0, InputFrame.new())
+		assert_bool(n.salida.abierta).is_false()
+		for a: Dictionary in n.ambs:
+			a["st"] = 2
+		for p: Pluma in n.plumas_requeridas():
+			p.revivir()
+		n.paso(1.0 / 60.0, InputFrame.new())
+		assert_bool(n.salida.abierta).override_failure_message(id).is_true()
+		n.queue_free()
+
+
+func test_ultima_subregion_abre_la_salida() -> void:
+	var n: Nivel = _nivel(_indice("a2"))
+	for p: Pluma in n.plumas_requeridas():
+		p.revivir()
+	for k: int in 3:
+		n.ambs[k]["st"] = 2
+	var a: Dictionary = n.ambs[3]
+	n.etsa.escudo_plumas = 0
+	_entrar(n, a)
+	for e: EnemigoBody in n.enemigos():
+		e.morir()
+	_pasos(n, 0.1)
+	assert_int(a["st"] as int).is_equal(2)
+	assert_str(n.aviso).is_equal("¡Despejaste las 4 subregiones! Ve a la salida")
+	_pasos(n, 1.5)
+	assert_bool(n.salida.abierta).is_true()

@@ -16,11 +16,20 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 | 6 | Pelea lateral con Iwia (`src/nodes/lateral/`) | Hecho | `test_lateral_fisica`, `test_lateral_iwia`, `test_lateral_combate` (47 casos), `test_juego_fase_final` |
 | 7 | Diálogo con opciones (capa `dialog`, retrato J), campamento tras cada nivel, créditos | Hecho | `test_dialogo` (16 casos), `test_camp`, recorrido e2e |
 | 8 | Recorrido de punta a punta, export `docs/` (Web-Release) y `build/web-debug/` (Web-Debug), README | Hecho (ver pendientes) | `test_fase_final_e2e`: del título a los créditos por las 13 etapas; el `.pck` de release corre 300 cuadros sin errores |
-| 9 | Corridas largas, hoja manual, matriz | Parcial | Ver pendientes |
+| 9 | Corridas al azar por nivel y en la pelea, prueba REQ-TEC-048 con SHA256, matriz 14 y hoja manual de la fase final | Hecho | `test_fase_final_azar` (7 corridas de 120 s con el bucle real del motor), `test_datos_editables`, `recursos/plan/cierre/fase-final/` |
 
 ## Verificación
 
-- Pruebas unitarias: más de 540 casos, 0 fallos (las de la 4.1 antigua se omiten con el motivo «Retirada: 4.1 antigua (fase final, E5)»).
+- Suite completa (`test/`, unitarias y e2e): 576 casos, 0 fallos, 117 omitidos (las pruebas de la 4.1 antigua,
+  con el motivo «Retirada: 4.1 antigua (fase final, E5)»).
+- Matriz 14 de la fase final (`recursos/plan/cierre/fase-final/matriz-14-resultados.md`, 392 requisitos):
+  211 pasan su prueba automática, 38 pasan la automática y les falta la manual, 64 son solo manuales
+  (pendientes), 9 esperan una decisión y **70 no tienen prueba** (cuentan como no pasa, DOD-01). Ninguno falla.
+  Ojo: la matriz cruza por ID; algunas pruebas heredadas de la fase 1 citan IDs cuyo texto cambió en la fase
+  final, así que unos pocos «pasa» pueden estar probando la versión anterior del requisito.
+- Hoja de pruebas manuales nueva (`recursos/plan/cierre/fase-final/hoja-pruebas-manuales.md`): 111 requisitos.
+- Corridas al azar: en cada nivel Etsa recorre entre 3.900 y 6.100 px y recibe daño; ningún invariante falla
+  (vida acotada, Etsa dentro del mapa, escena conocida, valores finitos en la pelea).
 - `tools/check.ps1` (formato, lint, scripts y pruebas) en verde en cada commit.
 - Capturas reales (Godot con ventana) de b1, mini, a2 y la pelea con Iwia: HUD, etiqueta de plumas/subregiones,
   oscuridad, diálogo con retrato del Emboscado de corteza y barra de Iwia se ven bien.
@@ -33,11 +42,14 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 3. **Comparación lado a lado con la Page** (título, cada mapa, HUD, mini jefe, Iwia, créditos): no se hizo.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
    dificultad y el balance de cada nivel no se probaron jugando.
-5. **Táctil.** Los botones nuevos (Hablar, Abrir, Cosechar, Revivir, Dash en niveles) y su resaltado (`hl`) no
-   se probaron en un celular; el orden de REQ-CTL-019 no se revisó.
-6. **Corridas largas aleatorias** sobre los niveles nuevos (iteración 9) y la prueba REQ-TEC-048 con SHA del
-   código: no se hicieron.
-7. **Hoja de pruebas manuales nueva y matriz 14** regenerada con `tools/matriz_resultados.py`: no se hicieron.
+5. **Táctil.** Los botones ya siguen `touchUI` de edits51 (Revivir, Hablar, Abrir, Cosechar, Comer; Tantar en K) y
+   el resaltado de los mensajes del nivel llega al botón (`test_touch_layout`), pero no se probaron en un celular.
+6. **70 requisitos sin prueba** en la matriz (lista en la matriz): sobre todo dibujo, avisos y HUD de la pelea
+   con Iwia (REQ-IWI-001, 007 a 009, 017, 025, 029, 032 a 034), entradas de los niveles 2, 3, 5 y 6, el diálogo
+   de entrada del mini jefe y su barra, y parte de aves y objetos.
+7. **Pruebas que no mueven los cuerpos.** Las pruebas que llaman a `_physics_process` del juego a mano con el
+   juego desactivado no hacen avanzar los cuerpos con nodos (Etsa y enemigos); por eso el recorrido de punta a
+   punta hace trampa y las corridas al azar usan el bucle real del motor (más rápido, con dt = 1/60).
 8. **`test_data_strings`**: la rama del diálogo traía una excepción `EDITS51`; quedó la versión de main (los datos
    ya salen del .tsx edits51).
 9. **Cinemática r1** y el resto de las cinemáticas nuevas: corren (e2e), pero no se revisaron a ojo.

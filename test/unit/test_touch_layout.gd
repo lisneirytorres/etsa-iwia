@@ -59,18 +59,24 @@ func test_req_ctl_019_buttons_in_4_1_with_amulet() -> void:
 	var l := _lay(Vector2(800, 360), true)
 	l.has_amulet = true
 	l.manual_reload = true
-	assert_array(_ids(l)).contains_exactly(["p", "atk", "sh", "e", "q", "pal", "r", "rel"])
+	assert_array(_ids(l)).contains_exactly(
+		["p", "atk", "sh", "rv", "e", "f", "g", "q", "pal", "r", "rel"]
+	)
 	var labels: Array[String] = []
 	for b: Dictionary in l.ui()["buttons"] as Array:
 		labels.append(b["l"] as String)
-	assert_array(labels).contains(["Soplar\nHablar", "Chonta\nduro", "Pausa"])
+	assert_array(labels).contains(["Revivir", "Hablar", "Abrir", "Cosechar", "Comer", "Pausa"])
 
 
 func test_req_ctl_019_tutorial_has_skip_and_no_reload() -> void:
 	var l := _lay(Vector2(800, 360), true, "top", "tut")
-	assert_array(_ids(l)).contains_exactly(["p", "skip", "atk", "sh", "e", "q", "r"])
+	assert_array(_ids(l)).contains_exactly(
+		["p", "skip", "atk", "sh", "rv", "e", "f", "g", "q", "r"]
+	)
 	l.has_dash = true
-	assert_array(_ids(l)).contains_exactly(["p", "skip", "atk", "jmp", "sh", "e", "q", "r"])
+	assert_array(_ids(l)).contains_exactly(
+		["p", "skip", "atk", "jmp", "sh", "rv", "e", "f", "g", "q", "r"]
+	)
 
 
 func test_req_ctl_022_skip_in_cinematics_and_dialogs() -> void:

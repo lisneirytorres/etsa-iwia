@@ -161,17 +161,20 @@ func _items() -> Array[Dictionary]:
 	var it: Array[Dictionary] = [{"id": "atk", "k": "KeyJ", "l": "Atacar", "pri": 2}]
 	if side or has_dash:
 		it.append({"id": "jmp", "k": "Space", "l": "Salto" if side else "Dash", "pri": 1})
-	it.append({"id": "sh", "k": "KeyF", "l": "Tantar", "pri": 1})
+	it.append({"id": "sh", "k": "KeyK", "l": "Tantar", "pri": 1})
 	if side:
 		if has_dash:
 			it.append({"id": "dsh", "k": "ShiftLeft", "l": "Dash", "pri": 1})
 	else:
-		it.append({"id": "e", "k": "KeyE", "l": "Soplar\nHablar", "pri": 1})
+		it.append({"id": "rv", "k": "KeyR", "l": "Revivir", "pri": 1})
+		it.append({"id": "e", "k": "KeyE", "l": "Hablar", "pri": 1})
+		it.append({"id": "f", "k": "KeyF", "l": "Abrir", "pri": 0})
+		it.append({"id": "g", "k": "KeyG", "l": "Cosechar", "pri": 0})
 	it.append({"id": "q", "k": "KeyQ", "l": "Arma", "pri": 0})
 	if has_amulet:
 		it.append({"id": "pal", "k": "KeyV", "l": "Paloma", "pri": 0})
-	it.append({"id": "r", "k": "KeyR", "l": "Chonta\nduro", "pri": 0})
-	if manual_reload:
+	it.append({"id": "r", "k": "KeyZ", "l": "Comer", "pri": 0})
+	if manual_reload or side:
 		it.append({"id": "rel", "k": "KeyC", "l": "Recargar", "pri": 0})
 	if side:
 		it.append({"id": "x", "k": "KeyX", "l": "Soplo\ndel Sol", "pri": 1})

@@ -226,6 +226,10 @@ func _update(dt: float) -> void:
 		world.step_fx(dt)
 		if world.combat.reload_hold and touch.is_touch_on():
 			touch.hl("rel", 0.3)
+	if nivel != null and nivel.resaltar_t > 0 and touch.is_touch_on():
+		# sayB(): el nivel pide resaltar el botón del que habla el mensaje.
+		touch.hl(nivel.resaltar, nivel.resaltar_t)
+		nivel.resaltar_t = 0.0
 	var step_world: bool = flow.update(dt, f)
 	if step_world and world != null and not world.done:
 		world.step(dt, f)
