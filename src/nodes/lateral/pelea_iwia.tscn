@@ -1,0 +1,40 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/nodes/lateral/pelea_iwia.gd" id="1"]
+[ext_resource type="Script" path="res://src/render/layered_canvas.gd" id="2"]
+[ext_resource type="Script" path="res://src/nodes/lateral/iwia.gd" id="3"]
+[ext_resource type="Script" path="res://src/nodes/lateral/peligros.gd" id="4"]
+[ext_resource type="Script" path="res://src/nodes/lateral/etsa_lateral.gd" id="5"]
+[ext_resource type="Script" path="res://src/nodes/lateral/aliados.gd" id="6"]
+[ext_resource type="Script" path="res://src/nodes/lateral/soplo_del_sol.gd" id="7"]
+[ext_resource type="Script" path="res://src/nodes/lateral/efectos_lateral.gd" id="8"]
+[ext_resource type="Script" path="res://src/nodes/lateral/hud_lateral.gd" id="9"]
+
+[node name="PeleaIwia" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Mundo" type="Node2D" parent="."]
+
+[node name="Fondo" type="Node2D" parent="Mundo"]
+script = ExtResource("2")
+
+[node name="Iwia" type="Node2D" parent="Mundo"]
+script = ExtResource("3")
+
+[node name="Peligros" type="Node2D" parent="Mundo"]
+script = ExtResource("4")
+
+[node name="Etsa" type="Node2D" parent="Mundo"]
+script = ExtResource("5")
+
+[node name="Aliados" type="Node2D" parent="Mundo"]
+script = ExtResource("6")
+
+[node name="SoploDelSol" type="Node2D" parent="Mundo"]
+script = ExtResource("7")
+
+[node name="Efectos" type="Node2D" parent="Mundo"]
+script = ExtResource("8")
+
+[node name="Hud" type="Node2D" parent="."]
+script = ExtResource("9")

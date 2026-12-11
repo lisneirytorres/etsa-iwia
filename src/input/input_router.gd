@@ -104,6 +104,10 @@ func build_frame(dt: float) -> InputFrame:
 	for n: int in range(1, 4):
 		if _hit("Digit%d" % n) or _hit("Numpad%d" % n):
 			f.digit = n
+	f.jump = _hit("KeyW") or _hit("ArrowUp") or _hit("Space")
+	f.dash_shift = _hit("ShiftLeft") or _hit("ShiftRight")
+	f.sun = _hit("KeyX")
+	f.down = _down("KeyS") or _down("ArrowDown") or (_joy_on and _joy.y > 0.75)
 	f.click = _mouse_click
 	f.focus_lost = _focus_lost
 	return f
