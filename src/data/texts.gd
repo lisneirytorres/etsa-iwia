@@ -96,7 +96,7 @@ const WHO: Dictionary = {
 	"Q": {"n": "???", "c": "#e8eef4"},
 	"G": {"n": "Garza", "c": "#b8d8e8"},
 	"A": {"n": "Espíritu ancestral", "c": "#5ae8d0"},
-	"J": {"n": "Jaguar de Sombra", "c": "#ff4a2a", "tag": "Enemigo"}
+	"J": {"n": "Emboscado de corteza", "c": "#e0b048", "tag": "Enemigo"}
 }
 
 const CINE: Dictionary = {

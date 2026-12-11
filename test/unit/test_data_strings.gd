@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## Compara contra el texto crudo de etsa_iwia.tsx, sin usar el extractor.
 
 const TSX_PATH: String = "res://recursos/prototipo/fuente/etsa_iwia.tsx"
+## Cadenas de edits51 que la copia del .tsx del repo todavía no tiene (WHO.J, REQ-UI-014).
+const EDITS51: Array[String] = ["Emboscado de corteza", "#e0b048"]
 
 var _tsx: String = ""
 
@@ -35,7 +37,7 @@ func _assert_all_in_tsx(values: Array) -> void:
 	assert_int(strings.size()).is_greater(0)
 	var missing := PackedStringArray()
 	for s: String in strings:
-		if not _tsx.contains(_js_quoted(s)):
+		if not _tsx.contains(_js_quoted(s)) and not EDITS51.has(s):
 			missing.append(s)
 	assert_array(Array(missing)).is_empty()
 
