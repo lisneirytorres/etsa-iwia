@@ -49,12 +49,23 @@ var digit: int = 0
 var button: int = -1
 var click: bool = false
 var focus_lost: bool = false
+## Pelea lateral (12g): salto (W, ↑ o Espacio, pulsado), dash solo con Shift (pulsado),
+## Soplo del Sol con X (pulsado) y bajar de una plataforma con S o ↓ (mantenido).
+var jump: bool = false
+var dash_shift: bool = false
+var sun: bool = false
+var down: bool = false
 
 var _reload: bool = false
 
 
 func _init(reload: bool = false) -> void:
 	_reload = reload
+
+
+## C pulsada, sin mirar la etapa (en la pelea lateral C también recarga, REQ-IWI-009).
+func reload_hit() -> bool:
+	return _reload
 
 
 ## C recarga a mano en los niveles, el mini jefe y la pelea (manRel; REQ-CMB-019).

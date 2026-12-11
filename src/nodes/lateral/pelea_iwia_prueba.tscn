@@ -1,0 +1,6 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/nodes/lateral/pelea_iwia_prueba.gd" id="1"]
+
+[node name="PeleaIwiaPrueba" type="Node2D"]
+script = ExtResource("1")

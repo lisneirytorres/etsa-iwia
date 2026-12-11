@@ -8,6 +8,7 @@ const W: int = Gfx.W
 const H: int = Gfx.H
 ## Ganchos de prueba: solo existen en depuración; el release excluye res://debug/.
 const DEBUG_HOOKS: String = "res://debug/debug_hooks.gd"
+const ESCENA_PELEA: String = "res://src/nodes/lateral/pelea_iwia.tscn"
 
 var ev: GameEvents
 var rng: GameRng
@@ -21,6 +22,8 @@ var synth: Synth
 var touch: TouchControls
 ## Nivel con nodos de la fase final (niveles de datos y mini jefe); null en las demás.
 var nivel: Nivel
+## Pelea final con Iwia en vista lateral (escena "side"); null en las demás.
+var pelea: PeleaIwia
 
 var _viewport: SubViewport
 var _screen: LayeredCanvas
@@ -95,6 +98,13 @@ func _build_nodes() -> void:
 
 func _on_stage_started(i: int) -> void:
 	_drop_world()
+	if flow.scene == "side":
+		pelea = (load(ESCENA_PELEA) as PackedScene).instantiate()
+		_viewport.add_child(pelea)
+		pelea.preparar(flow.run, ev, rng, touch.is_touch_on())
+		flow.player = Player.new()
+		pelea.completada.connect(func() -> void: flow.complete_stage.call_deferred())
+		return
 	if flow.scene != "top":
 		return
 	if Nivel.es_de_datos(i):
@@ -123,6 +133,10 @@ func _drop_world() -> void:
 		_viewport.remove_child(nivel)
 	nivel = null
 	_nivel_avanza = false
+	if pelea != null:
+		pelea.queue_free()
+		_viewport.remove_child(pelea)
+	pelea = null
 
 
 func _on_event(kind: String, args: Array) -> void:
@@ -185,6 +199,9 @@ func _physics_process(delta: float) -> void:
 		var dt: float = clock.consume(raw)
 		if dt > 0.0 or not clock.is_frozen():
 			_update(dt)
+	# Al pasar al campamento, a los créditos o al título, el nivel o la pelea se van.
+	if (nivel != null and flow.scene != "top") or (pelea != null and flow.scene != "side"):
+		_drop_world()
 	if nivel != null:
 		# El mundo con nodos se congela con las capas, la pausa al golpear o el giro.
 		nivel.process_mode = (
@@ -192,6 +209,8 @@ func _physics_process(delta: float) -> void:
 		)
 	synth.set_muted(flow.muted)
 	var reg: int = world.reg if world != null else (nivel.reg if nivel != null else 0)
+	if pelea != null:
+		reg = 1
 	synth.music(raw, flow.scene, reg, flow.run.revived, flow.run.birds)
 	router.end_frame()
 	_screen.refresh(_saturation())
@@ -210,6 +229,8 @@ func _update(dt: float) -> void:
 	var step_world: bool = flow.update(dt, f)
 	if step_world and world != null and not world.done:
 		world.step(dt, f)
+	if step_world and pelea != null and flow.scene == "side":
+		pelea.paso(dt, f)
 	if step_world and nivel != null and flow.scene == "top" and dt > 0.0:
 		_nivel_avanza = true
 		nivel.paso(dt, f)
@@ -268,6 +289,11 @@ func _paint(g: Gfx, layer: int) -> void:
 		"top":
 			if layer == 1:
 				_paint_top(g, on)
+		"side":
+			# La pelea se dibuja sola (con su HUD); aquí solo el botón Menú y las capas.
+			if layer == 1:
+				g.button(2, 2, 32, 12, HudView.MENU_BUTTON)
+				OverlayView.draw(g, flow, on)
 	if layer == 1:
 		for b: Dictionary in got:
 			g.button(
