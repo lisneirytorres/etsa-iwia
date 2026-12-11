@@ -268,6 +268,14 @@ func _saturation() -> float:
 
 # ---------------------------------------------------------------- dibujo
 func _paint(g: Gfx, layer: int) -> void:
+	if Datos.error_critico:
+		# REQ-TEC-049: sin los datos del juego no se puede jugar; se avisa en pantalla.
+		if layer == 1:
+			g.clear(Color.BLACK)
+			var ln: PackedStringArray = Gfx.wrap(Datos.MENSAJE_ERROR, 280, 8)
+			for i: int in ln.size():
+				g.tx(ln[i], W / 2.0, 80 + i * 10, Color("#f4ead8"), 8, 1)
+		return
 	var on: bool = touch.is_touch_on()
 	var got: Array[Dictionary] = []
 	match flow.scene:

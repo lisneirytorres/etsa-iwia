@@ -50,20 +50,31 @@ del equipo.
 
 Es el mismo texto de la pantalla «Leyenda e invención» del juego.
 
-### Qué incluye esta entrega (fase 1)
+### Qué incluye esta entrega (fase final)
 
-Va desde la pantalla de título hasta el campamento que sigue a la etapa **4.1 Baja: Río crecido**.
+El juego completo, del título a los créditos, fiel al prototipo `edits51`:
 
-| # | Parte | Qué hay |
+| # | Etapa | Qué hay |
 |---|---|---|
-| 1 | **Pesadilla** | Cinemática de apertura: la aldea en llamas e Iwia. |
-| 2 | **Tutorial** | Siete pasos guiados por la paloma blanca: moverse, disparar, el Nanki, el Tantar, soplar plumas, el chontaduro y hablar. |
-| 3 | **La verdad** | Cinemática: Yápankam le cuenta la verdad a Etsa y le da el amuleto. |
-| 4 | **4.1 Baja: Río crecido** | Troncos que flotan en el río, puente y palanca, un cofre sellado por espinas con su ojo de piedra, una emboscada, dos plumas para revivir aves y las llamadas a Yápankam. |
-| 5 | **Campamento** | Las aves rescatadas, las mejoras que se compran con chontaduros y «Continuar ▸ 4.2 Baja: La cueva», que lleva a una pantalla «Próximamente» y de ahí al título: la 4.2 y lo que sigue no se pueden jugar en esta entrega. |
+| 1 | **Pesadilla** | Cinemática de apertura. |
+| 2 | **Tutorial** | Siete pasos guiados por la paloma blanca. |
+| 3 | **La verdad** | Yápankam le cuenta la verdad a Etsa y le da el amuleto. |
+| 4 | **Amazonía Baja · Nivel 1** | Río con puente, dos grupos de enemigos y una emboscada que cierra la sala con espinas. |
+| 5 | **Nivel 2** | El ermitaño da el dash para cruzar el agua; isla del cofre, garza con diálogo y emboscada. |
+| 6 | **Nivel 3** | La gran emboscada en dos oleadas y troncos bajos que se saltan con dash. |
+| 7 | **Mini jefe** | El Emboscado de corteza (lengua, embestida que rompe árboles, abanico de espinas y camuflaje) y la jaula de las aves. |
+| 8 | **Cinemática r1** | Rumbo a la Amazonía Alta. |
+| 9 | **Amazonía Alta · Nivel 5** | Derrumbes: la tierra cae y cierra el paso; espinas del suelo, guardianes y enemigos élite. |
+| 10 | **Nivel 6** | Meganivel de cuatro subregiones; cada una despejada abre la tierra hacia la siguiente. |
+| 11 | **Antes de Iwia** | Cinemática. |
+| 12 | **Pelea con Iwia** | Vista lateral: dos fases, ondas, rocas, barridos, espíritus y el Soplo del Sol. |
+| 13 | **Final** | Cinemática y créditos. |
 
-Además tiene un códice, que explica cada objeto y cada personaje la primera vez que aparecen; pausa, sonido y
-pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
+Después de cada nivel hay un campamento con las aves rescatadas y las mejoras. También hay códice, pausa,
+sonido, pantalla completa, experiencia y subidas de nivel, racha de críticos y controles táctiles.
+
+Los niveles se arman con los **datos editables** de `data/*.json` (mapas de texto, grupos, emboscadas y la
+cantidad de enemigos de cada nivel): se pueden cambiar sin tocar el código.
 
 ---
 
@@ -71,12 +82,10 @@ pantalla completa; experiencia y subida de nivel, y controles táctiles propios.
 
 | Aspecto | Estado |
 |---|---|
-| Desarrollo de la fase 1 | **Terminado.** Se hicieron las 18 iteraciones y la revisión de cierre. |
-| Pruebas automáticas | 467 casos: 458 pasan, ninguno falla y 9 se omiten a propósito porque esperan una decisión pendiente. |
-| Requisitos (matriz 14) | 262 en total. Ninguno quedó sin prueba ni falla. 201 pasan su prueba automática. Falta probar a mano 86 y responder 10 que dependen de decisiones pendientes. |
+| Fase final | Jugable de punta a punta. Un bot recorre las 13 etapas hasta los créditos con el juego real (`test/e2e/test_fase_final_e2e.gd`). |
+| Pruebas automáticas | Más de 540 casos sin fallos. Las pruebas de la 4.1 antigua quedaron retiradas (se omiten con motivo). |
+| Pendientes | Ver [`recursos/plan/cierre-fase-final.md`](recursos/plan/cierre-fase-final.md). |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
-
-El detalle está en [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md).
 
 ---
 
@@ -85,15 +94,20 @@ El detalle está en [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cier
 | Acción | Teclado y mouse | Pantalla táctil |
 |---|---|---|
 | Moverse | WASD o flechas | Joystick abajo a la izquierda |
-| Apuntar | Mouse | Automático, al enemigo más cercano |
+| Apuntar | Mouse (2 s sin moverlo: puntería automática) | Automático, al enemigo más cercano |
 | Atacar | Clic izquierdo o J | Atacar |
 | Cambiar de arma (cerbatana o Nanki) | Q o rueda del mouse | Arma |
-| Levantar el Tantar (a tiempo, devuelve las espinas) | Clic derecho, F o K | Tantar |
-| Soplar una pluma (mantener), hablar, cosechar | E | Soplar / Hablar |
-| Comer un chontaduro | R | Chontaduro |
-| Recargar (solo en la 4.1) | C | Recargar |
+| Tantar (a tiempo, devuelve las espinas) | Clic derecho o K | Tantar |
+| Dash (desde el nivel 2, con el ermitaño) | Espacio o Shift | Dash |
+| Hablar | E | Hablar |
+| Abrir (cofre, jaula) | F | Abrir |
+| Cosechar chontaduro | G | Cosechar |
+| Revivir un ave (mantener sobre la pluma) | R | Revivir |
+| Comer un chontaduro | Z | Chontaduro |
+| Recargar dardos (niveles, mini jefe y pelea) | C | Recargar |
 | Llamar a Yápankam (3 llamadas, con el amuleto) | V | Paloma |
-| Diálogo: avanzar / rápido / línea anterior / saltar | Enter, Espacio o clic / Shift / Retroceso / Tab | Tocar / Saltar |
+| Pelea con Iwia: saltar / dash / Soplo del Sol | W, ↑ o Espacio / Shift / X | Salto / Dash / Soplo |
+| Diálogo: avanzar / rápido / línea anterior / saltar / elegir | Enter, Espacio o clic / Shift / Retroceso / Tab / 1-3 | Tocar / Saltar |
 | Pausa | P o Esc | Menú |
 | Sonido | M | En la pausa |
 
@@ -233,12 +247,12 @@ silenciar.
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
 | `assets/personajes/` | Una carpeta por personaje (Etsa, la paloma, Iwia) con su escena, su `SpriteFrames` y sus PNG a tamaño real. El juego dibuja a cada personaje según el nodo `Sprite` de su escena. |
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
-| `src/nodes/` | Versión con nodos de Godot de la etapa 4.1 (ver [Versión con nodos](#versión-con-nodos-srcnodes)). Su escena es `nivel_prueba.tscn` y el juego actual no la usa. |
+| `src/nodes/` | Versión con nodos de Godot: el nivel genérico de la fase final (`nivel.gd`, `mapa_texto.gd`), Etsa, enemigos y objetos, la pelea lateral con Iwia (`lateral/`) y la 4.1 antigua de prueba (`nivel_prueba.tscn`). |
 | `assets/nivel/` | Escenas de los objetos del nivel con nodos: tronco, pluma, salida, cofre o palanca (`npc.tscn`) y chontaduro. Los obstáculos: árbol, árbol sin choque, roca, palmera y espinas (`obstaculo.gd`). También `ojo.tscn`, `emboscada.tscn`, `tronco.tscn` y `zona_nombre.tscn`; el lugar de un enemigo al empezar es `assets/personajes/enemigo/inicio_enemigo.tscn`. También la paleta del Terreno (`terreno.tres` y `terreno_atlas.png`, una casilla por tipo) y las copas (`copa_0.png` a `copa_2.png`), que se rehacen con `src/nodes/herramientas/hornear_terreno.gd -- atlas`. |
 | `assets/escenario/` | Elementos del escenario de las cinemáticas (cielo, astros, árbol, arbusto, casa, fuego, suelo, interior, guarida y haz), cada uno con su escena, su `SpriteFrames` y sus PNG. El juego los dibuja con `src/render/scenery_art.gd`. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
-| `test/e2e/` | Pruebas de punta a punta: bots que juegan la 4.1, cinemáticas y una corrida aleatoria de 10 minutos. |
+| `test/e2e/` | Pruebas de punta a punta: el recorrido de la fase final hasta los créditos y las pruebas retiradas de la 4.1. |
 | `test/support/` | Dobles de prueba: un `Gfx` que graba lo que se dibuja y el bot de la 4.1. |
 | `tools/` | Verificación local (`check.ps1`), extracción de datos, capturas, matriz de resultados y hoja de pruebas manuales. |
 | `addons/gdUnit4/` | Framework de pruebas. Solo se usa en desarrollo y no va en los builds. |
