@@ -185,7 +185,7 @@ func _minimapa(g: Gfx, n: NivelPrueba) -> void:
 		# Chontaduro: cuadrito naranja rojizo con tallo verde; el texto va en naranja claro.
 		g.rect(W - 49, H - 44, 4, 5, Color("#d8401c"))
 		g.rect(W - 48, H - 45, 2, 1, Color("#3a7a30"))
-		g.tx("x%d (R)" % n.run.cht, W - 42, H - 46, Color("#ffb08a"), 8, 0)
+		g.tx("x%d (Z)" % n.run.cht, W - 42, H - 46, Color("#ffb08a"), 8, 0)
 
 
 func _punto(g: Gfx, ctx: Dictionary, en: Vector2, c: Color, s: int) -> void:

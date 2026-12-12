@@ -161,7 +161,7 @@ func _minimap(g: Gfx, w: StageWorld, painter: MapPainter) -> void:
 		Sprites.frame_box(g, W - 54, H - 48, 52, 13)
 		g.rect(W - 49, H - 44, 4, 5, Color("#d8401c"))
 		g.rect(W - 48, H - 45, 2, 1, Color("#3a7a30"))
-		var txt: String = "x%d%s" % [w.run.cht, TextVariant.pick(" (R)", "", touch)]
+		var txt: String = "x%d%s" % [w.run.cht, TextVariant.pick(" (Z)", "", touch)]
 		g.tx(txt, W - 42, H - 46, Color("#ffb08a"), 8, 0)
 
 
