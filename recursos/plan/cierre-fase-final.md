@@ -58,6 +58,8 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
    simulado (Nv 2, 104 de vida); la Page empieza en Nv 1 con 100. **Falta** el resto de mapas, el mini jefe,
    Iwia y los créditos: la pestaña automatizada de Chrome corre a ~1 cuadro por segundo también con la Page
    (así que no es un problema del build) y la Page de release no tiene «Elegir sección» para saltar etapas.
+   Para esa revisión ya están las capturas del port de cada etapa que falta (`port-b2`, `port-b3`, `port-mini`,
+   `port-a1`, `port-a2`, `port-iwia` y `port-creditos`): solo hay que capturar lo mismo en la Page jugándola.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
    dificultad y el balance de cada nivel no se probaron jugando.
 5. **Táctil.** Los botones ya siguen `touchUI` de edits51 (Revivir, Hablar, Abrir, Cosechar, Comer; Tantar en K) y
