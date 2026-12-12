@@ -39,8 +39,11 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 ## Pendientes (no probado o no terminado)
 
-1. **Navegador.** No se pudo abrir el build web exportado en Chrome desde esta sesión (el navegador no llega al
-   servidor local). Hay que abrir `docs/index.html` publicado y jugarlo. El `.pck` se verificó en escritorio.
+1. **Navegador.** La página publicada (commit 230af2e, mismo `.pck` que `docs/`) se abrió en Chrome: carga el
+   título, «Jugar», las cinemáticas, el tutorial y el Nivel 1 nuevo (cartel AMAZONÍA BAJA, HUD de racha), y Tab y
+   Enter funcionan. **No se pudo jugar con el navegador automatizado:** sus pulsaciones duran menos de un cuadro y
+   Etsa no se movió. Con eventos de teclado reales del motor en escritorio sí se mueve (72 px en 1 s) y dispara.
+   Falta que una persona juegue la página con teclado de verdad.
 2. **Publicar.** Hecho con permiso de Luis: `git push` de `main` (GitHub Pages publica `docs/`).
 3. **Comparación lado a lado con la Page** (título, cada mapa, HUD, mini jefe, Iwia, créditos): no se hizo.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
