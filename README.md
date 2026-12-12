@@ -249,6 +249,7 @@ silenciar.
 |---|---|
 | `src/` | Código del juego (ver [Arquitectura](#arquitectura)). La escena principal es `src/scenes/main.tscn`. |
 | `assets/personajes/` | Una carpeta por personaje (Etsa, la paloma, Iwia) con su escena, su `SpriteFrames` y sus PNG a tamaño real. El juego dibuja a cada personaje según el nodo `Sprite` de su escena. |
+| `assets/personajes/enemigos/` | Una carpeta por enemigo (sombra, murciélago, espinero, guardián y el Emboscado de corteza) con su escena, su `SpriteFrames` y sus PNG. Cada estado del enemigo es una animación (por ejemplo `quieto`, `carga` y `expuesto` del guardián); la descripción del nodo raíz lo explica. El juego usa los cuadros, su velocidad, `position`, `scale`, `offset` y `modulate` del `Sprite` (`src/render/enemigo_arte.gd`). Siguen en el código el aura de élite, la lengua del mini jefe, las barras, las marcas de estado, el temblor del guardián, el vaivén del murciélago, el camuflaje y el destello blanco. `tools/hornear_enemigos.gd` vuelve a generar los PNG originales (pisa los redibujados). |
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
 | `src/nodes/` | Versión con nodos de Godot: el nivel genérico de la fase final (`nivel.gd`, `mapa_texto.gd`), Etsa, enemigos y objetos, la pelea lateral con Iwia (`lateral/`) y la 4.1 antigua de prueba (`nivel_prueba.tscn`). |
 | `assets/nivel/` | Escenas de los objetos del nivel con nodos: tronco, pluma, salida, cofre o palanca (`npc.tscn`) y chontaduro. Los obstáculos: árbol, árbol sin choque, roca, palmera y espinas (`obstaculo.gd`). También `ojo.tscn`, `emboscada.tscn`, `tronco.tscn` y `zona_nombre.tscn`; el lugar de un enemigo al empezar es `assets/personajes/enemigo/inicio_enemigo.tscn`. También la paleta del Terreno (`terreno.tres` y `terreno_atlas.png`, una casilla por tipo) y las copas (`copa_0.png` a `copa_2.png`), que se rehacen con `src/nodes/herramientas/hornear_terreno.gd -- atlas`. |
@@ -368,7 +369,7 @@ entrega su resultado a la siguiente.
 | [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
 | [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
 | [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
-| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-23). |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-24). |
 | [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
 | [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
 | [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza.tres" id="1"]
+
+[node name="EmboscadoCorteza" type="Node2D"]
+editor_description = "Mini jefe. El nodo raíz son los pies; mira a la derecha (el juego lo da vuelta). corre: embestida y camuflaje. prepara: aviso de embestida. boca: aviso de lengua o zarzas. lengua: la lengua la dibuja el juego."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"acecha"
+autoplay = "acecha"
+centered = false
+offset = Vector2(-40, -40)

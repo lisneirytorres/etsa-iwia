@@ -1,0 +1,62 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_acecha.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_corre_00.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_corre_01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_corre_02.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_corre_03.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_prepara.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_boca.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/personajes/enemigos/emboscado_corteza/emboscado_corteza_lengua.png" id="8"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
+"loop": true,
+"name": &"acecha",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}],
+"loop": true,
+"name": &"corre",
+"speed": 15.2789
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6")
+}],
+"loop": true,
+"name": &"prepara",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7")
+}],
+"loop": true,
+"name": &"boca",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8")
+}],
+"loop": true,
+"name": &"lengua",
+"speed": 0.0
+}]

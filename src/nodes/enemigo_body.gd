@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## Enemigo como nodo de Godot (fase 2 de la versión con nodos): sombra, murciélago o
 ## espinero. Persigue a Etsa con la conducta de EnemyAI, choca con las paredes con su
 ## CollisionShape2D (el murciélago vuela por encima) y recibe dardos y golpes de Nanki en
-## su Area2D "Herida". Se dibuja con ActorsDraw.enemy(), igual que en el juego actual.
+## su Area2D "Herida". Se dibuja con ActorsDraw.enemy() (sprite de assets/personajes/enemigos/).
 
 signal murio(enemigo: EnemigoBody)
 

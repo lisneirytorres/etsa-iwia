@@ -1,6 +1,6 @@
 extends Node2D
-## Dibuja al enemigo padre con ActorsDraw.enemy(), el mismo dibujo del juego actual.
-## Cuando haya PNG de los enemigos, se puede cambiar por un AnimatedSprite2D.
+## Dibuja al enemigo padre con ActorsDraw.enemy(): su sprite (PNG de
+## assets/personajes/enemigos/, ver EnemigoArte) más las barras y marcas de estado.
 
 
 func _draw() -> void:
