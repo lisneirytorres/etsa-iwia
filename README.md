@@ -411,7 +411,7 @@ entrega su resultado a la siguiente.
 | [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
 | [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
 | [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
-| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-25). |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-26). |
 | [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
 | [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
 | [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |

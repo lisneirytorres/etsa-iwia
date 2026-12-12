@@ -14,6 +14,15 @@ const HIT_RADIUS_MULT: float = 1.2
 const JOY_ZONE_FRACTION: float = 0.45
 const TIGHT_HEIGHT: float = 400.0
 const INNER_MIN: float = 80.0
+## Separación entre los bordes de dos botones de la columna derecha, en px CSS (un dedo
+## en un celular mide unos 40 px; con menos de 10 px se aplasta el botón de al lado).
+const GAP_BTN: float = 12.0
+## Radio máximo de los botones de la columna derecha.
+const R_MAX: float = 26.0
+## Atacar es un poco más grande, pero sin comerse más de 4 px de la separación.
+const ATK_EXTRA: float = 4.0
+## Radio del botón Saltar tutorial, arriba de la columna derecha.
+const SKIP_R: float = 24.0
 
 ## Tamaño visible en px CSS (ancho, alto).
 var css_size: Vector2 = Vector2(1280, 720)
@@ -74,6 +83,9 @@ func scale_box() -> Dictionary:
 	var ch: float = maxf(H, floorf(css_size.y * dpr))
 	var gut: bool = use_gutters()
 	var need: Vector2 = touch_need(css_size.x) if gut else Vector2.ZERO
+	if gut:
+		# La canaleta derecha crece si los botones no caben sin taparse.
+		need.y = maxf(need.y, _plan()["w"] as float + GAP_GAME + MARGIN)
 	var rs: float = right_safe(css_size.x) if gut else 0.0
 	var inner_w: float = maxf(INNER_MIN, css_size.x - _ins("l") - _ins("r") - rs - need.x - need.y)
 	var inner_h: float = maxf(INNER_MIN, css_size.y - _ins("t") - _ins("b"))
@@ -141,12 +153,9 @@ func ui() -> Dictionary:
 		return out
 	var pr: float = maxf(TMIN / 2, minf(24.0, minf(left1 - x0, 80.0) * 0.35))
 	btns.append(_btn("p", "KeyP", "Pausa", left1 - pr, y0 + pr, pr))
-	var top_r: float = y0 + pr * 2 + 8
-	if scene == "top" and stage_id == "tut":
-		var sr: float = maxf(TMIN / 2, minf(24.0, maxf(22.0, (x1 - right0) * 0.22)))
-		btns.append(_btn("skip", "Tab", "Saltar\ntutorial", right0 + sr, y0 + sr, sr))
-		top_r = maxf(top_r, y0 + sr * 2 + 8)
-	_grid(btns, _items(), right0, x1, top_r, y1)
+	if _tutorial():
+		btns.append(_btn("skip", "Tab", "Saltar\ntutorial", x1 - SKIP_R, y0 + SKIP_R, SKIP_R))
+	_grid(btns, _items(), right0, x1, y1)
 	var joy_top: float = y0 + pr * 2 + 10
 	var jr: float = maxf(TMIN / 2, minf(52.0, minf((left1 - x0) * 0.46, (y1 - joy_top) * 0.46)))
 	out["jx"] = left1 - jr
@@ -181,43 +190,61 @@ func _items() -> Array[Dictionary]:
 	return it
 
 
+func _tutorial() -> bool:
+	return scene == "top" and stage_id == "tut"
+
+
+## Arriba de la columna derecha: debajo de Saltar tutorial, si está.
+func _col_top() -> float:
+	var y0: float = _ins("t") + MARGIN
+	return y0 + SKIP_R * 2 + GAP_BTN if _tutorial() else y0
+
+
+## Cómo caben los botones de la columna derecha: la menor cantidad de columnas (de 1 a 3)
+## con la que el radio no baja de TMIN / 2 dejando GAP_BTN entre botones.
+## {"cols", "rows", "r", "w": ancho de la grilla}.
+func _plan() -> Dictionary:
+	var n: int = _items().size()
+	var col_h: float = css_size.y - _ins("b") - MARGIN - _col_top()
+	var out: Dictionary = {}
+	for cols: int in range(1, 4):
+		var rows: int = ceili(float(n) / cols)
+		# Radio con el que `rows` botones y sus separaciones llenan el alto.
+		var r: float = minf(R_MAX, (col_h - (rows - 1) * GAP_BTN) / rows / 2.0)
+		out = {"cols": cols, "rows": rows, "r": maxf(TMIN / 2, r)}
+		if r >= TMIN / 2:
+			break
+	var d: float = (out["r"] as float) * 2
+	out["w"] = (out["cols"] as int) * d + ((out["cols"] as int) - 1) * GAP_BTN
+	return out
+
+
+## Grilla pegada abajo y a la derecha: Atacar queda en la esquina, bajo el pulgar.
 func _grid(
-	btns: Array[Dictionary],
-	items: Array[Dictionary],
-	right0: float,
-	x1: float,
-	top_r: float,
-	y1: float
+	btns: Array[Dictionary], items: Array[Dictionary], right0: float, x1: float, y1: float
 ) -> void:
-	var col_w: float = x1 - right0
-	var col_h: float = y1 - top_r
-	var n: int = items.size()
-	var cols: int = 2 if col_w >= TMIN * 2 + 10 else 1
-	var rows: int = maxi(1, ceili(float(n) / cols))
-	var gap: float = maxf(4.0, minf(10.0, minf(col_w, col_h) * 0.04))
-	var max_r: float = minf(
-		(col_w - gap * (cols - 1)) / cols / 2.0, (col_h - gap * (rows - 1)) / rows / 2.0
-	)
-	if not (max_r > 0):
-		max_r = TMIN / 2
-	var r0: float = maxf(TMIN / 2, minf(36.0, max_r))
-	var cell_w: float = minf(col_w / cols, r0 * 2 + gap)
-	var cell_h: float = minf(col_h / rows, r0 * 2 + gap)
-	var grid_h: float = rows * cell_h - (cell_h - r0 * 2) * 0.5
-	var gy0: float = y1 - grid_h
-	for i: int in n:
+	var pl: Dictionary = _plan()
+	var cols: int = pl["cols"]
+	var r: float = pl["r"]
+	# Si la columna es más angosta que la grilla (pantallas raras), se reparte lo que hay.
+	var paso_x: float = r * 2 + GAP_BTN
+	if cols > 1:
+		paso_x = minf(paso_x, (x1 - right0 - r * 2) / (cols - 1))
+	var paso_y: float = r * 2 + GAP_BTN
+	for i: int in items.size():
 		var it: Dictionary = items[i]
-		var row: int = rows - 1 - floori(float(i) / cols)
-		var col: int = 0 if cols == 1 else (cols - 1 if i % cols == 0 else 0)
-		# REQ-CTL-020: el radio nunca baja de TMIN / 2 (en el .tsx Atacar podía quedar en 14 px).
-		var rr: float = maxf(TMIN / 2, minf(max_r, r0 * 1.12)) if (it["pri"] as int) >= 2 else r0
+		# El primero de cada fila va a la derecha; las filas suben desde abajo.
+		var col: int = i % cols
+		var row: int = floori(float(i) / cols)
+		# REQ-CTL-020: el radio nunca baja de TMIN / 2.
+		var rr: float = r + ATK_EXTRA if (it["pri"] as int) >= 2 else r
 		btns.append(
 			_btn(
 				it["id"] as String,
 				it["k"] as String,
 				it["l"] as String,
-				right0 + (col + 0.5) * cell_w,
-				gy0 + (row + 0.5) * cell_h,
+				x1 - r - col * paso_x,
+				y1 - r - row * paso_y,
 				rr
 			)
 		)
@@ -228,14 +255,16 @@ static func _btn(id: String, k: String, l: String, x: float, y: float, r: float)
 
 
 ## tPress(): botón tocado (hasta 1,2 veces su radio) o {} si ninguno.
+## Si el toque cae entre dos botones, gana el más cercano a su centro.
 func hit(css: Vector2) -> Dictionary:
+	var mejor: Dictionary = {}
+	var mejor_d: float = INF
 	for b: Dictionary in ui()["buttons"] as Array:
-		if (
-			css.distance_to(Vector2(b["x"] as float, b["y"] as float))
-			< (b["r"] as float) * HIT_RADIUS_MULT
-		):
-			return b
-	return {}
+		var d: float = css.distance_to(Vector2(b["x"] as float, b["y"] as float))
+		if d < (b["r"] as float) * HIT_RADIUS_MULT and d < mejor_d:
+			mejor = b
+			mejor_d = d
+	return mejor
 
 
 ## Zona del joystick flotante (REQ-CTL-018).
