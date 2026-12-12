@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/personajes/aves/paloma/paloma_alas_abajo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/personajes/aves/paloma/paloma_alas_arriba.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/personajes/aves/paloma/paloma_alas_abajo_collar.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/personajes/aves/paloma/paloma_alas_arriba_collar.png" id="4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
+"loop": true,
+"name": &"alas_abajo",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"alas_arriba",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"alas_abajo_collar",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4")
+}],
+"loop": true,
+"name": &"alas_arriba_collar",
+"speed": 0.0
+}]

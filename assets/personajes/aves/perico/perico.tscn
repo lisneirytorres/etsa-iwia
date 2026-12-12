@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/personajes/aves/perico/perico.tres" id="1"]
+
+[node name="Perico" type="Node2D"]
+editor_description = "El nodo raíz es el centro del ave, mirando a la derecha (el juego la da vuelta y la escala). El juego alterna alas_abajo y alas_arriba al volar."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"alas_abajo"
+autoplay = "alas_abajo"
+centered = false
+offset = Vector2(-15, -10)

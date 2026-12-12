@@ -1505,10 +1505,6 @@ func _dibujar_jaula(g: Gfx) -> void:
 	var abierta: bool = jaula["abierta"]
 	g.fill_style = Gfx.rgba(0, 0, 0, 0.3)
 	g.ell(0, 3, 17, 4)
-	g.rect(-15, 0, 30, 3, Color("#3a2614"))
-	g.rect(-13, -25, 26, 3, Color("#6a4424"))
-	g.rect(-15, -23, 30, 2, Color("#5a3a1e"))
-	g.rect(-1, -29, 2, 4, Color("#5a3a1e"))
 	if not abierta:
 		var sps: Array = ["perico", "halcon", "guacamayo", "eufonia", "mirlo", "perico"]
 		for i: int in sps.size():
@@ -1516,14 +1512,8 @@ func _dibujar_jaula(g: Gfx) -> void:
 			var salto: float = -1.0 if sin(s_t * 5 + i) > 0.6 else 0.0
 			var at := Vector2(-9 + (i % 3) * 9, -13 + (i / 3) * 9 + salto)
 			BirdsDraw.bird(g, at, sps[i] as String, s_t * 3 + i, i % 2 == 0, 1)
-	for k: int in 7:
-		var c: Color = Color("#5a3a1e") if abierta and k == 6 else Color("#a07a44")
-		g.rect(-14 + roundf(k * 4.6), -21, 1, 21, c)
-	if abierta:
-		g.rect(15, -21, 1, 21, Color("#a07a44"))
-		g.rect(15, -21, 9, 1, Color("#a07a44"))
-		g.rect(15, -1, 9, 1, Color("#a07a44"))
-	else:
+	SceneryArt.draw(g, SceneryArt.JAULA_AVES, "abierta" if abierta else "cerrada", Vector2.ZERO)
+	if not abierta:
 		g.tx("Jaula", 0, -38, Color("#ffd27a"), 8, 1)
 
 

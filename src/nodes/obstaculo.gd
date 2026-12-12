@@ -60,14 +60,7 @@ func _actualizar() -> void:
 
 func _draw() -> void:
 	if tipo == PALMERA:
-		_dibujar_palmera(Vector2(0, -14))
-
-
-## Hojas de la palmera, como ActorsDraw.palm() en la Amazonía baja: 7 hojas de 13 x 2 px
-## repartidas en media vuelta (de -180° a 0°, una cada 30°).
-func _dibujar_palmera(c: Vector2) -> void:
-	for i: int in 7:
-		draw_set_transform(c, -PI + i * PI / 6)
-		draw_rect(Rect2(0, -1, 13, 2), Color("#2f7a34"))
-	draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(c.x - 2, c.y - 2, 4, 3), Color("#4a9a44"))
+		# Las hojas de la palmera (sprite de la Amazonía baja, sin fruto) a 14 px del pie.
+		var g := Gfx.new(self)
+		g.begin()
+		SceneryArt.draw(g, SceneryArt.PALMERA, "baja", Vector2(0, -6))

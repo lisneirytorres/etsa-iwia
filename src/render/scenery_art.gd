@@ -17,6 +17,15 @@ const SUELO := DIR + "suelo/suelo.tscn"
 const INTERIOR := DIR + "interior/interior.tscn"
 const GUARIDA := DIR + "guarida/guarida.tscn"
 const HAZ := DIR + "haz/haz.tscn"
+## Objetos de los niveles (tools/hornear_aves_objetos.gd).
+const OBJETOS := "res://assets/objetos/"
+const COFRE := OBJETOS + "cofre/cofre.tscn"
+const PALANCA := OBJETOS + "palanca/palanca.tscn"
+const ALTAR := OBJETOS + "altar/altar.tscn"
+const JAULA_PERICO := OBJETOS + "jaula_perico/jaula_perico.tscn"
+const JAULA_AVES := OBJETOS + "jaula_aves/jaula_aves.tscn"
+const PALMERA := OBJETOS + "palmera/palmera.tscn"
+const CHONTADURO := OBJETOS + "chontaduro/chontaduro.tscn"
 ## Animaciones de CIELO por número de cielo (SC.sky).
 const CIELOS: Array[String] = ["noche", "atardecer", "dia", "tormenta"]
 ## Alto del árbol tal como está dibujado en arbol.tscn (de la raíz a la copa).
@@ -67,6 +76,23 @@ static func draw(
 	g.image_part(
 		img, Rect2(0, 0, size.x, h), Rect2(top_left, Vector2(size.x, h)), lk["modulate"] as Color
 	)
+	g.restore()
+
+
+## Dibuja otra imagen (por ejemplo, una silueta) con el Sprite de la escena.
+static func draw_image(g: Gfx, scene: String, img: Image, at: Vector2) -> void:
+	var lk: Dictionary = PixelSpriteBuilder.look(scene)
+	var size := Vector2(img.get_size())
+	var pos: Vector2 = lk["position"]
+	var sc: Vector2 = lk["scale"]
+	var top_left: Vector2 = lk["offset"]
+	if lk["centered"]:
+		top_left -= (size / 2).floor()
+	g.save()
+	g.translate(at.x + pos.x, at.y + pos.y)
+	if sc != Vector2.ONE:
+		g.scale(sc.x, sc.y)
+	g.image_part(img, Rect2(Vector2.ZERO, size), Rect2(top_left, size), lk["modulate"] as Color)
 	g.restore()
 
 

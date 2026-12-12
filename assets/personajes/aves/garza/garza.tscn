@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/personajes/aves/garza/garza.tres" id="1"]
+
+[node name="Garza" type="Node2D"]
+editor_description = "La garza de Nivel 2: no vuela. El nodo raíz es su centro, mirando a la derecha."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"quieta"
+autoplay = "quieta"
+centered = false
+offset = Vector2(-15, -10)

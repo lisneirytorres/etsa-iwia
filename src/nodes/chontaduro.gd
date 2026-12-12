@@ -40,8 +40,7 @@ func _process(dt: float) -> void:
 
 ## TopView._picks().
 func _draw() -> void:
-	var y: float = sin(_t * 4 + global_position.x)
-	# Color hex "#RRGGBB" (rojo, verde, azul, cada uno de 00 a ff):
-	# rojo anaranjado = el fruto; el verde "#3a7a30" = el rabito.
-	draw_rect(Rect2(-2, y - 4, 4, 4), Color("#d8401c"))
-	draw_rect(Rect2(-1, y - 5, 2, 1), Color("#3a7a30"))
+	var g := Gfx.new(self)
+	g.begin()
+	# Flota 1 px arriba y abajo; cada fruto a su ritmo según dónde está.
+	SceneryArt.draw(g, SceneryArt.CHONTADURO, "quieto", Vector2(0, sin(_t * 4 + global_position.x)))

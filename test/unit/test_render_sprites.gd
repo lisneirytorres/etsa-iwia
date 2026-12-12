@@ -86,25 +86,27 @@ func test_birds_of_every_species() -> void:
 	for k: String in Birds.BC.keys():
 		_g.begin()
 		BirdsDraw.bird(_g, Vector2(40, 40), k, 1.0, false, 1.0)
-		assert_int(_g.of("rect").size()).is_greater(3)
-		assert_int(_g.depth).is_equal(0)
 		BirdsDraw.bird_sil(_g, Vector2(40, 40), k)
 		BirdsDraw.feather_ico(_g, Vector2(40, 40), k, 0.3)
+		# Ave, silueta y pluma: una imagen cada una (sprites de assets/personajes/aves/).
+		assert_int(_g.of("image").size()).is_equal(3)
+		assert_int(_g.depth).is_equal(0)
 
 
 func test_bird_silhouette_is_one_color() -> void:
 	BirdsDraw.bird_sil(_g, Vector2(40, 40), "guacamayo")
-	for c: Dictionary in _g.of("rect"):
-		assert_bool(c["color"] == BirdsDraw.SIL_COLOR).is_true()
+	var src: Image = SceneryArt.frame(BirdsDraw.escena("guacamayo"), "alas_abajo", 0.0)
+	var sil: Image = BirdsDraw._siluetas[src.get_instance_id()]
+	for y: int in sil.get_height():
+		for x: int in sil.get_width():
+			if sil.get_pixel(x, y).a > 0.0:
+				assert_bool(sil.get_pixel(x, y) == BirdsDraw.SIL_COLOR).is_true()
 
 
 func test_dove_collar_follows_the_flag() -> void:
-	BirdsDraw.bird(_g, Vector2(40, 40), "paloma", 1.0, false, 1.0)
-	var with_collar: int = _g.of("rect").size()
-	_g.begin()
+	assert_str(BirdsDraw.animacion("paloma", 1.0)).is_equal("alas_arriba_collar")
 	Sprites.dove_collar = false
-	BirdsDraw.bird(_g, Vector2(40, 40), "paloma", 1.0, false, 1.0)
-	assert_int(_g.of("rect").size()).is_equal(with_collar - 2)
+	assert_str(BirdsDraw.animacion("paloma", 1.0)).is_equal("alas_arriba")
 
 
 func test_dove_big_and_iwia16() -> void:

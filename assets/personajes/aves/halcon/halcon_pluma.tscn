@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/personajes/aves/halcon/halcon_pluma.tres" id="1"]
+
+[node name="HalconPluma" type="Node2D"]
+editor_description = "Pluma del ave. El nodo raíz es la base del cañón; el juego la gira y la mece."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"quieta"
+autoplay = "quieta"
+centered = false
+offset = Vector2(-3, -8)

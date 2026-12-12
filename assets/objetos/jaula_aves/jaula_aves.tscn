@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/objetos/jaula_aves/jaula_aves.tres" id="1"]
+
+[node name="JaulaAves" type="Node2D"]
+editor_description = "Jaula del mini jefe con 6 aves. El nodo raíz es el pie; las aves, la sombra y el texto los pone el juego."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"cerrada"
+autoplay = "cerrada"
+centered = false
+offset = Vector2(-16, -30)
