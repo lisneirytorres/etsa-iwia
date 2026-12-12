@@ -622,15 +622,7 @@ func _draw() -> void:
 		g.line(0, y - 18, cos(a) * 14, y - 18 + sin(a) * 14)
 	if arma == 1:
 		var ex: float = 8 if _corte > 0 else 0
-		g.save()
-		g.translate(0, y - 14)
-		g.rotate(a)
-		# Mango marrón, hoja gris claro, y adornos rojo y azul.
-		g.rect(-4 + ex, -1, 18, 2, Color("#7a4a24"))
-		g.rect(14 + ex, -2, 4, 4, Color("#d8d0c0"))
-		g.rect(-2 + ex, 1, 2, 3, Color("#e8262b"))
-		g.rect(1 + ex, 1, 2, 3, Color("#2a74e8"))
-		g.restore()
+		ActorsDraw.nanki(g, Vector2(0, y - 14), a, ex, false)
 	for k: int in escudo_plumas:
 		# Plumas que giran en un óvalo de 12 x 8 px alrededor del pecho.
 		var ao: float = _orbita * 0.6 + k * TAU / escudo_plumas
@@ -644,15 +636,7 @@ func _draw() -> void:
 		g.line_width = 2
 		g.stroke_arc(0, y - 12, 22, _corte_angulo - 1, _corte_angulo + 1)
 	if escudo:
-		g.save()
-		g.translate(facing.x * 9, y - 12 + facing.y * 7)
-		g.rotate(a)
-		# Óvalo marrón con rayas rojo oscuro (#b5201c) y negro (#111111).
-		g.fill_style = Color("#5a3418")
-		g.ell(0, 0, 3, 9)
-		for i: int in range(-6, 7, 3):
-			g.rect(-1, i, 2, 1, Color("#b5201c") if (i / 3) % 2 != 0 else Color("#111111"))
-		g.restore()
+		ActorsDraw.escudo(g, Vector2(facing.x * 9, y - 12 + facing.y * 7), a)
 	if recarga_manual and recarga_brillo > 0:
 		g.save()
 		# global_alpha = transparencia (0 a 1) del brillo, que se apaga en 0,28 s.

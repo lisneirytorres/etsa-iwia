@@ -138,22 +138,7 @@ func _mech_ground(g: Gfx) -> void:
 			continue
 		g.fill_style = Gfx.rgba(0, 20, 30, 0.35)
 		g.ell(x + 1, y + h / 2 + 2, 7, h / 2)
-		if lg["c"]:
-			g.fill_style = Color("#5a3418")
-			g.tri(x - 5, y + 6, x + 5, y + 6, x, y)
-			g.tri(x - 5, y + h - 6, x + 5, y + h - 6, x, y + h)
-			g.rect(x - 5, y + 6, 10, h - 12, Color("#5a3418"))
-			g.rect(x - 3, y + 7, 6, h - 14, Color("#2e1a0c"))
-			g.rect(x - 3, y + h / 2, 6, 2, Color("#7a4a22"))
-		else:
-			g.rect(x - 6, y, 12, h, Color("#6a4424"))
-			g.rect(x - 6, y, 3, h, Color("#8a5a30"))
-			var k: float = 5
-			while k < h - 2:
-				g.rect(x - 4, y + k, 9, 1, Color("#4a2c14"))
-				k += 7
-			g.rect(x - 6, y, 12, 3, Color("#a8804a"))
-			g.rect(x - 4, y + 1, 8, 1, Color("#6a4424"))
+		ActorsDraw.river_log(g, x, y, h, lg["c"] as bool)
 
 
 ## Ojo de piedra (drawMech2).
@@ -286,14 +271,7 @@ func draw_player(g: Gfx) -> void:
 		g.line(x, y - 18, x + cos(a) * 14, y - 18 + sin(a) * 14)
 	if p.weapon == 1:
 		var ex: float = 8 if p.slash > 0 else 0
-		g.save()
-		g.translate(x, y - 14)
-		g.rotate(a)
-		g.rect(-4 + ex, -1, 18, 2, Color("#7a4a24"))
-		g.rect(14 + ex, -2, 4, 4, Color("#d8d0c0"))
-		g.rect(-2 + ex, 1, 2, 3, Color("#e8262b"))
-		g.rect(1 + ex, 1, 2, 3, Color("#2a74e8"))
-		g.restore()
+		ActorsDraw.nanki(g, Vector2(x, y - 14), a, ex, false)
 	var back: bool = p.facing.y < 0 and absf(p.facing.x) < absf(p.facing.y) * 0.8
 	Sprites.draw_worn_collar(g, Vector2(x, y + bob), f, flip, back)
 	if p.slash > 0:
@@ -301,14 +279,7 @@ func draw_player(g: Gfx) -> void:
 		g.line_width = 2
 		g.stroke_arc(x, y - 12, 22, a - 1, a + 1)
 	if p.shield_up:
-		g.save()
-		g.translate(x + p.facing.x * 9, y - 12 + p.facing.y * 7)
-		g.rotate(a)
-		g.fill_style = Color("#5a3418")
-		g.ell(0, 0, 3, 9)
-		for i: int in range(-6, 7, 3):
-			g.rect(-1, i, 2, 1, Color("#b5201c") if (i / 3) % 2 != 0 else Color("#111111"))
-		g.restore()
+		ActorsDraw.escudo(g, Vector2(x + p.facing.x * 9, y - 12 + p.facing.y * 7), a)
 	var rf: float = _w.combat.reload_flash
 	if Combat.manual_reload(_w.stage_id) and rf > 0:
 		g.save()

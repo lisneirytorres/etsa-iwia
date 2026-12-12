@@ -2,7 +2,8 @@ extends SceneTree
 ## Hornea las aves (con su pluma) y los objetos de los niveles a PNG editables en
 ## res://assets/personajes/aves/ y res://assets/objetos/ (cada uno con su .tres de
 ## SpriteFrames y su .tscn). Dibuja con el código original (bird(), featherIco(), el cofre,
-## la palanca, el altar, drawJaula(), drawPalm() y el chontaduro de antes de pasar a
+## la palanca, el altar, drawJaula(), drawPalm(), el chontaduro, el derrumbe, los troncos y
+## canoas del río, el Nanki y el escudo de antes de pasar a
 ## sprites), así que los PNG que salen son idénticos a lo que se veía. Los colores de las
 ## aves salen de data/aves.json (BC). Solo hace falta para volver a los originales: OJO,
 ## pisa los PNG que hayan redibujado los compañeros.
@@ -130,6 +131,7 @@ func _objetos() -> void:
 		Vector2i(30, 20),
 		anims
 	)
+	_objetos_2()
 	_elemento(
 		OBJETOS + "chontaduro/",
 		"chontaduro",
@@ -138,6 +140,67 @@ func _objetos() -> void:
 		Vector2i(4, 5),
 		[["quieto", 0.0, [_chontaduro]]]
 	)
+
+
+func _objetos_2() -> void:
+	_elemento(
+		OBJETOS + "derrumbe/",
+		"derrumbe",
+		(
+			"Bloque que cae en los derrumbes. El nodo raíz es la esquina de arriba a la "
+			+ "izquierda de su casilla de 32 px; la sombra y el aviso rojo los pone el juego."
+		),
+		Vector2i(2, 2),
+		Vector2i(28, 26),
+		[["roca", 0.0, [_derrumbe]]]
+	)
+	# Piezas de 12 px de ancho que el juego apila según el largo del tronco o la canoa.
+	var tr: Callable = _tronco.bind(40.0, false)
+	var ca: Callable = _tronco.bind(40.0, true)
+	_elemento_piezas(
+		"rio",
+		(
+			"Tronco y canoa del río en piezas. El nodo raíz es el centro del borde de arriba. "
+			+ "Tronco: punta, cuerpo (se repite cada 7 px, la veta en la primera fila) y fin "
+			+ "(2 filas). Canoa: proa, cuerpo (1 fila que se repite), banco (en la mitad) y popa."
+		),
+		[
+			["tronco_punta", tr, 0, 5],
+			["tronco_cuerpo", tr, 5, 7],
+			["tronco_fin", tr, 6, 2],
+			["canoa_proa", ca, 0, 7],
+			["canoa_cuerpo", ca, 10, 1],
+			["canoa_banco", ca, 20, 2],
+			["canoa_popa", ca, 33, 7],
+		]
+	)
+	_elemento(
+		OBJETOS + "nanki/",
+		"nanki",
+		(
+			"Lanza Nanki de Etsa. El nodo raíz es donde la toma; apunta a la derecha y el "
+			+ "juego la gira. lateral: la de la pelea con Iwia."
+		),
+		Vector2i(-4, -2),
+		Vector2i(22, 6),
+		[["arriba", 0.0, [_nanki.bind(false)]], ["lateral", 0.0, [_nanki.bind(true)]]]
+	)
+	_elemento(
+		OBJETOS + "escudo/",
+		"escudo",
+		"Escudo de Etsa. El nodo raíz es su centro; el juego lo gira hacia donde mira.",
+		Vector2i(-4, -10),
+		Vector2i(8, 20),
+		[["quieto", 0.0, [_escudo]]]
+	)
+
+
+## Una animación por pieza: [nombre, dibujo, primera fila, filas].
+func _elemento_piezas(nombre: String, ayuda: String, piezas: Array) -> void:
+	var anims: Array = []
+	for pz: Array in piezas:
+		anims.append([pz[0], 0.0, [pz[1]], Vector2(-6, pz[2] as int), pz[3]])
+	_elemento(OBJETOS + nombre + "/", nombre, ayuda, Vector2i(-6, 0), Vector2i(12, 7), anims)
 
 
 func _elemento(
@@ -153,7 +216,10 @@ func _elemento(
 			var png: String = "%s%s_%s.png" % [dir, nombre, a[0]]
 			if cuadros.size() > 1:
 				png = "%s%s_%s_%02d.png" % [dir, nombre, a[0], i]
-			_hornear(png, size, Vector2(off), cuadros[i] as Callable)
+			# Una animación puede hornearse desde otro lugar del dibujo (piezas del tronco).
+			var esquina: Vector2 = a[3] if a.size() > 3 else Vector2(off)
+			var tam: Vector2i = Vector2i(size.x, a[4] as int) if a.size() > 4 else size
+			_hornear(png, tam, esquina, cuadros[i] as Callable)
 			ext.append('[ext_resource type="Texture2D" path="%s" id="%d"]' % [png, ext.size() + 1])
 			refs.append('{\n"duration": 1.0,\n"texture": ExtResource("%d")\n}' % ext.size())
 		bloques.append(
@@ -418,3 +484,46 @@ func _palmera(g: Gfx, fruit: bool, reg: int) -> void:
 func _chontaduro(g: Gfx) -> void:
 	g.rect(-2, -4, 4, 4, Color("#d8401c"))
 	g.rect(-1, -5, 2, 1, Color("#3a7a30"))
+
+
+func _derrumbe(g: Gfx) -> void:
+	g.rect(2, 2, 28, 26, Color("#4a3220"))
+	g.rect(3, 3, 26, 8, Color("#8a6a40"))
+	g.rect(8, 14, 6, 4, Color("#9a8a70"))
+	g.rect(18, 18, 5, 3, Color("#3a2614"))
+
+
+## TopView._mech_ground() sin la sombra: tronco o canoa de alto h.
+func _tronco(g: Gfx, h: float, canoa: bool) -> void:
+	if canoa:
+		g.fill_style = Color("#5a3418")
+		g.tri(-5, 6, 5, 6, 0, 0)
+		g.tri(-5, h - 6, 5, h - 6, 0, h)
+		g.rect(-5, 6, 10, h - 12, Color("#5a3418"))
+		g.rect(-3, 7, 6, h - 14, Color("#2e1a0c"))
+		g.rect(-3, h / 2, 6, 2, Color("#7a4a22"))
+		return
+	g.rect(-6, 0, 12, h, Color("#6a4424"))
+	g.rect(-6, 0, 3, h, Color("#8a5a30"))
+	var k: float = 5
+	while k < h - 2:
+		g.rect(-4, k, 9, 1, Color("#4a2c14"))
+		k += 7
+	g.rect(-6, 0, 12, 3, Color("#a8804a"))
+	g.rect(-4, 1, 8, 1, Color("#6a4424"))
+
+
+func _nanki(g: Gfx, lateral: bool) -> void:
+	g.rect(-4, -1, 18, 2, Color("#7a4a24"))
+	g.rect(14, -2, 4, 4, Color("#d8d0c0"))
+	if not lateral:
+		g.rect(-2, 1, 2, 3, Color("#e8262b"))
+		g.rect(1, 1, 2, 3, Color("#2a74e8"))
+
+
+func _escudo(g: Gfx) -> void:
+	g.fill_style = Color("#5a3418")
+	g.ell(0, 0, 3, 9)
+	# Rayas cada 3 px, alternando rojo oscuro y negro.
+	for i: int in range(-6, 7, 3):
+		g.rect(-1, i, 2, 1, Color("#b5201c") if (i / 3) % 2 != 0 else Color("#111111"))

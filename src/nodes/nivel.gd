@@ -1484,10 +1484,7 @@ func _dibujar_encima(g: Gfx) -> void:
 			g.stroke_rect(x + 0.5, y + 0.5, 31, 31)
 			# El bloque cae desde 140 px arriba, frenando al final ((1 - k)²).
 			var fy: float = y - (1 - k) * (1 - k) * 140
-			g.rect(x + 2, fy + 2, 28, 26, Color("#4a3220"))
-			g.rect(x + 3, fy + 3, 26, 8, C_TIERRA)
-			g.rect(x + 8, fy + 14, 6, 4, Color("#9a8a70"))
-			g.rect(x + 18, fy + 18, 5, 3, Color("#3a2614"))
+			SceneryArt.draw(g, SceneryArt.DERRUMBE, "roca", Vector2(x, fy))
 	if paloma_t > 0 and camino.size() > 1:
 		g.save()
 		g.global_alpha = clampf(paloma_t / 2.0, 0, 1)

@@ -98,3 +98,52 @@ static func cage(g: Gfx, x: float, y: float, done: bool, t: float) -> void:
 static func palm(g: Gfx, x: float, y: float, fruit: bool, reg: int) -> void:
 	var anim: String = ("alta" if reg == 1 else "baja") + ("_fruto" if fruit else "")
 	SceneryArt.draw(g, SceneryArt.PALMERA, anim, Vector2(x, y + 8))
+
+
+## Nanki de Etsa tomada en `at`, girada `a` y adelantada `ex` px al dar el corte.
+static func nanki(g: Gfx, at: Vector2, a: float, ex: float, lateral: bool) -> void:
+	g.save()
+	g.translate(at.x, at.y)
+	g.rotate(a)
+	SceneryArt.draw(g, SceneryArt.NANKI, "lateral" if lateral else "arriba", Vector2(ex, 0))
+	g.restore()
+
+
+## Escudo de Etsa con el centro en `at`, girado `a`.
+static func escudo(g: Gfx, at: Vector2, a: float) -> void:
+	g.save()
+	g.translate(at.x, at.y)
+	g.rotate(a)
+	SceneryArt.draw(g, SceneryArt.ESCUDO, "quieto", Vector2.ZERO)
+	g.restore()
+
+
+## Tronco o canoa del río de alto h con el centro del borde de arriba en (x, y): las
+## piezas de rio.tscn apiladas (la sombra la pone quien llama).
+static func river_log(g: Gfx, x: float, y: float, h: float, canoa: bool) -> void:
+	var ox: float = x + (PixelSpriteBuilder.look(SceneryArt.RIO)["offset"] as Vector2).x
+	if canoa:
+		_pieza(g, "canoa_proa", ox, y, INF)
+		_pieza(g, "canoa_cuerpo", ox, y + 7, h - 14)
+		_pieza(g, "canoa_popa", ox, y + h - 7, INF)
+		# El banco va encima de todo, en la mitad (redondeada como un rectángulo).
+		_pieza(g, "canoa_banco", ox, roundf(y + h / 2), INF)
+	else:
+		_pieza(g, "tronco_punta", ox, y, INF)
+		_pieza(g, "tronco_cuerpo", ox, y + 5, h - 7)
+		_pieza(g, "tronco_fin", ox, y + h - 2, INF)
+
+
+## Una pieza en (x, y); con `largo` finito se repite hacia abajo hasta cubrir ese largo.
+static func _pieza(g: Gfx, anim: String, x: float, y: float, largo: float) -> void:
+	var img: Image = SceneryArt.frame(SceneryArt.RIO, anim, 0.0)
+	var w: float = img.get_width()
+	var alto: float = img.get_height()
+	if largo == INF:
+		g.image_part(img, Rect2(0, 0, w, alto), Rect2(x, y, w, alto), Color.WHITE)
+		return
+	var hecho: float = 0.0
+	while hecho < largo:
+		var filas: float = minf(alto, largo - hecho)
+		g.image_part(img, Rect2(0, 0, w, filas), Rect2(x, y + hecho, w, filas), Color.WHITE)
+		hecho += filas

@@ -26,6 +26,10 @@ const JAULA_PERICO := OBJETOS + "jaula_perico/jaula_perico.tscn"
 const JAULA_AVES := OBJETOS + "jaula_aves/jaula_aves.tscn"
 const PALMERA := OBJETOS + "palmera/palmera.tscn"
 const CHONTADURO := OBJETOS + "chontaduro/chontaduro.tscn"
+const DERRUMBE := OBJETOS + "derrumbe/derrumbe.tscn"
+const RIO := OBJETOS + "rio/rio.tscn"
+const NANKI := OBJETOS + "nanki/nanki.tscn"
+const ESCUDO := OBJETOS + "escudo/escudo.tscn"
 ## Animaciones de CIELO por número de cielo (SC.sky).
 const CIELOS: Array[String] = ["noche", "atardecer", "dia", "tormenta"]
 ## Alto del árbol tal como está dibujado en arbol.tscn (de la raíz a la copa).

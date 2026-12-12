@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/objetos/nanki/nanki.tres" id="1"]
+
+[node name="Nanki" type="Node2D"]
+editor_description = "Lanza Nanki de Etsa. El nodo raíz es donde la toma; apunta a la derecha y el juego la gira. lateral: la de la pelea con Iwia."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"arriba"
+autoplay = "arriba"
+centered = false
+offset = Vector2(-4, -2)

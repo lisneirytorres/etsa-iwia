@@ -283,20 +283,9 @@ func _draw() -> void:
 		if wpn == 1:
 			var a: Vector2 = pelea.apuntar()
 			var ex: float = 8.0 if slash > 0 else 0.0
-			g.save()
-			g.translate(x, y - 16)
-			g.rotate(atan2(a.y, a.x))
-			g.rect(-4 + ex, -1, 18, 2, Color("#7a4a24"))
-			g.rect(14 + ex, -2, 4, 4, Color("#d8d0c0"))
-			g.restore()
+			ActorsDraw.nanki(g, Vector2(x, y - 16), atan2(a.y, a.x), ex, true)
 		if sh:
-			g.save()
-			g.translate(x + fx * 9, y - 15)
-			g.fill_style = Color("#5a3418")
-			g.ell(0, 0, 3, 9)
-			for i: int in range(-6, 7, 3):
-				g.rect(-1, i, 2, 1, Color("#b5201c") if (i / 3) % 2 != 0 else Color("#111111"))
-			g.restore()
+			ActorsDraw.escudo(g, Vector2(x + fx * 9, y - 15), 0.0)
 	for k: int in sh3:
 		var a2: float = s_t * 3 + (k * TAU) / sh3
 		var at := Vector2(x + cos(a2) * 12, y - 14 + sin(a2) * 8)

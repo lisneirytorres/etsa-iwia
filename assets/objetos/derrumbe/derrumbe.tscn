@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/objetos/derrumbe/derrumbe.tres" id="1"]
+
+[node name="Derrumbe" type="Node2D"]
+editor_description = "Bloque que cae en los derrumbes. El nodo raíz es la esquina de arriba a la izquierda de su casilla de 32 px; la sombra y el aviso rojo los pone el juego."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"roca"
+autoplay = "roca"
+centered = false
+offset = Vector2(2, 2)

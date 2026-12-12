@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/objetos/escudo/escudo.tres" id="1"]
+
+[node name="Escudo" type="Node2D"]
+editor_description = "Escudo de Etsa. El nodo raíz es su centro; el juego lo gira hacia donde mira."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"quieto"
+autoplay = "quieto"
+centered = false
+offset = Vector2(-4, -10)

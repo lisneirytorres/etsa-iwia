@@ -3,7 +3,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/objetos/jaula_perico/jaula_perico.tres" id="1"]
 
 [node name="JaulaPerico" type="Node2D"]
-editor_description = "Jaula del perico (Nivel 1). El nodo raíz es el pie; el perico y la sombra los pone el juego detrás de los barrotes."
+editor_description = "Jaula del perico. El nodo raíz es el pie; el perico y la sombra los pone el juego detrás de los barrotes."
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 texture_filter = 1

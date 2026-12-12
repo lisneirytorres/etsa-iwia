@@ -10,6 +10,19 @@ const OBJETOS: Dictionary = {
 	SceneryArt.JAULA_AVES: ["cerrada", "abierta"],
 	SceneryArt.PALMERA: ["baja", "baja_fruto", "alta", "alta_fruto"],
 	SceneryArt.CHONTADURO: ["quieto"],
+	SceneryArt.DERRUMBE: ["roca"],
+	SceneryArt.NANKI: ["arriba", "lateral"],
+	SceneryArt.ESCUDO: ["quieto"],
+	SceneryArt.RIO:
+	[
+		"tronco_punta",
+		"tronco_cuerpo",
+		"tronco_fin",
+		"canoa_proa",
+		"canoa_cuerpo",
+		"canoa_banco",
+		"canoa_popa",
+	],
 }
 
 
@@ -95,3 +108,26 @@ func test_cofre_y_palmera_del_nivel_usan_su_sprite() -> void:
 	ActorsDraw.palm(g, 100, 42, true, 0)
 	assert_int(g.of("image").size()).is_equal(2)
 	assert_int(g.of("rect").size()).is_equal(0)
+
+
+## Las piezas del tronco cubren justo su alto: punta, cuerpo repetido y fin.
+func test_el_tronco_apila_sus_piezas_hasta_su_alto() -> void:
+	var g := RecordingGfx.new()
+	g.begin()
+	ActorsDraw.river_log(g, 50, 10, 38, false)
+	var filas: float = 0.0
+	var fondo: float = 0.0
+	for c: Dictionary in g.of("image"):
+		filas += (c["size"] as Vector2).y
+		fondo = maxf(fondo, (c["at"] as Vector2).y + (c["size"] as Vector2).y)
+	assert_float(filas).is_equal(38.0)
+	assert_float(fondo).is_equal(48.0)
+	assert_int(g.of("rect").size()).is_equal(0)
+
+
+func test_la_canoa_lleva_el_banco_en_la_mitad() -> void:
+	var g := RecordingGfx.new()
+	g.begin()
+	ActorsDraw.river_log(g, 50, 10, 38, true)
+	var banco: Dictionary = g.of("image")[-1]
+	assert_float((banco["at"] as Vector2).y).is_equal(29.0)

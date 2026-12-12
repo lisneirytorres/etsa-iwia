@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/objetos/rio/rio.tres" id="1"]
+
+[node name="Rio" type="Node2D"]
+editor_description = "Tronco y canoa del río en piezas. El nodo raíz es el centro del borde de arriba. Tronco: punta, cuerpo (se repite cada 7 px, la veta en la primera fila) y fin (2 filas). Canoa: proa, cuerpo (1 fila que se repite), banco (en la mitad) y popa."
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"tronco_punta"
+autoplay = "tronco_punta"
+centered = false
+offset = Vector2(-6, 0)
