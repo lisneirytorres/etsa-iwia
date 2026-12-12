@@ -56,6 +56,21 @@ func _touch() -> TouchControls:
 	return game.get("touch")
 
 
+## Nivel con nodos (niveles 1 a 6 y mini jefe); null en el tutorial, cinemáticas y pelea.
+## Los ganchos de lectura y warp() lo usan cuando no hay StageWorld (REQ-TEC-028…031).
+func _nivel() -> Nivel:
+	var n: Nivel = game.get("nivel")
+	return n if n != null and is_instance_valid(n) and n.is_inside_tree() else null
+
+
+func _en_grupo(n: Nivel, grupo: String) -> Array[Node]:
+	return n.get_tree().get_nodes_in_group(grupo)
+
+
+static func _pos(nodo: Node2D) -> Array:
+	return [nodo.global_position.x, nodo.global_position.y]
+
+
 # ---------------------------------------------------------------- lectura
 ## nl(): plan de enemigos del nivel con nodos, emboscadas o subregiones y jaula (REQ-TEC-040).
 func nl() -> Dictionary:
@@ -75,17 +90,23 @@ func iwp() -> Dictionary:
 func state() -> Dictionary:
 	var f: GameFlow = _flow()
 	var w: StageWorld = _world()
+	var n: Nivel = _nivel() if w == null else null
 	var tut: Tutorial = w.tutorial if w != null else null
+	var abierta: bool = false
+	if w != null:
+		abierta = w.exit_open()
+	elif n != null and n.salida != null:
+		abierta = n.salida.abierta
 	return {
 		"scene": f.scene,
 		"ov": f.overlay,
 		"stageI": f.stage_index,
 		"hp": f.run.hp,
 		"time": f.run.time,
-		"ents": w.enemies.list.size() if w != null else 0,
+		"ents": ents().size(),
 		"tutStep": tut.step_i if tut != null else 0,
 		"pend": tut.pending if tut != null else -1,
-		"exitOpen": w.exit_open() if w != null else false,
+		"exitOpen": abierta,
 		"feas": feas().map(func(x: Dictionary) -> bool: return x["done"]),
 		"lvl": f.run.level,
 		"birds": f.run.birds.duplicate(),
@@ -96,7 +117,7 @@ func state() -> Dictionary:
 func map() -> Dictionary:
 	var w: StageWorld = _world()
 	if w == null:
-		return {}
+		return _map_nivel(_nivel())
 	var lay: LevelLayout = w.lay
 	var wave: Array = w.ambush.get("_wave")
 	return {
@@ -120,10 +141,52 @@ static func _npc_row(n: Dictionary) -> Array:
 	return [p.x, p.y, n["k"]]
 
 
+## map() del nivel con nodos: mismas claves; los troncos y el ojo son casillas del mapa
+## (logs y eye vacíos) y "arena" es la del mini jefe.
+func _map_nivel(n: Nivel) -> Dictionary:
+	if n == null:
+		return {}
+	var filas: Array = _en_grupo(n, "npcs").map(
+		func(x: Node) -> Array:
+			var c: Npc = x as Npc
+			return [c.global_position.x, c.global_position.y, c.tipo]
+	)
+	var arena: Dictionary = {}
+	if n.mini and not n.ambs.is_empty():
+		var a: Dictionary = n.ambs[0]
+		var j: Vector2 = n.jaula.get("pos", Vector2.ZERO)
+		arena = {"st": a["st"], "x": j.x, "y": j.y, "n": n.enemigos().size()}
+	var seguro: Vector2 = n.get("_ultimo_seguro")
+	return {
+		"M": Array(n.mapa.tiles),
+		"MW": n.mapa.width,
+		"MH": n.mapa.height,
+		"ex": _pos(n.salida),
+		"npcs": filas,
+		"logs": [],
+		"chs": filas.filter(func(r: Array) -> bool: return r[2] == "cofre"),
+		"eye": [],
+		"ls": [seguro.x, seguro.y],
+		"arena": arena,
+	}
+
+
 func player() -> Dictionary:
 	var w: StageWorld = _world()
 	if w == null:
-		return {}
+		var n: Nivel = _nivel()
+		if n == null or n.etsa == null:
+			return {}
+		var e: EtsaBody = n.etsa
+		return {
+			"x": e.global_position.x,
+			"y": e.global_position.y,
+			"weapon": e.arma,
+			"ammo": e.municion,
+			"inv": e.inv,
+			"dash": e.dash,
+			"stamina": e.estamina,
+		}
 	var p: Player = w.player
 	return {
 		"x": p.pos.x,
@@ -156,22 +219,53 @@ func run() -> Dictionary:
 
 func ents() -> Array:
 	var w: StageWorld = _world()
-	if w == null:
-		return []
-	return w.enemies.list.map(
+	var lista: Array = []
+	if w != null:
+		lista = w.enemies.list
+	else:
+		var n: Nivel = _nivel()
+		if n != null:
+			lista = n.enemigos().map(func(b: EnemigoBody) -> Enemy: return b.datos)
+	return lista.map(
 		func(e: Enemy) -> Dictionary:
 			return {"k": e.kind, "x": e.pos.x, "y": e.pos.y, "hp": e.hp, "st": e.st}
 	)
 
 
+## Personajes y objetos: {"pos", "k", "done"} como en el modelo de la vista desde arriba.
 func npcs() -> Array:
 	var w: StageWorld = _world()
-	return _plain(w.mech.npcs) if w != null else []
+	if w != null:
+		return _plain(w.mech.npcs)
+	var n: Nivel = _nivel()
+	if n == null:
+		return []
+	return _en_grupo(n, "npcs").map(
+		func(x: Node) -> Dictionary:
+			var c: Npc = x as Npc
+			return {"pos": c.global_position, "k": c.tipo, "done": c.hecho}
+	)
 
 
+## Plumas: {"pos", "sp", "done", "prog", "opt"} como en BirdSystem.
 func feas() -> Array:
 	var w: StageWorld = _world()
-	return _plain(w.birds.feathers) if w != null else []
+	if w != null:
+		return _plain(w.birds.feathers)
+	var n: Nivel = _nivel()
+	if n == null:
+		return []
+	return _en_grupo(n, "plumas").map(
+		func(x: Node) -> Dictionary:
+			var p: Pluma = x as Pluma
+			return {
+				"pos": p.global_position,
+				"sp": p.especie,
+				"done": p.hecha,
+				"prog": p.progreso,
+				"opt": p.get_meta("opcional", false) as bool,
+			}
+	)
 
 
 func camp() -> Dictionary:
@@ -248,6 +342,11 @@ func warp(x: float, y: float) -> void:
 	var w: StageWorld = _world()
 	if w != null:
 		w.player.pos = Vector2(x, y)
+		return
+	var n: Nivel = _nivel()
+	if n != null and n.etsa != null:
+		n.etsa.global_position = Vector2(x, y)
+		n.etsa.velocity = Vector2.ZERO
 
 
 func done() -> void:
@@ -261,6 +360,10 @@ func dove() -> void:
 	var w: StageWorld = _world()
 	if w != null:
 		w.birds.call_dove(w.player, w.run, w.enemies.list, w.combat, w.mech)
+		return
+	var n: Nivel = _nivel()
+	if n != null:
+		n.llamar_paloma()
 
 
 func clear_ov() -> void:
@@ -269,6 +372,12 @@ func clear_ov() -> void:
 	if w != null:
 		w.say_t = 0.0
 		w.big_t = 0.0
+		return
+	var n: Nivel = _nivel()
+	if n != null:
+		n.aviso_t = 0.0
+		n.cartel_t = 0.0
+		n.cola.clear()
 
 
 func tut(n: int) -> void:

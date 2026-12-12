@@ -202,3 +202,83 @@ func test_json_bridge_calls_by_prototype_name(
 	assert_int(int(st["stageI"] as float)).is_equal(3)
 	var cine: String = h.call("call_json", "cineSt", "[]")
 	assert_str(cine).is_not_empty()
+
+
+# ------------------------------------------------- niveles con nodos (fase final)
+# REQ-TEC-028…032 en el Nivel 1 (b1): 70 × 16 casillas, 2 plumas, 3 + 4 enemigos que ya
+# esperan y la salida en (67, 8). Antes estos ganchos devolvían vacío en los niveles.
+
+
+func _nivel_1() -> Object:
+	var h: Object = await _start()
+	h.call("go", 3)
+	await _runner.simulate_frames(3, 20)
+	return h
+
+
+func test_state_in_a_node_level_counts_enemies_and_feathers() -> void:
+	var h: Object = await _nivel_1()
+	var before: RunState = (_game.get("flow") as GameFlow).run.snapshot()
+	var s: Dictionary = h.call("state")
+	assert_int(s["stageI"] as int).is_equal(3)
+	assert_int(s["ents"] as int).is_equal(7)
+	assert_array(s["feas"] as Array).is_equal([false, false])
+	assert_bool(s["exitOpen"] as bool).is_false()
+	assert_bool((_game.get("flow") as GameFlow).run.equals(before)).is_true()
+
+
+func test_map_of_a_node_level() -> void:
+	var h: Object = await _nivel_1()
+	var m: Dictionary = h.call("map")
+	assert_int(m["MW"] as int).is_equal(70)
+	assert_int(m["MH"] as int).is_equal(16)
+	assert_array(m["M"] as Array).has_size(70 * 16)
+	for k: String in ["ex", "npcs", "logs", "chs", "eye", "ls", "arena"]:
+		assert_bool(m.has(k)).override_failure_message("falta " + k).is_true()
+	assert_array(m["ex"] as Array).is_equal([67 * 16 + 8.0, 8 * 16 + 8.0])
+
+
+func test_player_entities_and_feathers_in_a_node_level() -> void:
+	var h: Object = await _nivel_1()
+	var p: Dictionary = h.call("player")
+	for k: String in ["x", "y", "weapon", "ammo", "inv", "dash", "stamina"]:
+		assert_bool(p.has(k)).override_failure_message("falta " + k).is_true()
+	assert_int(p["ammo"] as int).is_equal(8)
+	var e: Array = h.call("ents")
+	assert_array(e).has_size(7)
+	assert_str((e[0] as Dictionary)["k"] as String).is_not_empty()
+	var f: Array = h.call("feas")
+	assert_array(f).has_size(2)
+	(
+		assert_array(f.map(func(x: Dictionary) -> String: return x["sp"]))
+		. contains_exactly_in_any_order(["mirlo", "guacamayo"])
+	)
+
+
+func test_warp_moves_etsa_in_a_node_level() -> void:
+	var h: Object = await _nivel_1()
+	h.call("warp", 600.0, 120.0)
+	var p: Dictionary = h.call("player")
+	assert_float(p["x"] as float).is_equal_approx(600.0, 0.01)
+	assert_float(p["y"] as float).is_equal_approx(120.0, 0.01)
+
+
+func test_dove_and_clear_overlays_in_a_node_level() -> void:
+	var h: Object = await _nivel_1()
+	var flow: GameFlow = _game.get("flow")
+	flow.overlay = "pause"
+	h.call("clear_ov")
+	assert_str(flow.overlay).is_equal("")
+	var n: Nivel = _game.get("nivel")
+	assert_float(n.aviso_t).is_less_equal(0.0)
+	assert_float(n.cartel_t).is_less_equal(0.0)
+	h.call("dove")
+	assert_int(flow.run.dove).is_equal(2)
+
+
+func test_json_bridge_reads_a_node_level() -> void:
+	var h: Object = await _nivel_1()
+	var out: Variant = JSON.parse_string(h.call("call_json", "ents", "[]") as String)
+	assert_array(out as Array).has_size(7)
+	var npc: Variant = JSON.parse_string(h.call("call_json", "feas", "[]") as String)
+	assert_array(npc as Array).has_size(2)
