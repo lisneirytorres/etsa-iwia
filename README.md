@@ -24,15 +24,16 @@ Funciona con teclado y mouse, o con pantalla táctil (en horizontal). No hay que
 2. [Estado del proyecto](#estado-del-proyecto)
 3. [Controles](#controles)
 4. [Ejecutar desde el código](#ejecutar-desde-el-código)
-5. [Arquitectura](#arquitectura)
-6. [Estructura del repositorio](#estructura-del-repositorio)
-7. [Calidad y pruebas](#calidad-y-pruebas)
-8. [Integración continua y publicación](#integración-continua-y-publicación)
-9. [Cómo se desarrolló: software factory](#cómo-se-desarrolló-software-factory)
-10. [Metodología de trabajo](#metodología-de-trabajo)
-11. [Documentación](#documentación)
-12. [Equipo](#equipo)
-13. [Créditos y licencias](#créditos-y-licencias)
+5. [Editar niveles y sprites](#editar-niveles-y-sprites)
+6. [Arquitectura](#arquitectura)
+7. [Estructura del repositorio](#estructura-del-repositorio)
+8. [Calidad y pruebas](#calidad-y-pruebas)
+9. [Integración continua y publicación](#integración-continua-y-publicación)
+10. [Cómo se desarrolló: software factory](#cómo-se-desarrolló-software-factory)
+11. [Metodología de trabajo](#metodología-de-trabajo)
+12. [Documentación](#documentación)
+13. [Equipo](#equipo)
+14. [Créditos y licencias](#créditos-y-licencias)
 
 ---
 
@@ -163,6 +164,46 @@ git config core.hooksPath .githooks   # activa el hook commit-msg que corre tool
 Cuando se corre desde el editor (build de depuración), el título agrega **«Elegir sección»** para saltar a
 cualquier parte. Además se cargan los ganchos de prueba de `debug/`. El build de release no trae ninguna de las
 dos cosas.
+
+---
+
+## Editar niveles y sprites
+
+Los niveles y todo lo que se ve en ellos se pueden cambiar a mano en Godot, sin tocar el código. Después de un
+`git pull`, recarguen el proyecto en Godot (**Proyecto → Recargar proyecto actual**).
+
+**En cualquier escena de sprites** se puede cambiar:
+
+- **Los PNG**: se redibujan con cualquier editor de imágenes (Aseprite, Piskel, GIMP…), sin cambiar su tamaño
+  si no hace falta.
+- **El `.tres` (SpriteFrames)**: cuántos cuadros tiene cada animación y a qué velocidad van.
+- **El nodo `Sprite` de la escena**: `offset` (dónde va el dibujo respecto al pie), `scale` y `modulate` (para
+  teñir). El juego respeta estos cambios.
+
+La **descripción del nodo raíz** de cada escena (panel Inspector) dice dónde va el pie y qué partes sigue
+poniendo el juego por código.
+
+| Qué | Dónde | Qué se edita |
+|---|---|---|
+| Niveles | `assets/niveles/nivel_1.tscn` … `nivel_6.tscn` y `nivel_4_mini_jefe.tscn` | El suelo se pinta con la pestaña **TileMap** del nodo `Terreno` (pasto, río, árboles, rocas, troncos…). Las marcas de inicio, salida, plumas, cofre, garza, altar, jaula y jefe se arrastran. El botón **Volver al mapa original** del nodo raíz deshace los cambios. |
+| Dibujos del suelo | `assets/niveles/terreno/` y `assets/niveles/copas/` | Una paleta por región (Amazonía baja y alta) y las copas de los árboles. |
+| Enemigos | `assets/personajes/enemigos/` | Sombra, murciélago, espinero, guardián y Emboscado de corteza. Cada estado es una animación (por ejemplo `quieto`, `carga` y `expuesto` del guardián; `corre`, `prepara`, `boca` y `lengua` del mini jefe). |
+| Aves | `assets/personajes/aves/` | Cada especie tiene `alas_abajo` y `alas_arriba`; la paloma, además, las mismas con collar; la garza, `quieta`. Cada ave tiene su pluma en `<ave>_pluma.tscn`. La silueta negra del códice sale sola del sprite. |
+| Objetos | `assets/objetos/` | Cofre (`cerrado`, `abierto`), palanca (`apagada`, `activada`), altar, jaula del perico (`cerrada`, `rota`), jaula del mini jefe (`cerrada`, `abierta`), palmera (`baja`/`alta`, con o sin `_fruto`), chontaduro, bloque del derrumbe, Nanki (`arriba`, `lateral`) y escudo. |
+| Tronco y canoa del río | `assets/objetos/rio/` | Piezas que el juego apila según el largo. Tronco: `tronco_punta`, `tronco_cuerpo` (se repite) y `tronco_fin`. Canoa: `canoa_proa`, `canoa_cuerpo` (se repite), `canoa_banco` y `canoa_popa`. |
+| Personajes | `assets/personajes/` | Etsa, Yápankam e Iwia. |
+| Escenario de las cinemáticas | `assets/escenario/` | Cielo, astros, árboles, arbustos, casa, fuego, suelo, interior, guarida y haz de luz. |
+| Datos | `data/*.json` | Textos, aves, enemigos por nivel, emboscadas y otros valores del juego. |
+
+**Siguen en el código** (a propósito): los efectos (brillos, `!`, textos sobre los objetos, la salida,
+partículas, proyectiles, aura de élite, camuflaje, lengua del mini jefe, destello blanco del golpe, temblor y
+vaivén de los enemigos), el HUD (barras, iconos, minimapa) y los menús y el códice.
+
+**Ojo con dos cosas:**
+
+- Los colores de las aves en `data/aves.json` ya no las repintan: para cambiar un ave hay que editar su PNG.
+- `tools/hornear_enemigos.gd`, `tools/hornear_aves_objetos.gd` y `tools/hornear_escenario.gd` vuelven a
+  generar los PNG originales y **pisan los que se hayan redibujado**. Úsenlos solo para volver al original.
 
 ---
 
