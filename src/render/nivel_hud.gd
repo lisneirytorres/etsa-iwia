@@ -20,6 +20,7 @@ static func draw(
 ) -> void:
 	var capa: bool = flow.overlay != ""
 	var xf: Transform2D = n.get_viewport().canvas_transform
+	ambiente(g, (Stages.LCF[n.id] as Dictionary).get("mech", "") as String, n.s_t)
 	if n.etsa.rojo > 0:
 		# Destello rojo al recibir daño: alfa hasta 0,5 que baja con el tiempo (hurtFl).
 		g.rect(0, 0, W, H, Gfx.rgba(255, 30, 30, n.etsa.rojo * 0.5))
@@ -300,3 +301,25 @@ static func _indicacion(g: Gfx, n: Nivel, xf: Transform2D, touch: bool) -> void:
 	g.fill_style = Color("#fff6c8")
 	g.tri(6, 0, -4, -4, -4, 4)
 	g.restore()
+
+
+## drawAmb() L3547-L3548: hojas que caen en la Amazonía Baja (REQ-NIV-019) y polvo en la
+## Alta (REQ-DER-007), en coordenadas de pantalla.
+static func ambiente(g: Gfx, mech: String, t: float) -> void:
+	if mech in ["puente", "dash", "embosc", "corteza"]:
+		for i: int in 12:
+			# x: columna fija (i·53) con vaivén de 18 px; y: baja a 10-19 px/s y da la vuelta.
+			var x: float = Gfx.r0(fposmod(i * 53 + sin(t * 0.8 + i) * 18 + 40, W))
+			var y: float = Gfx.r0(fposmod(t * (10 + (i % 4) * 3) + i * 37, H + 20) - 10)
+			var c: Color = [Color("#c8a040"), Color("#6aa83a"), Color("#4a8a30")][i % 3]
+			if sin(t * 2.2 + i) > 0:
+				g.rect(x, y, 4, 2, c)
+				g.rect(x + 1, y + 1, 2, 1, Color("#2a4a1a"))
+			else:
+				g.rect(x + 1, y - 1, 2, 4, c)
+				g.rect(x + 1, y, 1, 2, Color("#2a4a1a"))
+	elif mech in ["derrumbe", "mega"]:
+		for i: int in 14:
+			var x2: float = Gfx.r0(fposmod(i * 61 + t * 6, W))
+			var y2: float = Gfx.r0(fposmod(i * 29 + sin(t * 0.9 + i) * 10 + 20, H))
+			g.rect(x2, y2, 1, 1, Gfx.rgba(200, 170, 120, 0.45))

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Golden de los 6 mapas de texto contra la referencia de edits51 (REQ-NIV-001, P-NIV-01) y
 ## el reparto de enemigos con el mayor resto (nlSplit). Mapa, inicio y salida de cada nivel:
-## REQ-DSH-001, REQ-EMB-001, REQ-MJF-001, REQ-DER-001 y REQ-MEG-001.
+## REQ-RIO-020, REQ-DSH-001, REQ-EMB-001, REQ-MJF-001, REQ-DER-001 y REQ-MEG-001.
 
 const REFERENCIA: String = "res://recursos/prototipo/referencia/referencia_mapas.json"
 const NIVELES: Array[String] = ["b1", "b2", "b3", "mini", "a1", "a2"]

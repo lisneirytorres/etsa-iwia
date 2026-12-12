@@ -58,7 +58,11 @@ var dove: int = 0
 
 
 static func new_run() -> RunState:
-	return RunState.new()
+	var r := RunState.new()
+	# Vida de Etsa desde data/personajes.json (REQ-TEC-042).
+	r.max_hp = Personajes.num(Personajes.ETSA, "vida", 100.0)
+	r.hp = r.max_hp
+	return r
 
 
 func snapshot() -> RunState:

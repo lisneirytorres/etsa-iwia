@@ -20,14 +20,17 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 ## Verificación
 
-- Suite completa (`test/`, unitarias y e2e): 576 casos, 0 fallos, 117 omitidos (las pruebas de la 4.1 antigua,
+- Suite completa (`test/`, unitarias y e2e): 619 casos, 0 fallos, 117 omitidos (las pruebas de la 4.1 antigua,
   con el motivo «Retirada: 4.1 antigua (fase final, E5)»).
 - Matriz 14 de la fase final (`recursos/plan/cierre/fase-final/matriz-14-resultados.md`, 392 requisitos):
-  211 pasan su prueba automática, 38 pasan la automática y les falta la manual, 64 son solo manuales
-  (pendientes), 9 esperan una decisión y **70 no tienen prueba** (cuentan como no pasa, DOD-01). Ninguno falla.
+  263 pasan su prueba automática, 49 pasan la automática y les falta la manual, 64 son solo manuales
+  (pendientes), 9 esperan una decisión y **7 no tienen prueba** (cuentan como no pasa, DOD-01). Ninguno falla.
   Ojo: la matriz cruza por ID; algunas pruebas heredadas de la fase 1 citan IDs cuyo texto cambió en la fase
   final, así que unos pocos «pasa» pueden estar probando la versión anterior del requisito.
-- Hoja de pruebas manuales nueva (`recursos/plan/cierre/fase-final/hoja-pruebas-manuales.md`): 111 requisitos.
+- Hoja de pruebas manuales nueva (`recursos/plan/cierre/fase-final/hoja-pruebas-manuales.md`): 122 requisitos.
+- Huecos del port encontrados al escribir las pruebas y corregidos: aves que acompañan a Etsa (halcón y
+  eufonia, D-22), parámetros de personajes y obstáculos en `data/personajes.json` (D-21), pasos sobre hojas en
+  la vista desde arriba, hojas y polvo de ambiente, botones táctiles de edits51 y el gancho `nl()`/`iwp()`.
 - Corridas al azar: en cada nivel Etsa recorre entre 3.900 y 6.100 px y recibe daño; ningún invariante falla
   (vida acotada, Etsa dentro del mapa, escena conocida, valores finitos en la pelea).
 - `tools/check.ps1` (formato, lint, scripts y pruebas) en verde en cada commit.
@@ -38,15 +41,15 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 1. **Navegador.** No se pudo abrir el build web exportado en Chrome desde esta sesión (el navegador no llega al
    servidor local). Hay que abrir `docs/index.html` publicado y jugarlo. El `.pck` se verificó en escritorio.
-2. **Publicar.** `docs/` está exportado y en commit local; falta `git push` para que GitHub Pages lo publique.
+2. **Publicar.** Hecho con permiso de Luis: `git push` de `main` (GitHub Pages publica `docs/`).
 3. **Comparación lado a lado con la Page** (título, cada mapa, HUD, mini jefe, Iwia, créditos): no se hizo.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
    dificultad y el balance de cada nivel no se probaron jugando.
 5. **Táctil.** Los botones ya siguen `touchUI` de edits51 (Revivir, Hablar, Abrir, Cosechar, Comer; Tantar en K) y
    el resaltado de los mensajes del nivel llega al botón (`test_touch_layout`), pero no se probaron en un celular.
-6. **70 requisitos sin prueba** en la matriz (lista en la matriz): sobre todo dibujo, avisos y HUD de la pelea
-   con Iwia (REQ-IWI-001, 007 a 009, 017, 025, 029, 032 a 034), entradas de los niveles 2, 3, 5 y 6, el diálogo
-   de entrada del mini jefe y su barra, y parte de aves y objetos.
+6. **7 requisitos sin prueba** en la matriz: REQ-AVE-023 (dones al terminar la etapa), REQ-NIV-004 (registro
+   del reparto), REQ-NIV-017 (dibujo de la salida), REQ-MJF-014 (barra del mini jefe), REQ-MEG-006 (disparo
+   de espineros entre subregiones), REQ-IWI-029 (estrellas de Iwia aturdido) y REQ-IWI-032 (barra de Iwia).
 7. **Pruebas que no mueven los cuerpos.** Las pruebas que llaman a `_physics_process` del juego a mano con el
    juego desactivado no hacen avanzar los cuerpos con nodos (Etsa y enemigos); por eso el recorrido de punta a
    punta hace trampa y las corridas al azar usan el bucle real del motor (más rápido, con dt = 1/60).

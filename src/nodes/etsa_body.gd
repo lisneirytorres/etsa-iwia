@@ -23,7 +23,7 @@ const ESCUDO_PLUMAS: int = 3
 const ESCUDO_REGEN: float = 12.0
 
 ## Velocidad en píxeles por segundo (Player.BASE_SPEED).
-@export var velocidad: float = Player.BASE_SPEED
+@export var velocidad: float = Personajes.num(Personajes.ETSA, "velocidad", Player.BASE_SPEED)
 ## Capa de mapa con colisiones y el dato "velocidad" (agua y barro).
 @export var terreno: TileMapLayer
 ## Recarga con la tecla C (como en la 4.1); si no, los dardos vuelven solos.
@@ -68,6 +68,10 @@ var dash_dir: Vector2 = Vector2.RIGHT
 var racha: int = 0
 ## Plumas del guacamayo que giran alrededor de Etsa y paran un golpe cada una (sh3).
 var escudo_plumas: int = 0
+## Cuenta atrás del próximo paso sobre hojas (footstep, cada 0,3 s al caminar).
+var paso_t: float = 0.0
+## Pasos que sonaron (para las pruebas).
+var pasos_sonados: int = 0
 var _escudo_regen: float = 0.0
 ## Ángulo de las plumas que giran (orbA).
 var _orbita: float = 0.0
@@ -80,6 +84,7 @@ var _municion_t: float = 0.0
 var _sin_dardos_t: float = -99.0
 var _t: float = 0.0
 var _anim: float = 0.0
+var _azar_pasos := RandomNumberGenerator.new()
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -133,6 +138,7 @@ func _physics_process(dt: float) -> void:
 	if f.dash and run.has_bird("ermitano") and dash_cd <= 0 and not soplando:
 		empezar_dash(dir)
 	moviendose = dir != Vector2.ZERO
+	_pisadas(dt, moviendose and dash <= 0)
 	_anim += dt
 	var mult: float = multiplicador_terreno() * Player.speed_mult(run)
 	mult *= Player.SHIELD_SPEED_MULT if escudo else 1.0
@@ -426,6 +432,20 @@ func empezar_dash(dir: Vector2) -> void:
 	if fx != null:
 		fx.tono(900.0, 0.1, "sine", 0.03, 700.0)
 		fx.ruido(0.12, 2000.0, 1.0, 0.03)
+
+
+func _pisadas(dt: float, moviendo: bool) -> void:
+	if not moviendo:
+		paso_t = minf(paso_t, 0.06)
+		return
+	paso_t -= dt
+	if paso_t > 0:
+		return
+	paso_t = 0.3
+	pasos_sonados += 1
+	var fx: Efectos = Efectos.de(self) if is_inside_tree() else null
+	if fx != null:
+		SonidosLateral.pisada(fx.ev, _azar_pasos)
 
 
 func dash_espera() -> float:

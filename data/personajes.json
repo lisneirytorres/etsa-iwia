@@ -1,0 +1,57 @@
+{
+  "_fuente": "Valores de edits51 (P L792, mkEnt L977, updEnt L1907-L1935, updNew, fallP) pasados a datos a mano; no los genera tools/extract_data.py.",
+  "ETSA": {
+    "vida": 100,
+    "velocidad": 72
+  },
+  "ENEMIGOS": {
+    "sombra": {
+      "vida": 26,
+      "velocidad": 30,
+      "radio": 6,
+      "dano": 10
+    },
+    "murci": {
+      "vida": 16,
+      "velocidad": 42,
+      "radio": 5,
+      "dano": 8
+    },
+    "espinero": {
+      "vida": 34,
+      "velocidad": 0,
+      "radio": 6,
+      "dano": 10
+    },
+    "guardian": {
+      "vida": 90,
+      "velocidad": 22,
+      "radio": 8,
+      "dano": 12,
+      "dano_carga": 20
+    },
+    "jaguar": {
+      "vida": 520,
+      "velocidad": 50,
+      "radio": 13,
+      "dano": 14,
+      "dano_embestida": 22,
+      "dano_lengua": 16
+    },
+    "lazo": {
+      "vida": 14,
+      "velocidad": 34,
+      "radio": 5,
+      "dano": 8
+    }
+  },
+  "JEFE_CORTEZA": {
+    "vida": 1500
+  },
+  "OBSTACULOS": {
+    "espinas_dano": 6,
+    "derrumbe_dano": 12,
+    "agua_vida": 0.06,
+    "agua_minimo": 5
+  }
+}

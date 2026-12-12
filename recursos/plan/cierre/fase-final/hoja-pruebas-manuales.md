@@ -6,6 +6,21 @@ Los marcados «Pendiente de decisión» se prueban cuando Luis responda su PEND.
 
 Persona: ____________  Fecha: ____________  Build (commit): ____________
 
+## REQ-ALC-001 · Secuencia de etapas
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que estoy en la pantalla de título
+  Cuando elijo "Jugar" y completo cada etapa sin saltar nada
+  Entonces veo en orden: Pesadilla, tutorial, La verdad, Nivel 1, campamento, Nivel 2, campamento, Nivel 3, campamento, mini jefe, campamento, Reflexión, Nivel 5, campamento, Nivel 6, campamento (o paso directo, REQ-CAM-013), Encuentro con Iwia, Pelea con Iwia, Final y créditos
+  Y al terminar los créditos vuelvo al título
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-ALC-003 · Lo que viene de la leyenda
 
 Estado en la matriz: Automática: pasa · Manual: pendiente
@@ -70,6 +85,20 @@ Estado en la matriz: Automática: pasa · Manual: pendiente
 Dado el build de release en escritorio, en web y en un celular táctil
   Cuando juego de "Jugar" hasta los créditos en cada plataforma
   Entonces completo el recorrido sin errores y en el celular uso los controles táctiles de 03-controles.md
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-ALC-010 · Contenido modificable
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado el juego con sus datos originales
+  Cuando cambio en los datos un personaje, un diálogo, una escena y un obstáculo
+  Entonces el juego muestra los cuatro cambios sin que cambie ningún script de lógica
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -292,6 +321,20 @@ Dado que soplo una pluma hasta el final
 |---|---|---|---|
 | | | | |
 
+## REQ-TEC-037 · Pasos sobre hojas
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que camino 3 s en el Nivel 1
+  Cuando cuento los pasos que suenan
+  Entonces oigo 10 pasos, y ninguno durante un dash
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-TEC-038 · Goteo de selva en el Nivel 2
 
 Estado en la matriz: Manual: pendiente
@@ -314,6 +357,21 @@ Estado en la matriz: Manual: pendiente
 Dado que veo la primera toma de Pesadilla
   Cuando escucho
   Entonces oigo chasquidos de fuego que paran al cambiar a la toma siguiente
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-TEC-041 · Contenido separado de la lógica
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado el proyecto del juego con sus scripts de lógica y su carpeta de datos
+  Cuando reviso los scripts de lógica
+  Entonces ninguno contiene textos que se muestren al jugador, valores de ajuste de las tablas de estas specs ni mapas de nivel
+  Y cada uno de esos textos, valores y mapas está en un archivo de datos o recurso estructurado
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -881,6 +939,20 @@ Dado que veo un guardián
 |---|---|---|---|
 | | | | |
 
+## REQ-ENE-022 · Enemigos élite
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado 1000 enemigos creados en el Nivel 6 en una prueba automática
+  Cuando cuento los élite
+  Entonces son entre 250 y 350
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-UI-001 · Marco de los cuadros
 
 Estado en la matriz: Manual: pendiente
@@ -1086,6 +1158,20 @@ Dado que estoy en el mini jefe
   Dado que estoy en el Nivel 1 y se abre el códice de las aves
   Cuando miro el pie
   Entonces dice "Creado para el juego." y no dice "Basado en relatos de la tradición shuar."
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-UI-024 · Indicador de racha
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que tengo racha 0 y crítico 5 %
+  Cuando acierto 2 dardos
+  Entonces leo "Racha 2 · crít 11%" en amarillo claro
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -1346,6 +1432,20 @@ Dado que empieza el Encuentro con Iwia
 |---|---|---|---|
 | | | | |
 
+## REQ-FLU-028 · Pantalla de créditos
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que empiezan los créditos
+  Cuando espero a que pasen todas las líneas
+  Entonces leo "Gracias por jugar" y luego "Tu tiempo: …" con mis aves y mi nivel
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-TUT-001 · Mapa del tutorial
 
 Estado en la matriz: Automática: pasa · Manual: pendiente
@@ -1491,6 +1591,23 @@ Dado que reviví al ermitaño
 |---|---|---|---|
 | | | | |
 
+## REQ-MJF-004 · Diálogo de entrada
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que entro al mini jefe
+  Cuando paso las 4 líneas del diálogo
+  Entonces leo "¡Vence al Emboscado de corteza!"
+  Dado que habla J en ese diálogo
+  Cuando miro su retrato
+  Entonces veo la cabeza de camaleón hecha de corteza oscura con lianas/musgo verde y ojo amarillo brillante (#ffd21a), y no el felino anterior
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-MJF-011 · Camuflaje
 
 Estado en la matriz: Automática: pasa · Manual: pendiente
@@ -1533,6 +1650,23 @@ Dado que la jaula está cerrada
 |---|---|---|---|
 | | | | |
 
+## REQ-MJF-019 · Salida del mini jefe
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que el jefe murió y la jaula sigue cerrada
+  Cuando miro el lugar de la salida
+  Entonces no veo óvalo, aro ni "Salida"
+  Dado que abrí la jaula
+  Cuando llego a la salida
+  Entonces voy al campamento
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-DER-007 · Ambiente de la Amazonía Alta
 
 Estado en la matriz: Manual: pendiente
@@ -1561,6 +1695,20 @@ Dado que estoy en la pelea
 |---|---|---|---|
 | | | | |
 
+## REQ-IWI-017 · Preparación y avisos
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que Iwia prepara el barrido
+  Cuando miro la pantalla
+  Entonces veo la zona amarilla y "¡A LA RAMA ALTA O DASH!"
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-IWI-031 · Dibujo de Iwia en la pelea
 
 Estado en la matriz: Manual: pendiente
@@ -1569,6 +1717,20 @@ Estado en la matriz: Manual: pendiente
 Dado que Iwia está en fase 2
   Cuando lo comparo con la Page
   Entonces tiene el mismo brillo morado y el mismo tinte
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-IWI-033 · HUD de la pelea
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que el Soplo del Sol está listo con teclado
+  Cuando miro el HUD
+  Entonces leo "SOPLO DEL SOL: ¡X!" con la barra parpadeando
 ```
 
 | Escritorio | Web | Celular táctil | Notas |

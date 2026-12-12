@@ -65,7 +65,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var etsa: EtsaBody = get_tree().get_first_node_in_group("etsa") as EtsaBody
 	var mv: Vector2 = Vector2.ZERO
-	var dmg: float = 10.0
+	var dmg: float = Personajes.enemigo(e.kind, "dano")
 	var d: float = INF
 	if etsa != null:
 		var delta: Vector2 = etsa.global_position - global_position
@@ -77,18 +77,16 @@ func _physics_process(dt: float) -> void:
 		elif e.kind == "sombra":
 			mv = u * e.spd if d < EnemyAI.SHADOW_RANGE else Vector2.ZERO
 		elif e.kind == "murci":
-			dmg = 8.0
 			mv = _murcielago(d, u)
 		elif e.kind == "lazo":
-			dmg = 8.0
 			mv = _lazo(d, u, etsa.soplando)
 		elif e.kind == "espinero":
 			_espinero(d, delta, etsa)
 		elif e.kind == "guardian":
-			dmg = 20.0 if e.st == "c" else 12.0
+			dmg = Personajes.enemigo(e.kind, "dano_carga" if e.st == "c" else "dano")
 			mv = _guardian(d, u)
 		elif e.kind == "jaguar":
-			dmg = 22.0 if e.st == "lunge" else 14.0
+			dmg = Personajes.enemigo(e.kind, "dano_embestida" if e.st == "lunge" else "dano")
 			mv = _corteza(d, u, etsa)
 		# Hoacín: los enemigos a menos de 70 px de Etsa van al 60 %.
 		if run != null and run.has_bird("hoacin") and d < 70:
@@ -257,7 +255,7 @@ func _lengua(etsa: EtsaBody) -> void:
 		while q <= largo:
 			var punta: Vector2 = x0 + e.aim * q
 			if punta.distance_to(etsa.global_position - Vector2(0, 8)) < 8:
-				if etsa.recibir_dano(16.0, global_position):
+				if etsa.recibir_dano(Personajes.enemigo("jaguar", "dano_lengua"), global_position):
 					var fx: Efectos = Efectos.de(self)
 					if fx != null:
 						fx.texto(

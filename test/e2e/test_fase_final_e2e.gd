@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## InputRouter para menús, cinemáticas, diálogos y campamentos; en los niveles hace
 ## trampa (revive las plumas, vence a los enemigos, abre la jaula) y camina a la salida;
 ## en la pelea con Iwia le quita la vida. Lo que se prueba es el flujo entre etapas
-## (REQ-FLU-027 y 030).
+## (REQ-ALC-001; REQ-FLU-027 y 030).
 
 const MAIN: String = "res://src/scenes/main.tscn"
 const FRAME: float = 1.0 / 60.0
@@ -85,10 +85,15 @@ func _nivel() -> void:
 
 func test_de_punta_a_punta_hasta_los_creditos() -> void:
 	var vistas: Array[String] = []
+	var campamentos: int = 0
+	var antes: String = ""
 	var t: int = 0
 	while _flow.scene != "credits" and t < MAX_SEGUNDOS * 60:
 		_bot(t)
 		_g.call("_physics_process", FRAME)
+		if _flow.scene == "camp" and antes != "camp":
+			campamentos += 1
+		antes = _flow.scene
 		if _flow.scene not in ["title", "select", "info"]:
 			var id: String = Stages.LIST[_flow.stage_index]["id"]
 			if not vistas.has(id):
@@ -102,3 +107,12 @@ func test_de_punta_a_punta_hasta_los_creditos() -> void:
 	for st: Dictionary in Stages.LIST:
 		todas.append(st["id"] as String)
 	assert_array(vistas).is_equal(todas)
+	# Un campamento tras b1, b2, b3, el mini jefe y a1; tras a2 puede no haberlo (REQ-CAM-013).
+	assert_int(campamentos).is_greater_equal(5)
+	# Pasa la guarda de 0,25 s que deja la cinemática del final.
+	for k: int in 30:
+		_g.call("_physics_process", FRAME)
+	_router.key_event("Enter", true, false)
+	_router.key_event("Enter", false, false)
+	_g.call("_physics_process", FRAME)
+	assert_str(_flow.scene).is_equal("title")

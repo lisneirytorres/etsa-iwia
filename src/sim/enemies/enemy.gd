@@ -1,6 +1,8 @@
 class_name Enemy
 extends RefCounted
-## Datos de un enemigo (Ent del prototipo) y su creación, mkEnt() (L977).
+## Datos de un enemigo (Ent del prototipo) y su creación, mkEnt() (L977). La vida, la
+## velocidad y el radio base salen de data/personajes.json (Personajes); las tablas de abajo
+## son los valores de edits51 que usa la simulación antigua.
 
 const HP_BASE: Dictionary = {
 	"sombra": 26.0, "murci": 16.0, "espinero": 34.0, "guardian": 90.0, "jaguar": 520.0, "lazo": 14.0
@@ -56,10 +58,11 @@ static func make(k: String, p: Vector2, stage_index: int, reg: int, rng: GameRng
 	var m: float = (1.45 if reg != 0 else 1.0) * (1.6 if e.elite else 1.0)
 	m *= 0.45 if stage_index == TUTORIAL_STAGE else 1.0
 	m *= 1.2 if late else 1.0
-	e.hp = HP_BASE["jaguar"] if k == "jaguar" else (HP_BASE[k] as float) * m
+	var vida: float = Personajes.enemigo(k, "vida")
+	e.hp = vida if k == "jaguar" else vida * m
 	e.max_hp = e.hp
-	e.r = RADIUS[k]
-	e.spd = (SPEED_BASE[k] as float) * (1.15 if reg != 0 else 1.0)
+	e.r = Personajes.enemigo(k, "radio")
+	e.spd = Personajes.enemigo(k, "velocidad") * (1.15 if reg != 0 else 1.0)
 	e.spd *= 0.5 if stage_index == TUTORIAL_STAGE else 1.0
 	e.t = rng.randf_range(0.0, 1.0)
 	e.cd = rng.randf_range(0.5, 2.0)

@@ -51,7 +51,7 @@ func test_req_tec_049_falta_un_archivo_critico() -> void:
 
 func test_req_tec_048_los_datos_reales_no_tienen_errores() -> void:
 	Datos.reiniciar()
-	for a: String in ["aves", "etapas", "glifos", "mejoras", "textos", "tienda"]:
+	for a: String in ["aves", "etapas", "glifos", "mejoras", "personajes", "textos", "tienda"]:
 		var d: Variant = Datos._archivo(a)
 		assert_bool(d is Dictionary).override_failure_message(a).is_true()
 	assert_array(Datos.errores).is_empty()

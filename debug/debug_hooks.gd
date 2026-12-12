@@ -29,6 +29,8 @@ const API: Dictionary = {
 	"touchLay": "touch_lay",
 	"setTouch": "set_touch",
 	"hl": "hl",
+	"nl": "nl",
+	"iwp": "iwp",
 }
 
 ## Escena principal (game.gd).
@@ -55,6 +57,20 @@ func _touch() -> TouchControls:
 
 
 # ---------------------------------------------------------------- lectura
+## nl(): plan de enemigos del nivel con nodos, emboscadas o subregiones y jaula (REQ-TEC-040).
+func nl() -> Dictionary:
+	var n: Nivel = game.get("nivel")
+	return n.estado() if n != null else {}
+
+
+## iwp(): posición, destino y destello de la segunda barra de Iwia (REQ-TEC-040).
+func iwp() -> Dictionary:
+	var p: PeleaIwia = game.get("pelea")
+	if p == null:
+		return {}
+	return {"pos": p.iwia.pos, "tgt": p.iwia.objetivo, "bar2T": p.iwia.barra2_t}
+
+
 ## state(): escena, capa, etapa, vida, tiempo, entidades, tutorial, salida, plumas, nivel, aves.
 func state() -> Dictionary:
 	var f: GameFlow = _flow()

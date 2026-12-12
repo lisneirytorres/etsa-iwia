@@ -45,6 +45,8 @@ var fondo: Sprite2D
 var objetos: Node2D
 var actores: Node2D
 var proyectiles: Node2D
+## Halcón, eufonia y hoacín que siguen a Etsa (fols).
+var acompanantes: Acompanantes
 var copas: Copas
 var efectos: Efectos
 var etsa: EtsaBody
@@ -175,6 +177,10 @@ func _armar_nodos() -> void:
 	efectos.ev = ev
 	efectos.camara = camara
 	add_child(efectos)
+	acompanantes = Acompanantes.new()
+	acompanantes.name = "Acompanantes"
+	add_child(acompanantes)
+	acompanantes.preparar(self)
 	add_child(DibujoFunc.con(_dibujar_encima, 14))
 	_oscuridad()
 	_ultimo_seguro = etsa.position
@@ -370,8 +376,8 @@ func _iniciar_grupos() -> void:
 func _iniciar_jefe(orden: Array[Dictionary]) -> void:
 	var en: Vector2 = gen.get_meta("jefe", MapaTexto.centro(Vector2i(14, 9)))
 	_jefe = agregar_enemigo("jaguar", en, -1)
-	_jefe.hp = 1500.0
-	_jefe.max_hp = 1500.0
+	_jefe.hp = Personajes.num(Personajes.JEFE_CORTEZA, "vida", 1500.0)
+	_jefe.max_hp = _jefe.hp
 	var escoltas: int = maxi(0, n_enemigos - 1)
 	for j: int in escoltas:
 		var sp: Variant = lugar_libre_r(ARENA_JEFE, -1, 70.0)
@@ -774,7 +780,9 @@ func _derrumbe(a: Dictionary, dt: float) -> void:
 		efectos.rafaga(14, C_TIERRA, Vector2(fx * TS + 16, fy * TS + 16), 90.0)
 		var p: Vector2 = etsa.global_position
 		if p.x > fx * TS - 4 and p.x < fx * TS + 36 and p.y > fy * TS - 4 and p.y < fy * TS + 36:
-			etsa.recibir_dano(12.0, Vector2(fx * TS + 16, fy * TS + 16))
+			etsa.recibir_dano(
+				Personajes.obstaculo("derrumbe_dano"), Vector2(fx * TS + 16, fy * TS + 16)
+			)
 		_empujar_afuera(etsa)
 		for e: EnemigoBody in enemigos():
 			_empujar_afuera(e)
@@ -845,6 +853,7 @@ func paso(dt: float, f: InputFrame) -> void:
 	for w: Dictionary in listas:
 		(w["f"] as Callable).call()
 	_teclas(f)
+	acompanantes.paso(dt)
 	_reglas(dt)
 
 
@@ -960,7 +969,7 @@ func _reglas(dt: float) -> void:
 		if etsa.dash <= 0 and not borde:
 			_ultimo_seguro = p
 	if casilla_en(p) == 20 and etsa.dash <= 0 and etsa.inv <= 0:
-		if etsa.recibir_dano(6.0, p + Vector2(0, 4)):
+		if etsa.recibir_dano(Personajes.obstaculo("espinas_dano"), p + Vector2(0, 4)):
 			efectos.texto("¡Espinas!", Color("#ff8a6a"), p - Vector2(0, 40))
 	var c: Vector2i = _celda(p)
 	for a: Dictionary in ambs:
@@ -1038,7 +1047,8 @@ func _caer() -> void:
 	efectos.ruido(0.3, 800.0 if agua else 200.0, 1.0, 0.05)
 	etsa.inv = 0.0
 	etsa.soplando = false
-	etsa.recibir_dano(maxf(5.0, roundf(run.max_hp * 0.06)), p)
+	var pct: float = Personajes.obstaculo("agua_vida")
+	etsa.recibir_dano(maxf(Personajes.obstaculo("agua_minimo"), roundf(run.max_hp * pct)), p)
 	etsa.global_position = _ultimo_seguro
 	etsa.inv = maxf(etsa.inv, 1.0)
 	_caida_t = 0.0
@@ -1504,6 +1514,8 @@ func estado() -> Dictionary:
 					"alive": _vivos(a),
 					"pend": (a["pend"] as Array).size(),
 					"chunks": (a["chunks"] as PackedInt32Array).size(),
+					"r": (a["d"] as Dictionary)["r"],
+					"zone": (a["d"] as Dictionary).get("zone", -1),
 				}
 			)
 		)
