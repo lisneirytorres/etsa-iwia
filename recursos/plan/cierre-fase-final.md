@@ -45,13 +45,12 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 ## Pendientes (no probado o no terminado)
 
-1. **Navegador.** La página publicada (commit 230af2e, mismo `.pck` que `docs/`) se abrió en Chrome: carga el
-   título, «Jugar», las cinemáticas, el tutorial y el Nivel 1 nuevo (cartel AMAZONÍA BAJA, HUD de racha), y Tab y
-   Enter funcionan, y los eventos de teclado sintéticos llegan al juego (cierran los códices; mantener D mueve a
-   Etsa). **No se pudo jugar a velocidad normal:** la pestaña automatizada corre a 1,2 cuadros por segundo
-   (medido con requestAnimationFrame), así que el juego avanza a ~1/6 de su velocidad. El mismo `.pck` de release
-   en escritorio, con eventos de teclado del motor, mueve a Etsa 72 px en 1 s y dispara. Falta que una persona
-   juegue la página con el teclado.
+1. **Navegador.** Hecho en la página publicada (commit 28c67a2). La pestaña automatizada de Chrome frena
+   `requestAnimationFrame` a ~1 cuadro por segundo (también con la Page), así que se cambió por un temporizador
+   de 16 ms en la pestaña (~20 cuadros por segundo). Con eso, en el Nivel 1: Etsa camina con D, dispara con J
+   (8 → 5 dardos), golpea a una sombra y sube la racha a 3; y 40 s de teclas al azar (mover, atacar, dash,
+   cambiar de arma, recargar, Tantar, comer, Enter) no dejan ningún error en la consola. Falta que una persona lo
+   juegue a velocidad real.
 2. **Publicar.** Hecho con permiso de Luis: `git push` de `main` (GitHub Pages publica `docs/`).
 3. **Comparación lado a lado con la Page:** hecha en parte (capturas en `cierre/fase-final/lado-a-lado/`). El
    título, «Controles», «Leyenda e invención», los primeros códices y la entrada del Nivel 1 (mapa, río,
