@@ -39,9 +39,9 @@ var tactil: bool = false
 var flow: GameFlow
 var mapa: TileMapData
 var gen: MapaTexto
-var pintor: MapPainter
 var terreno: Terreno
-var fondo: Sprite2D
+## Minimapa: 1 px por casilla (lo dibuja el HUD).
+var mini_img: Image
 var objetos: Node2D
 var actores: Node2D
 var proyectiles: Node2D
@@ -113,8 +113,13 @@ func _ready() -> void:
 	lc = Stages.LCF[id]
 	reg = info.get("reg", 0)
 	mini = id == "mini"
-	gen = MapaTexto.generar(id, reg)
+	# El mapa sale de la escena del nivel (assets/niveles/), que se edita a mano.
+	var escena: MapaNivel = MapaNivel.cargar(id)
+	gen = escena.leer()
 	mapa = gen.mapa
+	terreno = escena.terreno()
+	escena.remove_child(terreno)
+	escena.free()
 	_armar_nodos()
 	_colocar_objetos()
 	_iniciar_grupos()
@@ -122,20 +127,12 @@ func _ready() -> void:
 
 
 func _armar_nodos() -> void:
-	pintor = MapPainter.new(mapa, id, reg)
-	fondo = Sprite2D.new()
-	fondo.name = "Fondo"
-	fondo.centered = false
-	fondo.texture = ImageTexture.create_from_image(pintor.map_img)
-	add_child(fondo)
-	terreno = Terreno.new()
-	terreno.name = "Terreno"
-	var atlas := ImageTexture.create_from_image(Terreno.pintar_atlas(id, reg))
-	terreno.tile_set = Terreno.crear_tile_set(atlas)
-	terreno.escribir(mapa)
+	mini_img = Image.create_empty(mapa.width, mapa.height, false, Image.FORMAT_RGBA8)
+	for i: int in mapa.tiles.size():
+		_minimapa(i)
+	# El Terreno de la escena es el suelo que se ve (PNG de assets/niveles/terreno/) y
+	# también pone las colisiones, el agua y el barro.
 	terreno.poner_borde()
-	# El fondo ya está pintado; el Terreno solo choca (no se ve).
-	terreno.visible = false
 	add_child(terreno)
 	objetos = Node2D.new()
 	objetos.name = "Objetos"
@@ -173,7 +170,7 @@ func _armar_nodos() -> void:
 	copas = Copas.new()
 	copas.name = "Copas"
 	add_child(copas)
-	copas.preparar(pintor, reg, mapa.width, etsa)
+	copas.preparar_desde(terreno, mapa, reg, etsa)
 	efectos = Efectos.new()
 	efectos.name = "Efectos"
 	efectos.ev = ev
@@ -637,13 +634,20 @@ func _lugar_cerca(a: float, b: float) -> Variant:
 	return null
 
 
-## Casillas que cambiaron: Terreno, fondo, minimapa y copas.
+## Casillas que cambiaron: Terreno, minimapa y copas.
 func repintar(ids: PackedInt32Array) -> void:
 	for i: int in ids:
-		terreno.poner(Vector2i(i % mapa.width, i / mapa.width), mapa.tiles[i])
-	pintor.repaint(ids)
-	(fondo.texture as ImageTexture).update(pintor.map_img)
+		var x: int = i % mapa.width
+		var y: int = i / mapa.width
+		terreno.poner(Vector2i(x, y), mapa.tiles[i], Terreno.fila_para(mapa, x, y))
+		_minimapa(i)
+	Gfx.refresh(mini_img)
 	copas.repintar(mapa, ids)
+
+
+func _minimapa(i: int) -> void:
+	var c := Color(MapPainter.mini_color(mapa.tiles[i], reg))
+	mini_img.set_pixel(i % mapa.width, i / mapa.width, c)
 
 
 # ---------------------------------------------------------------- emboscadas

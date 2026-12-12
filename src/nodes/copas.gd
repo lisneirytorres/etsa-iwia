@@ -11,11 +11,45 @@ var etsa: EtsaBody
 var tapada: bool = false
 
 
+## Niveles de la fase final: una copa por cada árbol (3 y 16) y palmera (6) pintados en el
+## Terreno. La copa del árbol es el PNG de assets/niveles/copas/ que dice la fila de su
+## casilla en la paleta (0, 1 o 2).
+func preparar_desde(terreno: Terreno, mapa: TileMapData, reg: int, cuerpo: EtsaBody) -> void:
+	var cans: Array[Dictionary] = []
+	for y: int in mapa.height:
+		for x: int in mapa.width:
+			var t: int = mapa.tile(x, y)
+			if t == 3 or t == 16 or t == 6:
+				var v: int = terreno.fila_en(Vector2i(x, y)) % HorneadoNivel.COPAS
+				# Mismo lugar que MapPainter._add_can: centro de la casilla, 2 px abajo del borde.
+				var pos := Vector2(x * TileMapData.TS + 8, y * TileMapData.TS + 2)
+				cans.append({"pos": pos, "v": v, "palm": t == 6, "id": y * mapa.width + x})
+	_crear(
+		cans,
+		reg,
+		mapa.width,
+		cuerpo,
+		func(v: int) -> Texture2D: return load(HorneadoNivel.ruta_copa(reg, v))
+	)
+
+
 ## Crea un hijo por cada MapPainter.cans.
 func preparar(pintor: MapPainter, reg: int, ancho: int, cuerpo: EtsaBody) -> void:
+	_crear(
+		pintor.cans,
+		reg,
+		ancho,
+		cuerpo,
+		func(v: int) -> Texture2D: return Gfx.texture_of(MapPainter.canopy(reg, v))
+	)
+
+
+func _crear(
+	cans: Array[Dictionary], reg: int, ancho: int, cuerpo: EtsaBody, textura: Callable
+) -> void:
 	etsa = cuerpo
 	z_index = 10
-	for c: Dictionary in pintor.cans:
+	for c: Dictionary in cans:
 		var pos: Vector2 = c["pos"]
 		var id: int = c["id"]
 		var nodo: Node2D
@@ -26,7 +60,7 @@ func preparar(pintor: MapPainter, reg: int, ancho: int, cuerpo: EtsaBody) -> voi
 			nodo = palmera
 		else:
 			var copa := Sprite2D.new()
-			copa.texture = Gfx.texture_of(MapPainter.canopy(reg, c["v"] as int))
+			copa.texture = textura.call(c["v"] as int)
 			copa.centered = false
 			# Mueve el dibujo 18 px a la izquierda y 26 px arriba: la copa queda sobre el tronco.
 			copa.offset = Vector2(-18, -26)

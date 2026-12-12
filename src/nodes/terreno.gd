@@ -41,6 +41,8 @@ const NOMBRES: Array[String] = [
 	"tronco bajo",
 ]
 const TIPOS: int = 22
+## Filas (variantes de dibujo) de las paletas de los niveles de la fase final.
+const FILAS: int = 6
 ## Tronco bajo (21): choca en su propia capa (TRONCOS) para que el dash lo cruce.
 const TIPO_TRONCO: int = 21
 ## Casillas donde caen los enemigos que caminan: río (8) y vacío (9).
@@ -81,6 +83,13 @@ func volver_al_mapa_original() -> void:
 
 func _generar(semilla: int) -> void:
 	var nivel: Node = owner if owner != null else get_parent()
+	if nivel is MapaNivel:
+		# Niveles de la fase final: el mapa es el de texto de data/etapas.json, sin azar.
+		if semilla >= 0:
+			push_warning("Este nivel no tiene mapas al azar: usa «Volver al mapa original».")
+			return
+		(nivel as MapaNivel).volver_al_mapa_original()
+		return
 	var texto: String = HorneadoMapa.generar(nivel, semilla)
 	semilla_usada = semilla
 	print("%s (semilla %d). Guarda la escena para quedártelo." % [texto, semilla])
@@ -114,8 +123,31 @@ func tipo_en(celda: Vector2i) -> int:
 	return get_cell_atlas_coords(celda).x
 
 
-func poner(celda: Vector2i, tipo: int) -> void:
-	set_cell(celda, 0, celda_de(tipo))
+## fila: variante del dibujo en la paleta (la fila del atlas). El tipo es la columna.
+func poner(celda: Vector2i, tipo: int, fila: int = 0) -> void:
+	set_cell(celda, 0, Vector2i(tipo, fila))
+
+
+## Variante pintada en una celda (la fila del atlas; 0 si no está pintada).
+func fila_en(celda: Vector2i) -> int:
+	if get_cell_source_id(celda) < 0:
+		return 0
+	return get_cell_atlas_coords(celda).y
+
+
+## Variante para una casilla de un nivel de la fase final (paletas de FILAS filas):
+## árbol = su copa (0 a 2); tronco bajo = 0 a 2 de lado, 3 a 5 de pie (si tiene otro
+## tronco arriba o abajo); lo demás, una fila fija según la casilla.
+static func fila_para(mapa: TileMapData, x: int, y: int, copa: int = 0) -> int:
+	var t: int = mapa.tile(x, y)
+	# Mezcla de la casilla (números primos grandes) para repartir las variantes sin azar.
+	var h: int = absi((x * 73856093) ^ (y * 19349663))
+	if t == 3 or t == 16:
+		return copa
+	if t == TIPO_TRONCO:
+		var de_pie: bool = mapa.tile(x, y - 1) == t or mapa.tile(x, y + 1) == t
+		return (3 if de_pie else 0) + h % 3
+	return h % FILAS
 
 
 ## Las casillas pintadas, como el mapa del juego.
@@ -182,7 +214,7 @@ static func pintar_atlas(etapa_id: String, reg: int) -> Image:
 ## TileSet de la paleta: colisión en las casillas sólidas (capa física 0, PAREDES), en el
 ## río y el vacío solo para enemigos (capa física 1, CAIDA), en los troncos bajos (capa
 ## física 2, TRONCOS) y el dato "velocidad".
-static func crear_tile_set(textura: Texture2D) -> TileSet:
+static func crear_tile_set(textura: Texture2D, filas: int = 1) -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TS, TS)
 	ts.add_physics_layer()
@@ -213,8 +245,9 @@ static func crear_tile_set(textura: Texture2D) -> TileSet:
 			Vector2(-mitad, mitad)
 		]
 	)
-	for t: int in TIPOS:
-		var celda: Vector2i = celda_de(t)
+	for i: int in TIPOS * filas:
+		var t: int = i % TIPOS
+		var celda := Vector2i(t, i / TIPOS)
 		atlas.create_tile(celda)
 		var datos: TileData = atlas.get_tile_data(celda, 0)
 		var velocidad: float = 1.0

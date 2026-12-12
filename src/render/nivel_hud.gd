@@ -161,7 +161,7 @@ static func _minimapa(g: Gfx, n: Nivel) -> void:
 	var p: Vector2 = n.etsa.global_position
 	var sx0: int = clampi(floori(p.x / TS) - mw / 2, 0, m.width - mw)
 	var sy0: int = clampi(floori(p.y / TS) - mh / 2, 0, m.height - mh)
-	g.image_region(n.pintor.mini_img, Rect2(sx0, sy0, mw, mh), Rect2(mx0 + 2, my0 + 2, mw, mh))
+	g.image_region(n.mini_img, Rect2(sx0, sy0, mw, mh), Rect2(mx0 + 2, my0 + 2, mw, mh))
 	var ctx: Dictionary = {"sx0": sx0, "sy0": sy0, "mw": mw, "mh": mh, "x": mx0, "y": my0}
 	for e: EnemigoBody in n.enemigos():
 		_punto(g, ctx, e.global_position, Color("#ff3a2a"), 1)

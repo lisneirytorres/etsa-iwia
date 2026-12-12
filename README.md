@@ -73,8 +73,10 @@ El juego completo, del título a los créditos, fiel al prototipo `edits51`:
 Después de cada nivel hay un campamento con las aves rescatadas y las mejoras. También hay códice, pausa,
 sonido, pantalla completa, experiencia y subidas de nivel, racha de críticos y controles táctiles.
 
-Los niveles se arman con los **datos editables** de `data/*.json` (mapas de texto, grupos, emboscadas y la
-cantidad de enemigos de cada nivel): se pueden cambiar sin tocar el código.
+Cada nivel es una **escena editable** de Godot en `assets/niveles/` (`nivel_1.tscn` a `nivel_6.tscn` y
+`nivel_4_mini_jefe.tscn`): el suelo se pinta con la pestaña TileMap y el inicio, la salida, las plumas y los
+personajes se arrastran. Los grupos de enemigos, las emboscadas y la cantidad de enemigos de cada nivel
+siguen en los **datos editables** de `data/*.json`. Todo se puede cambiar sin tocar el código.
 
 ---
 
@@ -250,6 +252,7 @@ silenciar.
 | `assets/vista_previa_sprites.tscn` | Escena para ver a los personajes animados. El juego no la usa. |
 | `src/nodes/` | Versión con nodos de Godot: el nivel genérico de la fase final (`nivel.gd`, `mapa_texto.gd`), Etsa, enemigos y objetos, la pelea lateral con Iwia (`lateral/`) y la 4.1 antigua de prueba (`nivel_prueba.tscn`). |
 | `assets/nivel/` | Escenas de los objetos del nivel con nodos: tronco, pluma, salida, cofre o palanca (`npc.tscn`) y chontaduro. Los obstáculos: árbol, árbol sin choque, roca, palmera y espinas (`obstaculo.gd`). También `ojo.tscn`, `emboscada.tscn`, `tronco.tscn` y `zona_nombre.tscn`; el lugar de un enemigo al empezar es `assets/personajes/enemigo/inicio_enemigo.tscn`. También la paleta del Terreno (`terreno.tres` y `terreno_atlas.png`, una casilla por tipo) y las copas (`copa_0.png` a `copa_2.png`), que se rehacen con `src/nodes/herramientas/hornear_terreno.gd -- atlas`. |
+| `assets/niveles/` | Una escena por nivel de la fase final (raíz `MapaNivel`). `Terreno` es el suelo que se ve: la columna de la paleta es el tipo de casilla (Inspector del nodo y `Terreno.NOMBRES`) y la fila es solo el dibujo; en los árboles la fila 0, 1 o 2 elige la copa. `Marcas` tiene un `MarcaNivel` por punto (inicio, salida, pluma con su número, cofre, garza, altar, jaula y jefe). Las paletas están en `terreno/` (`terreno_baja.png` y `terreno_alta.png`, 22 tipos × 6 variantes, con su TileSet) y las copas en `copas/`; se redibujan con cualquier editor de imágenes. El botón «Volver al mapa original» del nodo raíz rehace la escena desde el mapa de texto de `data/etapas.json`, y `tools/hornear_niveles.gd` rehace todo (pisa lo cambiado a mano). |
 | `assets/escenario/` | Elementos del escenario de las cinemáticas (cielo, astros, árbol, arbusto, casa, fuego, suelo, interior, guarida y haz), cada uno con su escena, su `SpriteFrames` y sus PNG. El juego los dibuja con `src/render/scenery_art.gd`. |
 | `debug/` | Ganchos de prueba: `window.__etsa` en la web y la API de `debug_hooks.gd`. Solo van en los builds de depuración. |
 | `test/unit/` | Pruebas unitarias y de integración con GdUnit4. |
@@ -365,7 +368,7 @@ entrega su resultado a la siguiente.
 | [`14-matriz-de-trazabilidad.md`](recursos/specs-etsa/fase-1/14-matriz-de-trazabilidad.md) | Los 262 requisitos y 63 propiedades, con su forma de verificación. |
 | [`15-definicion-de-terminado.md`](recursos/specs-etsa/fase-1/15-definicion-de-terminado.md) | Condiciones de cierre (DOD) y certificación. |
 | [`recursos/plan/plan-fase-1.md`](recursos/plan/plan-fase-1.md) | Plan de trabajo por fases e iteraciones. |
-| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-15). |
+| [`recursos/plan/desvios.md`](recursos/plan/desvios.md) | Diferencias con el prototipo (D-01 a D-23). |
 | [`recursos/plan/cierre/cierre-fase-d.md`](recursos/plan/cierre/cierre-fase-d.md) | Estado de cada condición de cierre y qué falta. |
 | [`recursos/plan/cierre/matriz-14-resultados.md`](recursos/plan/cierre/matriz-14-resultados.md) | Resultado de cada requisito. Se regenera con `py -3.12 -I tools/matriz_resultados.py .` después de las pruebas. |
 | [`recursos/Bases_para_el_PyWeekend_19na.pdf`](recursos/Bases_para_el_PyWeekend_19na.pdf) | Bases del concurso. |
