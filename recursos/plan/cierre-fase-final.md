@@ -53,7 +53,12 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
    en escritorio, con eventos de teclado del motor, mueve a Etsa 72 px en 1 s y dispara. Falta que una persona
    juegue la página con el teclado.
 2. **Publicar.** Hecho con permiso de Luis: `git push` de `main` (GitHub Pages publica `docs/`).
-3. **Comparación lado a lado con la Page** (título, cada mapa, HUD, mini jefe, Iwia, créditos): no se hizo.
+3. **Comparación lado a lado con la Page:** hecha en parte (capturas en `cierre/fase-final/lado-a-lado/`). El
+   título, «Controles», «Leyenda e invención», los primeros códices y la entrada del Nivel 1 (mapa, río,
+   palmera, cartel, aviso, HUD, minimapa y racha) coinciden. La captura del port del Nivel 1 usa el progreso
+   simulado (Nv 2, 104 de vida); la Page empieza en Nv 1 con 100. **Falta** el resto de mapas, el mini jefe,
+   Iwia y los créditos: la pestaña automatizada de Chrome corre a ~1 cuadro por segundo también con la Page
+   (así que no es un problema del build) y la Page de release no tiene «Elegir sección» para saltar etapas.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
    dificultad y el balance de cada nivel no se probaron jugando.
 5. **Táctil.** Los botones ya siguen `touchUI` de edits51 (Revivir, Hablar, Abrir, Cosechar, Comer; Tantar en K) y
