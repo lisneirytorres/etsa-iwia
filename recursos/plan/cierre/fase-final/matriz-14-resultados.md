@@ -1,7 +1,7 @@
 # Matriz 14 con resultados (fase final)
 
 Generada por `tools/matriz_resultados.py` a partir de la matriz 14, de las citas de
-requisitos en los comentarios de `test/` y del último reporte de GdUnit4 (`reports/report_260`).
+requisitos en los comentarios de `test/` y del último reporte de GdUnit4 (`reports/report_269`).
 Un caso no probado cuenta como no pasa (DOD-01). Las pruebas manuales quedan pendientes:
 las hace una persona que no hizo el desarrollo (DOD-05), también en un celular real (DOD-09).
 
@@ -9,11 +9,11 @@ las hace una persona que no hizo el desarrollo (DOD-05), también en un celular 
 
 | Resultado | Requisitos |
 |---|---|
-| Pasa (automática) | 263 |
-| Automática: pasa · Manual: pendiente | 49 |
+| Pasa (automática) | 274 |
+| Automática: pasa · Manual: pendiente | 54 |
 | Manual: pendiente | 64 |
-| Pendiente de decisión | 9 |
-| No probado | 7 |
+| Pendiente de decisión | 0 |
+| No probado | 0 |
 | No pasa | 0 |
 | **Total** | **392** |
 
@@ -25,23 +25,23 @@ Propiedades citadas por alguna prueba: 60 de 87.
 |---|---|---|---|---|---|
 | 01-alcance-y-vision.md | 10 | 7 | 7 | 0 | 0 |
 | 02-presentacion-tecnica.md | 49 | 37 | 22 | 0 | 0 |
-| 03-controles.md | 29 | 21 | 8 | 2 | 0 |
+| 03-controles.md | 29 | 23 | 8 | 0 | 0 |
 | 04-jugador.md | 21 | 18 | 5 | 0 | 0 |
 | 05-combate-y-armas.md | 25 | 21 | 6 | 0 | 0 |
 | 06-objetos-y-recursos.md | 16 | 13 | 4 | 0 | 0 |
-| 07-aves-y-yapankam.md | 30 | 26 | 5 | 0 | 1 |
+| 07-aves-y-yapankam.md | 30 | 27 | 5 | 0 | 0 |
 | 08-enemigos.md | 17 | 13 | 6 | 0 | 0 |
-| 09-ui-hud-y-textos.md | 29 | 20 | 14 | 2 | 0 |
-| 10-flujo-menus-y-cinematicas.md | 30 | 21 | 14 | 3 | 0 |
-| 11-tutorial.md | 17 | 14 | 3 | 2 | 0 |
+| 09-ui-hud-y-textos.md | 29 | 22 | 14 | 0 | 0 |
+| 10-flujo-menus-y-cinematicas.md | 30 | 24 | 15 | 0 | 0 |
+| 11-tutorial.md | 17 | 16 | 3 | 0 | 0 |
 | 12-nivel-4-1-rio-crecido.md | 6 | 5 | 1 | 0 | 0 |
-| 12a-reglas-comunes-de-niveles.md | 19 | 14 | 3 | 0 | 2 |
+| 12a-reglas-comunes-de-niveles.md | 19 | 16 | 4 | 0 | 0 |
 | 12b-nivel-2.md | 6 | 5 | 1 | 0 | 0 |
 | 12c-nivel-3.md | 4 | 4 | 0 | 0 | 0 |
-| 12d-mini-jefe-emboscado-de-corteza.md | 19 | 16 | 5 | 0 | 1 |
+| 12d-mini-jefe-emboscado-de-corteza.md | 19 | 17 | 6 | 0 | 0 |
 | 12e-nivel-5.md | 7 | 6 | 1 | 0 | 0 |
-| 12f-nivel-6-meganivel.md | 7 | 6 | 0 | 0 | 1 |
-| 12g-pelea-con-iwia.md | 35 | 30 | 5 | 0 | 2 |
+| 12f-nivel-6-meganivel.md | 7 | 7 | 0 | 0 | 0 |
+| 12g-pelea-con-iwia.md | 35 | 32 | 7 | 0 | 0 |
 | 13-campamento-y-progresion.md | 16 | 15 | 3 | 0 | 0 |
 
 ## Por requisito
@@ -109,8 +109,8 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-TEC-049 | Archivo de datos faltante o valor inválido | Ambas | Automática: pasa · Manual: pendiente | `test_datos.gd` |
 | REQ-CTL-001 | Moverse con WASD o flechas | Automática | Pasa (automática) | `test_input_movement.gd` |
 | REQ-CTL-002 | Apuntar con el mouse | Ambas | Automática: pasa · Manual: pendiente | `test_input_movement.gd` |
-| REQ-CTL-003 | Vuelta de la puntería a la dirección de Etsa | Automática | Pendiente de decisión | — |
-| REQ-CTL-004 | Puntería automática | Automática | Pendiente de decisión | `test_dod_gaps.gd` |
+| REQ-CTL-003 | Vuelta de la puntería a la dirección de Etsa | Automática | Pasa (automática) | `test_decisiones_cerradas.gd` |
+| REQ-CTL-004 | Puntería automática | Automática | Pasa (automática) | `test_decisiones_cerradas.gd`, `test_dod_gaps.gd` |
 | REQ-CTL-005 | Atacar | Automática | Pasa (automática) | `test_input_actions.gd` |
 | REQ-CTL-006 | Cambiar de arma | Automática | Pasa (automática) | `test_input_actions.gd` |
 | REQ-CTL-007 | Levantar el Tantar | Automática | Pasa (automática) | `test_input_actions.gd` |
@@ -220,7 +220,7 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-AVE-020 | Códices de la paloma y las aves al entrar a un nivel | Automática | Pasa (automática) | `test_birds.gd` |
 | REQ-AVE-021 | El ermitaño da el dash al revivir | Automática | Pasa (automática) | `test_dones_aves.gd` |
 | REQ-AVE-022 | El carpintero da velocidad de ataque al revivir | Automática | Pasa (automática) | `test_dones_aves.gd` |
-| REQ-AVE-023 | Entrega de dones al terminar la etapa | Automática | No probado | — |
+| REQ-AVE-023 | Entrega de dones al terminar la etapa | Automática | Pasa (automática) | `test_huecos_matriz.gd` |
 | REQ-AVE-024 | Don del guacamayo: escudo de plumas | Automática | Pasa (automática) | `test_dones_aves.gd` |
 | REQ-AVE-025 | Don del mirlo: defensa | Automática | Pasa (automática) | `test_dones_aves.gd` |
 | REQ-AVE-026 | Dones del vencejo y del hoacín: velocidad | Automática | Pasa (automática) | `test_dones_aves.gd` |
@@ -260,14 +260,14 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-UI-013 | Textos flotantes | Manual | Manual: pendiente | — |
 | REQ-UI-014 | Retratos | Manual | Manual: pendiente | `test_dialogo.gd` |
 | REQ-UI-015 | Capa de códice | Ambas | Automática: pasa · Manual: pendiente | `test_dod_gaps.gd` |
-| REQ-UI-016 | Pie del códice sin texto inventado | Automática | Pendiente de decisión | — |
+| REQ-UI-016 | Pie del códice sin texto inventado | Automática | Pasa (automática) | `test_decisiones_cerradas.gd` |
 | REQ-UI-017 | Cola de códices | Automática | Pasa (automática) | `test_dod_gaps.gd` |
 | REQ-UI-018 | Orden de capas en cada cuadro | Automática | Pasa (automática) | `test_overlays.gd` |
 | REQ-UI-019 | Pantalla de pausa | Ambas | Automática: pasa · Manual: pendiente | `test_overlays.gd` |
 | REQ-UI-020 | Navegar la pausa | Automática | Pasa (automática) | `test_overlays.gd` |
 | REQ-UI-021 | Acciones de la pausa | Automática | Pasa (automática) | `test_overlays.gd` |
 | REQ-UI-022 | Pantalla de derrota | Ambas | Automática: pasa · Manual: pendiente | `test_overlays.gd` |
-| REQ-UI-023 | Pie del códice con texto inventado | Automática | Pendiente de decisión | — |
+| REQ-UI-023 | Pie del códice con texto inventado | Automática | Pasa (automática) | `test_decisiones_cerradas.gd` |
 | REQ-UI-024 | Indicador de racha | Ambas | Automática: pasa · Manual: pendiente | `test_movimiento_fase_final.gd` |
 | REQ-UI-025 | Caja de diálogo del juego | Manual | Manual: pendiente | `test_dialogo.gd` |
 | REQ-UI-026 | Leer un diálogo del juego | Automática | Pasa (automática) | `test_dialogo.gd` |
@@ -276,13 +276,13 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-UI-029 | Ayuda del primer diálogo | Automática | Pasa (automática) | `test_dialogo.gd` |
 | REQ-FLU-001 | Pantalla de título | Ambas | Automática: pasa · Manual: pendiente | `test_flow.gd` |
 | REQ-FLU-002 | Navegar el título | Automática | Pasa (automática) | `test_flow.gd` |
-| REQ-FLU-003 | Elegir sección (solo depuración) | Automática | Pendiente de decisión | `test_flow.gd` |
+| REQ-FLU-003 | Elegir sección (solo depuración) | Automática | Pasa (automática) | `test_decisiones_cerradas.gd`, `test_flow.gd` |
 | REQ-FLU-004 | Progreso simulado | Automática | Pasa (automática) | `test_flow.gd` |
 | REQ-FLU-005 | Página de controles | Ambas | Automática: pasa · Manual: pendiente | `test_flow.gd` |
 | REQ-FLU-006 | Página Leyenda e invención | Automática | Pasa (automática) | `test_flow.gd` |
 | REQ-FLU-007 | Volver de las páginas de información | Automática | Pasa (automática) | `test_flow.gd` |
 | REQ-FLU-008 | Punto de guardado por etapa | Automática | Pasa (automática) | `test_flow.gd` |
-| REQ-FLU-009 | Inicio limpio de etapa | Automática | Pendiente de decisión | `test_flow.gd` |
+| REQ-FLU-009 | Inicio limpio de etapa | Automática | Pasa (automática) | `test_decisiones_cerradas.gd`, `test_flow.gd` |
 | REQ-FLU-010 | Líneas de las cinemáticas | Ambas | Automática: pasa · Manual: pendiente | `test_cinematic.gd`, `test_data_values.gd` |
 | REQ-FLU-011 | Avanzar en las cinemáticas | Automática | Pasa (automática) | `test_cinematic.gd` |
 | REQ-FLU-012 | Retroceder en las cinemáticas | Automática | Pasa (automática) | `test_cinematic.gd` |
@@ -298,7 +298,7 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-FLU-022 | Confirmar durante el vuelo del amuleto | Automática | Pasa (automática) | `test_cinematic.gd` |
 | REQ-FLU-023 | Retroceder alrededor del amuleto | Automática | Pasa (automática) | `test_cinematic.gd` |
 | REQ-FLU-024 | Collar de la paloma | Ambas | Automática: pasa · Manual: pendiente | `test_cinematic.gd` |
-| REQ-FLU-025 | Título del build de release | Ambas | Pendiente de decisión | `test_flow.gd` |
+| REQ-FLU-025 | Título del build de release | Ambas | Automática: pasa · Manual: pendiente | `test_decisiones_cerradas.gd`, `test_flow.gd` |
 | REQ-FLU-026 | Escenario de Reflexión, Encuentro y Final | Manual | Manual: pendiente | — |
 | REQ-FLU-027 | Del Final a los créditos | Automática | Pasa (automática) | `test_fase_final_e2e.gd` |
 | REQ-FLU-028 | Pantalla de créditos | Ambas | Automática: pasa · Manual: pendiente | `test_movimiento_fase_final.gd` |
@@ -319,8 +319,8 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-TUT-013 | Saltar el tutorial | Automática | Pasa (automática) | `test_tutorial.gd` |
 | REQ-TUT-014 | Fin del tutorial | Automática | Pasa (automática) | `test_tutorial.gd` |
 | REQ-TUT-015 | Sin chontaduros de enemigos en el tutorial | Automática | Pasa (automática) | `test_tutorial.gd` |
-| REQ-TUT-016 | Paso 6: comer el chontaduro | Automática | Pendiente de decisión | `test_tutorial.gd` |
-| REQ-TUT-017 | Paso 6: tiempo máximo sin comer | Automática | Pendiente de decisión | `test_tutorial.gd` |
+| REQ-TUT-016 | Paso 6: comer el chontaduro | Automática | Pasa (automática) | `test_decisiones_cerradas.gd`, `test_tutorial.gd` |
+| REQ-TUT-017 | Paso 6: tiempo máximo sin comer | Automática | Pasa (automática) | `test_decisiones_cerradas.gd`, `test_tutorial.gd` |
 | REQ-RIO-016 | Entrada al Nivel 1 | Automática | Pasa (automática) | `test_river.gd` |
 | REQ-RIO-019 | Agua en movimiento | Manual | Manual: pendiente | — |
 | REQ-RIO-020 | Mapa del Nivel 1 | Automática | Pasa (automática) | `test_mapa_texto.gd`, `test_niveles_detalle.gd` |
@@ -330,7 +330,7 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-NIV-001 | Mapas de texto | Automática | Pasa (automática) | `test_mapa_texto.gd`, `test_nivel.gd` |
 | REQ-NIV-002 | Total de enemigos por nivel | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-NIV-003 | Grupos que ya esperan | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
-| REQ-NIV-004 | Registro del reparto | Automática | No probado | — |
+| REQ-NIV-004 | Registro del reparto | Automática | Pasa (automática) | `test_huecos_matriz.gd` |
 | REQ-NIV-005 | Emboscada: cierre | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-NIV-006 | Emboscada: aparición de una oleada | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-NIV-007 | Emboscada: siguiente oleada | Automática | Pasa (automática) | `test_nivel.gd` |
@@ -343,9 +343,9 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-NIV-014 | Entrada a un nivel | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-NIV-015 | Oscuridad por nivel | Manual | Manual: pendiente | — |
 | REQ-NIV-016 | Dibujo de las casillas | Manual | Manual: pendiente | — |
-| REQ-NIV-017 | Dibujo de la salida | Ambas | No probado | — |
+| REQ-NIV-017 | Dibujo de la salida | Ambas | Automática: pasa · Manual: pendiente | `test_huecos_matriz.gd` |
 | REQ-NIV-018 | Consejo del dash | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
-| REQ-NIV-019 | Hojas que caen en la Amazonía Baja | Manual | Manual: pendiente | — |
+| REQ-NIV-019 | Hojas que caen en la Amazonía Baja | Manual | Manual: pendiente | `test_ambiente_niveles.gd` |
 | REQ-DSH-001 | Mapa del Nivel 2 | Automática | Pasa (automática) | `test_mapa_texto.gd` |
 | REQ-DSH-002 | Enemigos que ya esperan en el Nivel 2 | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-DSH-003 | Emboscada de abajo | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
@@ -369,7 +369,7 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-MJF-011 | Camuflaje | Ambas | Automática: pasa · Manual: pendiente | `test_mini_jefe.gd` |
 | REQ-MJF-012 | Recuperación | Automática | Pasa (automática) | `test_mini_jefe.gd` |
 | REQ-MJF-013 | Dibujo del Emboscado de corteza | Manual | Manual: pendiente | — |
-| REQ-MJF-014 | Barra del mini jefe | Ambas | No probado | — |
+| REQ-MJF-014 | Barra del mini jefe | Ambas | Automática: pasa · Manual: pendiente | `test_huecos_matriz.gd` |
 | REQ-MJF-015 | Victoria sobre el mini jefe | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-MJF-016 | Sin aviso de jaula cerrada | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-MJF-017 | Abrir la jaula | Automática | Pasa (automática) | `test_nivel.gd` |
@@ -381,13 +381,13 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-DER-004 | Derrumbe 2 | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-DER-005 | Entrada al Nivel 5 | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-DER-006 | Salida del Nivel 5 | Automática | Pasa (automática) | `test_nivel.gd` |
-| REQ-DER-007 | Ambiente de la Amazonía Alta | Manual | Manual: pendiente | — |
+| REQ-DER-007 | Ambiente de la Amazonía Alta | Manual | Manual: pendiente | `test_ambiente_niveles.gd` |
 | REQ-MEG-001 | Mapa del Nivel 6 | Automática | Pasa (automática) | `test_mapa_texto.gd` |
 | REQ-MEG-002 | Subregiones ya pobladas | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-MEG-003 | Despejar una subregión | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-MEG-004 | Última subregión | Automática | Pasa (automática) | `test_nivel.gd` |
 | REQ-MEG-005 | Cartel superior del meganivel | Automática | Pasa (automática) | `test_nivel.gd` |
-| REQ-MEG-006 | Disparo de espineros entre subregiones | Automática | No probado | — |
+| REQ-MEG-006 | Disparo de espineros entre subregiones | Automática | Pasa (automática) | `test_huecos_matriz.gd` |
 | REQ-MEG-007 | Entrada al Nivel 6 | Automática | Pasa (automática) | `test_niveles_detalle.gd` |
 | REQ-IWI-001 | Inicio de la pelea | Automática | Pasa (automática) | `test_lateral_extra.gd` |
 | REQ-IWI-002 | Escenario lateral | Manual | Manual: pendiente | — |
@@ -417,10 +417,10 @@ Propiedades citadas por alguna prueba: 60 de 87.
 | REQ-IWI-026 | Daño a Etsa en la vista lateral | Automática | Pasa (automática) | `test_lateral_combate.gd` |
 | REQ-IWI-027 | Aves aliadas en la pelea | Automática | Pasa (automática) | `test_lateral_combate.gd` |
 | REQ-IWI-028 | Yápankam en la pelea | Automática | Pasa (automática) | `test_lateral_combate.gd` |
-| REQ-IWI-029 | Iwia aturdido | Ambas | No probado | — |
+| REQ-IWI-029 | Iwia aturdido | Ambas | Automática: pasa · Manual: pendiente | `test_huecos_matriz.gd` |
 | REQ-IWI-030 | Derrota de Iwia | Automática | Pasa (automática) | `test_lateral_iwia.gd` |
 | REQ-IWI-031 | Dibujo de Iwia en la pelea | Manual | Manual: pendiente | — |
-| REQ-IWI-032 | Barra de Iwia | Ambas | No probado | — |
+| REQ-IWI-032 | Barra de Iwia | Ambas | Automática: pasa · Manual: pendiente | `test_huecos_matriz.gd` |
 | REQ-IWI-033 | HUD de la pelea | Ambas | Automática: pasa · Manual: pendiente | `test_lateral_extra.gd` |
 | REQ-IWI-034 | Avisos en la vista lateral | Automática | Pasa (automática) | `test_lateral_extra.gd` |
 | REQ-IWI-035 | Dibujo de Etsa y del Tantar en la pelea | Manual | Manual: pendiente | — |

@@ -445,38 +445,6 @@ Dado que estoy en el Nivel 1 con teclado y mouse
 |---|---|---|---|
 | | | | |
 
-## REQ-CTL-003 · Vuelta de la puntería a la dirección de Etsa
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que moví el mouse una vez, ya no lo toco y no hay enemigos cerca
-  Cuando pasan 2 s sin mover el mouse con Etsa quieta mirando a la derecha y sin enemigos cerca
-  Entonces el siguiente disparo sale hacia la derecha
-  Dado que pasaron 2 s sin mover el mouse y hay una sombra viva a 100 px a la izquierda
-  Cuando disparo
-  Entonces el dardo sale hacia la sombra
-  Y al volver a mover el mouse, los disparos vuelven a ir hacia el cursor
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
-## REQ-CTL-004 · Puntería automática
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que juego en táctil y hay una sombra a 100 px a la izquierda
-  Cuando toco Atacar
-  Entonces el dardo sale hacia la sombra
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
 ## REQ-CTL-017 · Activar el modo táctil
 
 Estado en la matriz: Manual: pendiente
@@ -1104,21 +1072,6 @@ Dado que cambio al Nanki por primera vez fuera del tutorial
 |---|---|---|---|
 | | | | |
 
-## REQ-UI-016 · Pie del códice sin texto inventado
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que estoy en el Nivel 5
-  Cuando se abre el códice "Tzantza"
-  Entonces el pie dice "Basado en relatos de la tradición shuar."
-  Y no dice "Fuente: material del equipo. Verifícalo con fuentes shuar."
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
 ## REQ-UI-019 · Pantalla de pausa
 
 Estado en la matriz: Automática: pasa · Manual: pendiente
@@ -1141,23 +1094,6 @@ Estado en la matriz: Automática: pasa · Manual: pendiente
 Dado que mi vida llega a 0
   Cuando aparece la derrota
   Entonces leo "ETSA CAYÓ" y las dos instrucciones
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
-## REQ-UI-023 · Pie del códice con texto inventado
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que estoy en el mini jefe
-  Cuando se abre el códice "Emboscado de corteza (invento del juego)"
-  Entonces el pie dice "Creado para el juego."
-  Dado que estoy en el Nivel 1 y se abre el códice de las aves
-  Cuando miro el pie
-  Entonces dice "Creado para el juego." y no dice "Basado en relatos de la tradición shuar."
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -1206,22 +1142,6 @@ Dado que abro un build de depuración
 |---|---|---|---|
 | | | | |
 
-## REQ-FLU-003 · Elegir sección (solo depuración)
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que estoy en el título de un build de depuración
-  Cuando elijo "Elegir sección (para el equipo)"
-  Entonces veo 13 etapas, de "Pesadilla (cinemática)" a "Final y créditos"
-  Cuando elijo "Pelea con Iwia" con Enter
-  Entonces empieza la pelea con Iwia con el progreso simulado de REQ-FLU-004
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
 ## REQ-FLU-005 · Página de controles
 
 Estado en la matriz: Automática: pasa · Manual: pendiente
@@ -1230,26 +1150,6 @@ Estado en la matriz: Automática: pasa · Manual: pendiente
 Dado que estoy en el título con teclado
   Cuando elijo "Controles"
   Entonces veo la fila "C recargar dardos" sin ninguna marca "(solo en el nivel 1)"
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
-## REQ-FLU-009 · Inicio limpio de etapa
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que quedó una subida de nivel pendiente al completar el Nivel 1
-  Cuando empieza la etapa siguiente
-  Entonces la subida de nivel no se pierde: al entrar al campamento el juego me ofrece su elección de mejora y puedo elegirla antes de salir del campamento
-  Dado que quedó una subida de nivel pendiente y la etapa siguiente no tiene campamento
-  Cuando empieza esa etapa jugable
-  Entonces el juego me ofrece la elección de mejora al inicio, antes de que empiece el combate
-  Dado que hay un aviso en cola al terminar una etapa
-  Cuando empieza la etapa siguiente
-  Entonces ese aviso no aparece
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -1404,7 +1304,7 @@ Dado que estoy en la toma 0 de La verdad
 
 ## REQ-FLU-025 · Título del build de release
 
-Estado en la matriz: Pendiente de decisión
+Estado en la matriz: Automática: pasa · Manual: pendiente
 
 ```gherkin
 Dado el build de release
@@ -1488,39 +1388,6 @@ Dado que camino a la derecha en el paso 1
 |---|---|---|---|
 | | | | |
 
-## REQ-TUT-016 · Paso 6: comer el chontaduro
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que estoy en el paso 6 con 70/100 y un chontaduro en el suelo
-  Cuando solo lo recojo y no como
-  Entonces el paso 6 sigue activo y mi vida sigue en 70/100
-  Y el panel del paso dice "Recoge el chontaduro y presiona Z para comerlo" (táctil: "Recoge el chontaduro y toca Comer")
-  Cuando, pasados los 6 s mínimos del paso, como un chontaduro con Z
-  Entonces recupero 30 de vida y quedo en 100/100, aparece "¡Bien hecho!" y 1,8 s después empieza el paso 7
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
-## REQ-TUT-017 · Paso 6: tiempo máximo sin comer
-
-Estado en la matriz: Pendiente de decisión
-
-```gherkin
-Dado que estoy en el paso 6 con 70/100 y no como
-  Cuando pasan 13 s
-  Entonces el paso 6 se completa
-  Cuando termino el paso 7 y La verdad y entro al Nivel 1
-  Entonces mi vida es 100/100
-```
-
-| Escritorio | Web | Celular táctil | Notas |
-|---|---|---|---|
-| | | | |
-
 ## REQ-RIO-019 · Agua en movimiento
 
 Estado en la matriz: Manual: pendiente
@@ -1557,6 +1424,24 @@ Estado en la matriz: Manual: pendiente
 Dado el Nivel 5
   Cuando comparo el suelo, las espinas del suelo y la tierra de un derrumbe con la Page
   Entonces los colores y dibujos coinciden y se distinguen a simple vista
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-NIV-017 · Dibujo de la salida
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que la salida del Nivel 1 está abierta
+  Cuando llego a ella
+  Entonces suenan dos notas y aparece el campamento
+  Dado que estoy en el mini jefe y el jefe murió pero la jaula sigue cerrada
+  Cuando miro la salida
+  Entonces no se dibuja
+  Y al abrir la jaula, la salida se dibuja
 ```
 
 | Escritorio | Web | Celular táctil | Notas |
@@ -1636,6 +1521,20 @@ Dado el mini jefe
 |---|---|---|---|
 | | | | |
 
+## REQ-MJF-014 · Barra del mini jefe
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que el jefe tiene 750 de 1500
+  Cuando miro arriba
+  Entonces la barra roja llega a la mitad bajo "EMBOSCADO DE CORTEZA"
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-MJF-018 · Dibujo de la jaula
 
 Estado en la matriz: Manual: pendiente
@@ -1709,6 +1608,20 @@ Dado que Iwia prepara el barrido
 |---|---|---|---|
 | | | | |
 
+## REQ-IWI-029 · Iwia aturdido
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que usé el Soplo del Sol
+  Cuando miro a Iwia
+  Entonces tiene estrellas girando sobre la cabeza durante 3 s
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
 ## REQ-IWI-031 · Dibujo de Iwia en la pelea
 
 Estado en la matriz: Manual: pendiente
@@ -1717,6 +1630,20 @@ Estado en la matriz: Manual: pendiente
 Dado que Iwia está en fase 2
   Cuando lo comparo con la Page
   Entonces tiene el mismo brillo morado y el mismo tinte
+```
+
+| Escritorio | Web | Celular táctil | Notas |
+|---|---|---|---|
+| | | | |
+
+## REQ-IWI-032 · Barra de Iwia
+
+Estado en la matriz: Automática: pasa · Manual: pendiente
+
+```gherkin
+Dado que Iwia acaba de pasar a fase 2
+  Cuando miro la barra
+  Entonces el borde parpadea en blanco y la barra morada se llena en 1,2 s
 ```
 
 | Escritorio | Web | Celular táctil | Notas |

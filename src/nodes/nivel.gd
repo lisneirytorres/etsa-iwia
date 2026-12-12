@@ -66,6 +66,8 @@ var chonta_t: float = 0.0
 var ambs: Array[Dictionary] = []
 var n_enemigos: int = 0
 var plan: PackedStringArray = []
+## Líneas que el build de depuración escribe en la consola al empezar (REQ-NIV-004).
+var registro: PackedStringArray = []
 ## Jaula del mini jefe: {"pos", "abierta", "t", "pedida"}; vacía si no hay.
 var jaula: Dictionary = {}
 var jefe_muerto: bool = false
@@ -345,7 +347,7 @@ func _iniciar_grupos() -> void:
 			orden.append(
 				{
 					"o": ((a["d"] as Dictionary)["o"] as float) + v * 0.1,
-					"t": "%s: %d" % [(a["d"] as Dictionary)["n"], n]
+					"t": _linea_emboscada(a["d"] as Dictionary, v, n)
 				}
 			)
 	for a: Dictionary in ambs:
@@ -369,8 +371,28 @@ func _iniciar_grupos() -> void:
 	)
 	for q: Dictionary in orden:
 		plan.append(q["t"] as String)
+	var ene: String = "enemigo" if n_enemigos == 1 else "enemigos"
+	registro = [
+		"Ok, este nivel tiene %d %s, los ubico de acuerdo a esto" % [n_enemigos, ene],
+		(
+			"[%s] cantidad_enemigos.%s = %d\n- " % [info["n"], datos["key"], n_enemigos]
+			+ "\n- ".join(plan)
+		),
+	]
 	if OS.is_debug_build():
-		print("[%s] cantidad_enemigos.%s = %d" % [info["n"], datos["key"], n_enemigos])
+		for linea: String in registro:
+			print(linea)
+
+
+## Línea del reparto de una oleada: "{emboscada}[, oleada k]: n (modo)".
+func _linea_emboscada(d: Dictionary, v: int, n: int) -> String:
+	var ola: String = ", oleada %d" % (v + 1) if (d["waves"] as Array).size() > 1 else ""
+	var modo: String = "salen al entrar y las espinas cierran la sala"
+	if d.get("pre", false):
+		modo = "ya esperan dentro de la subregión"
+	elif d.get("slide", false):
+		modo = "salen al entrar y cae tierra"
+	return "%s%s: %d (%s)" % [d["n"], ola, n, modo]
 
 
 func _iniciar_jefe(orden: Array[Dictionary]) -> void:
@@ -383,7 +405,9 @@ func _iniciar_jefe(orden: Array[Dictionary]) -> void:
 		var sp: Variant = lugar_libre_r(ARENA_JEFE, -1, 70.0)
 		if sp != null:
 			agregar_enemigo("sombra", sp as Vector2, -1)
-	orden.append({"o": 1.0, "t": "Emboscado de corteza (mini jefe): 1"})
+	orden.append(
+		{"o": 1.0, "t": "Emboscado de corteza (mini jefe): 1, arriba al centro de la arena"}
+	)
 	if escoltas > 0:
 		orden.append({"o": 2.0, "t": "escoltas: %d" % escoltas})
 	if not ambs.is_empty():

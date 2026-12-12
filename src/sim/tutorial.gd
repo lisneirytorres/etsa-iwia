@@ -244,10 +244,12 @@ func _check_step(p: Player, run: RunState) -> void:
 						_birds.revive(f, p, run)
 				_done(5)
 		5:
-			if ate or late:
+			# updTut() L1704: comer con Z (no recoger) completa el paso; si se acaba el tiempo
+			# sin comer, la marca tutFull llena la vida al entrar al Nivel 1 (PEND-10 cerrado).
+			if (ready and ate) or late:
 				_mech.picks.clear()
-				if not ate and Tuning.PEND_10_TIMEOUT_FILLS_HP:
-					run.hp = run.max_hp
+				if not ate and not run.flags.has("tutFull"):
+					run.flags.append("tutFull")
 				_done(6)
 		6:
 			if late:

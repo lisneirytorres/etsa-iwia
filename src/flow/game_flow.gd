@@ -200,6 +200,14 @@ func update(dt: float, f: InputFrame) -> bool:
 				_ev.emit_event("guard", [])
 				complete_stage()
 		"camp":
+			# updCamp() L4095-L4096: la subida pendiente se elige al entrar (PEND-11 cerrado).
+			if overlay == "lvlup":
+				_update_overlay(dt, f)
+				return false
+			if progression.pending > 0:
+				progression.open_level_up(run)
+				overlay = "lvlup"
+				return false
 			var pick: int = f.digit - 1 if f.digit in [1, 2] else f.button
 			var nav: int = -1 if f.menu_up else (1 if f.menu_down else 0)
 			if camp.step(dt, nav, f.confirm, pick, run, player):

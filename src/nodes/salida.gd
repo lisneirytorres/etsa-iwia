@@ -47,6 +47,11 @@ func _draw() -> void:
 		return
 	var g := Gfx.new(self)
 	g.begin()
+	dibujar(g)
+
+
+## Óvalo que late, aro dorado y el texto "Salida" (REQ-NIV-017).
+func dibujar(g: Gfx) -> void:
 	# Gfx.rgba(rojo, verde, azul de 0 a 255, alfa de 0 = invisible a 1 = opaco):
 	# resplandor amarillo que late entre 15 % y 35 %.
 	g.fill_style = Gfx.rgba(255, 220, 120, 0.25 + sin(_t * 4) * 0.1)

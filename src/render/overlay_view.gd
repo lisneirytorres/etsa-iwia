@@ -119,13 +119,7 @@ static func _codex(g: Gfx, flow: GameFlow, touch: bool) -> void:
 	for s: String in Gfx.wrap(guide, 260, 8):
 		g.tx(s, 30, y, Color("#a8e8d0"), 8, 0)
 		y += 10
-	var sid: String = Stages.LIST[flow.stage_index]["id"]
-	var src: String = (
-		"Basado en relatos de la tradición shuar."
-		if sid == "b1"
-		else "Fuente: material del equipo. Verifícalo con fuentes shuar."
-	)
-	g.tx(src, W / 2.0, 142, C_SOFT, 8, 1)
+	g.tx(pie_codice(k), W / 2.0, 142, C_SOFT, 8, 1)
 	g.tx(
 		TextVariant.pick("Enter para continuar", "Toca para continuar", touch),
 		W / 2.0,
@@ -258,3 +252,10 @@ static func _bird_row(g: Gfx, k: String, i: int, t: float, run: RunState, touch:
 	var ab: String = a["a"]
 	g.tx(a["n"] as String, 46, y, C_KEY, 9, 0)
 	g.tx(d if d.find(ab) == 0 else ab + ": " + d, 46, y + 11, Color("#a8e8b0"), 8, 0)
+
+
+## Pie del códice según su clave, en cualquier etapa (REQ-UI-016 y 023, PEND-07 cerrado).
+static func pie_codice(k: String) -> String:
+	if k in ["corteza", "cueva", "cascada", "aves"]:
+		return "Creado para el juego."
+	return "Basado en relatos de la tradición shuar."

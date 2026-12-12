@@ -83,8 +83,8 @@ cantidad de enemigos de cada nivel): se pueden cambiar sin tocar el código.
 | Aspecto | Estado |
 |---|---|
 | Fase final | Jugable de punta a punta. Un bot recorre las 13 etapas hasta los créditos con el juego real (`test/e2e/test_fase_final_e2e.gd`). |
-| Pruebas automáticas | 619 casos, ninguno falla; 117 se omiten porque son de la 4.1 antigua (retiradas). Corridas al azar en cada nivel y en la pelea. |
-| Requisitos (matriz 14 de la fase final) | 392: 312 pasan su prueba automática, 64 esperan prueba manual, 9 una decisión y 7 no tienen prueba todavía. Ninguno falla. |
+| Pruebas automáticas | 638 casos, ninguno falla; 109 se omiten (108 son de la 4.1 antigua, retiradas, y 1 espera el pendiente C6). Corridas al azar en cada nivel y en la pelea. |
+| Requisitos (matriz 14 de la fase final) | 392: 328 pasan su prueba automática (a 54 de ellos les falta además la manual) y 64 son solo manuales. Ninguno falla, ninguno queda sin prueba ni esperando una decisión. |
 | Pendientes | Ver [`recursos/plan/cierre-fase-final.md`](recursos/plan/cierre-fase-final.md). |
 | Plataformas | Web (GitHub Pages) y Windows. Falta probar en un celular táctil real. |
 

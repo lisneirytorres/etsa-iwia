@@ -155,8 +155,20 @@ func test_req_tut_017_step6_timeout() -> void:
 	_tut.go_step(5)
 	_run_for(13.1)
 	assert_int(_tut.pending).is_equal(6)
-	if Tuning.PEND_10_TIMEOUT_FILLS_HP:
-		assert_float(_run.hp).is_equal(_run.max_hp)
+	assert_int(_mech.picks.size()).is_equal(0)
+	# La vida se llena al entrar al Nivel 1 (GameFlow.start_stage lee la marca).
+	assert_bool(_run.flags.has("tutFull")).is_true()
+
+
+## Comer antes del tiempo mínimo del paso no lo completa hasta que pasa ese mínimo.
+func test_req_tut_016_eating_waits_for_the_step_minimum() -> void:
+	_tut.go_step(5)
+	_tut.on_ate()
+	_run_for(0.05)
+	assert_int(_tut.pending).is_equal(-1)
+	_run_for(Tuning.TUT_MIN[5] as float)
+	assert_int(_tut.pending).is_equal(6)
+	assert_bool(_run.flags.has("tutFull")).is_false()
 
 
 func test_req_tut_011_step7_talk_to_the_dove() -> void:

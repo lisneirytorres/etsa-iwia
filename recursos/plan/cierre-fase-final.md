@@ -20,14 +20,20 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 ## Verificación
 
-- Suite completa (`test/`, unitarias y e2e): 619 casos, 0 fallos, 117 omitidos (las pruebas de la 4.1 antigua,
-  con el motivo «Retirada: 4.1 antigua (fase final, E5)»).
+- Suite completa (`test/`, unitarias y e2e): 638 casos, 0 fallos, 109 omitidos (108 de la 4.1 antigua, con el
+  motivo «Retirada: 4.1 antigua (fase final, E5)», y el pendiente C6).
 - Matriz 14 de la fase final (`recursos/plan/cierre/fase-final/matriz-14-resultados.md`, 392 requisitos):
-  263 pasan su prueba automática, 49 pasan la automática y les falta la manual, 64 son solo manuales
-  (pendientes), 9 esperan una decisión y **7 no tienen prueba** (cuentan como no pasa, DOD-01). Ninguno falla.
+  274 pasan su prueba automática, 54 pasan la automática y les falta la manual y 64 son solo manuales
+  (pendientes). Ninguno falla, ninguno queda sin prueba y ninguno espera una decisión: los pendientes 05 a 11
+  ya estaban cerrados (2026-12-11) y ahora tienen prueba (`test_decisiones_cerradas.gd`).
   Ojo: la matriz cruza por ID; algunas pruebas heredadas de la fase 1 citan IDs cuyo texto cambió en la fase
   final, así que unos pocos «pasa» pueden estar probando la versión anterior del requisito.
-- Hoja de pruebas manuales nueva (`recursos/plan/cierre/fase-final/hoja-pruebas-manuales.md`): 122 requisitos.
+- Hoja de pruebas manuales nueva (`recursos/plan/cierre/fase-final/hoja-pruebas-manuales.md`): 118 requisitos.
+- Al probar las decisiones cerradas aparecieron tres diferencias con edits51, ya corregidas: el pie de los
+  códices dependía de la etapa y no del códice (PEND-07); el paso 6 del tutorial no esperaba su tiempo mínimo y
+  llenaba la vida en el acto en vez de guardar `tutFull` (PEND-10); y el campamento no ofrecía la subida de
+  nivel pendiente (PEND-11, `updCamp()` L4095). También el registro del reparto en la consola de depuración
+  quedó como en edits51 (REQ-NIV-004).
 - Huecos del port encontrados al escribir las pruebas y corregidos: aves que acompañan a Etsa (halcón y
   eufonia, D-22), parámetros de personajes y obstáculos en `data/personajes.json` (D-21), pasos sobre hojas en
   la vista desde arriba, hojas y polvo de ambiente, botones táctiles de edits51 y el gancho `nl()`/`iwp()`.
@@ -41,18 +47,20 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 1. **Navegador.** La página publicada (commit 230af2e, mismo `.pck` que `docs/`) se abrió en Chrome: carga el
    título, «Jugar», las cinemáticas, el tutorial y el Nivel 1 nuevo (cartel AMAZONÍA BAJA, HUD de racha), y Tab y
-   Enter funcionan. **No se pudo jugar con el navegador automatizado:** sus pulsaciones duran menos de un cuadro y
-   Etsa no se movió. Con eventos de teclado reales del motor en escritorio sí se mueve (72 px en 1 s) y dispara.
-   Falta que una persona juegue la página con teclado de verdad.
+   Enter funcionan, y los eventos de teclado sintéticos llegan al juego (cierran los códices; mantener D mueve a
+   Etsa). **No se pudo jugar a velocidad normal:** la pestaña automatizada corre a 1,2 cuadros por segundo
+   (medido con requestAnimationFrame), así que el juego avanza a ~1/6 de su velocidad. El mismo `.pck` de release
+   en escritorio, con eventos de teclado del motor, mueve a Etsa 72 px en 1 s y dispara. Falta que una persona
+   juegue la página con el teclado.
 2. **Publicar.** Hecho con permiso de Luis: `git push` de `main` (GitHub Pages publica `docs/`).
 3. **Comparación lado a lado con la Page** (título, cada mapa, HUD, mini jefe, Iwia, créditos): no se hizo.
 4. **Juego a mano completo.** El recorrido e2e hace trampa en los niveles (revive plumas, vence enemigos); la
    dificultad y el balance de cada nivel no se probaron jugando.
 5. **Táctil.** Los botones ya siguen `touchUI` de edits51 (Revivir, Hablar, Abrir, Cosechar, Comer; Tantar en K) y
    el resaltado de los mensajes del nivel llega al botón (`test_touch_layout`), pero no se probaron en un celular.
-6. **7 requisitos sin prueba** en la matriz: REQ-AVE-023 (dones al terminar la etapa), REQ-NIV-004 (registro
-   del reparto), REQ-NIV-017 (dibujo de la salida), REQ-MJF-014 (barra del mini jefe), REQ-MEG-006 (disparo
-   de espineros entre subregiones), REQ-IWI-029 (estrellas de Iwia aturdido) y REQ-IWI-032 (barra de Iwia).
+6. **118 requisitos con prueba manual pendiente** (hoja de pruebas manuales): los ve u oye una persona
+   (dibujo, sonido, sensación). La parte de release de REQ-NIV-004 (que el build de release no escriba el
+   registro) tampoco se prueba sola: el código lo protege con `OS.is_debug_build()`.
 7. **Pruebas que no mueven los cuerpos.** Las pruebas que llaman a `_physics_process` del juego a mano con el
    juego desactivado no hacen avanzar los cuerpos con nodos (Etsa y enemigos); por eso el recorrido de punta a
    punta hace trampa y las corridas al azar usan el bucle real del motor (más rápido, con dt = 1/60).

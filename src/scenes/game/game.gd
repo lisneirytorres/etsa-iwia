@@ -298,6 +298,8 @@ func _paint(g: Gfx, layer: int) -> void:
 				CineView.draw(g, layer, flow.cinematic, flow.run, flow.s_t, on)
 		"camp":
 			CampView.draw(g, layer, flow, on)
+			if layer == 1 and flow.overlay == "lvlup":
+				OverlayView.draw(g, flow, on)
 		"top":
 			if layer == 1:
 				_paint_top(g, on)
