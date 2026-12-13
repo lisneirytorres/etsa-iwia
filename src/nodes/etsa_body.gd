@@ -587,7 +587,7 @@ func _soplar(mantiene: bool, dt: float) -> void:
 		cercana.soplar(dt)
 
 
-## Mechanisms.eat(): tecla R; come un chontaduro y cura 30.
+## Mechanisms.eat(): tecla Z; come un chontaduro y cura 30.
 func comer() -> bool:
 	if _comer_cd > 0.0:
 		return false

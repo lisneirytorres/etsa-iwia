@@ -174,7 +174,7 @@ func talk_npc(n: Dictionary, run: RunState, touch: bool) -> void:
 		_ev.emit_event("npc", [k])
 
 
-## eat() (L1110): tecla R o botón Comer. Devuelve true si Etsa comió.
+## eat() (L1110): tecla Z o botón Comer. Devuelve true si Etsa comió.
 func eat(p: Player, run: RunState, touch: bool) -> bool:
 	if eat_cd > 0:
 		return false
@@ -241,7 +241,7 @@ func hint(p: Player, feathers: Array[Dictionary], touch: bool) -> String:
 				h = (
 					"Soplando..."
 					if p.blowing
-					else TextVariant.pick("Mantén E: soplar", "Mantén Soplar", touch)
+					else TextVariant.pick("Mantén R: soplar", "Mantén Soplar", touch)
 				)
 	if h.is_empty():
 		for c: Dictionary in palms:

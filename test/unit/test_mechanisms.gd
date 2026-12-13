@@ -201,7 +201,7 @@ func test_req_obj_008_hint_order(
 	assert_str(_m.hint(_p, [], false)).is_equal("E: abrir cofre")
 	var feather: Array[Dictionary] = [{"pos": Vector2(1000, 1000), "done": false}]
 	_p.pos = Vector2(1005, 1000)
-	assert_str(_m.hint(_p, feather, false)).is_equal("Mantén E: soplar")
+	assert_str(_m.hint(_p, feather, false)).is_equal("Mantén R: soplar")
 	_p.blowing = true
 	assert_str(_m.hint(_p, feather, false)).is_equal("Soplando...")
 	assert_str(_m.hint(_p, feather, true)).is_equal("Soplando...")

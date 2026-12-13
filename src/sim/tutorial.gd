@@ -1,7 +1,7 @@
 class_name Tutorial
 extends RefCounted
 ## Tutorial de siete pasos (tutGo L1182, tutDone L1203, tutSkip L1205, updTut L1206).
-## El paso 6 se completa al comer con R o al llegar a su máximo, no al recoger (OBS-07).
+## El paso 6 se completa al comer con Z o al llegar a su máximo, no al recoger (OBS-07).
 
 const STEPS: int = 7
 const WAIT: float = 1.8

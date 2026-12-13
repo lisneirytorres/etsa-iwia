@@ -1,6 +1,6 @@
 extends Node2D
 ## Capa de pantalla del nivel con nodos (fase 3): ambiente del río (tinte azul y niebla,
-## TopView._ambience), la pista sobre Etsa ("Mantén E: soplar"...) y la flecha en el borde
+## TopView._ambience), la pista sobre Etsa ("Mantén R: soplar"...) y la flecha en el borde
 ## hacia la pluma más cercana o la salida (TopView._hints), la pantalla roja al recibir daño
 ## y la llegada de Yápankam con su camino y flechas (TopView._dove_reveal).
 

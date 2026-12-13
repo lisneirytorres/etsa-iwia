@@ -418,7 +418,7 @@ func ayuda() -> String:
 			return (nodo as Npc).ayuda()
 	for nodo: Node in get_tree().get_nodes_in_group("plumas"):
 		if (nodo as Pluma).cerca(etsa):
-			return "Soplando..." if etsa.soplando else "Mantén E: soplar"
+			return "Soplando..." if etsa.soplando else "Mantén R: soplar"
 	for nodo: Node in get_tree().get_nodes_in_group("palmeras"):
 		if (nodo as Palmera).lista(p):
 			return "E: cosechar chontaduro"
