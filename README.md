@@ -7,7 +7,7 @@
 [![CI](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml/badge.svg)](https://github.com/lisneirytorres/etsa-iwia/actions/workflows/ci.yml)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)
 ![GDScript tipado](https://img.shields.io/badge/GDScript-tipado%20estricto-355570)
-![Pruebas](https://img.shields.io/badge/pruebas-638%20GdUnit4-2e7d32)
+![Pruebas](https://img.shields.io/badge/pruebas-667%20GdUnit4-2e7d32)
 ![Plataformas](https://img.shields.io/badge/plataformas-Web%20%7C%20Windows-555)
 
 ### [▶ Jugar en el navegador](https://lisneirytorres.github.io/etsa-iwia/)
@@ -210,7 +210,7 @@ vive en una simulación pura y determinista, y los niveles de acción usan nodos
 
 | Métrica | Valor |
 |---|---|
-| Casos automáticos (GdUnit4) | **638, 0 fallos**; 109 omitidos de forma justificada (108 de la etapa 4.1 retirada y 1 pendiente) |
+| Casos automáticos (GdUnit4) | **667, 0 fallos**; 109 omitidos de forma justificada (108 de la etapa 4.1 retirada y 1 pendiente) |
 | Requisitos trazados (matriz de la fase final) | **392**: 328 con prueba automática que pasa (54 de ellos con verificación manual pendiente) y 64 solo manuales |
 | Requisitos sin prueba o fallando | **0** |
 | Casos manuales documentados | 118 en la fase final, con criterio Gherkin y casillas por plataforma |
