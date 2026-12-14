@@ -20,7 +20,7 @@ Regla: no se marca como pasa nada que no se probó. Lo que no se terminó queda 
 
 ## Verificación
 
-- Suite completa (`test/`, unitarias y e2e): 638 casos, 0 fallos, 109 omitidos (108 de la 4.1 antigua, con el
+- Suite completa (`test/`, unitarias y e2e): 667 casos en 74 suites, 0 fallos, 109 omitidos (108 de la 4.1 antigua, con el
   motivo «Retirada: 4.1 antigua (fase final, E5)», y el pendiente C6).
 - Matriz 14 de la fase final (`recursos/plan/cierre/fase-final/matriz-14-resultados.md`, 392 requisitos):
   274 pasan su prueba automática, 54 pasan la automática y les falta la manual y 64 son solo manuales

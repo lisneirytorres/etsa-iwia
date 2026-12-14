@@ -279,7 +279,7 @@ prototipo y cerró las preguntas abiertas.
 |---|---|---|
 | [Godot Engine](https://godotengine.org/download/archive/) | 4.7.2 estable (estándar, no .NET) | Ejecutar y exportar. **Es lo único necesario para jugar.** |
 | Plantillas de exportación | 4.7.2 | Solo para exportar |
-| Python + [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) | 3.12 / 4.x | Solo para desarrollar (formato, lint y herramientas) |
+| Python + [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) | 3.12 / 4.5.0 (fijada) | Solo para desarrollar (formato, lint y herramientas) |
 
 ### Ejecutar
 
@@ -304,7 +304,7 @@ En el build de depuración (desde el editor), el título agrega **«Elegir secci
 ### Desarrollar y probar
 
 ```powershell
-py -m pip install --user "gdtoolkit==4.*"
+py -m pip install --user "gdtoolkit==4.5.0"
 git config core.hooksPath .githooks                              # activa la puerta de calidad
 powershell -ExecutionPolicy Bypass -File tools/check.ps1         # verificación completa
 
