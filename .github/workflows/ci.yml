@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar gdtoolkit
-        run: pip install "gdtoolkit==4.*"
+        run: pip install "gdtoolkit==4.5.0"
 
       - name: Formato (gdformat --check)
         run: gdformat --check $(ls -d src debug test 2>/dev/null)
