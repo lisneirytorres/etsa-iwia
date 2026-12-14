@@ -381,12 +381,12 @@ El detalle está en [`recursos/plan/cierre-fase-final.md`](recursos/plan/cierre-
 
 **Equipo Pluma viva** · Escuela Superior Politécnica del Litoral (ESPOL)
 
-| Integrantes |
-|---|
-| Lisneiry Torres |
-| Marcelo Loor |
-| Cesar Lino |
-| Germain García |
+| Integrante | Usuario de GitHub |
+|---|---|
+| Lisneiry Torres | [@lisneirytorres](https://github.com/lisneirytorres) |
+| Marcelo Loor | [@M-Loor](https://github.com/M-Loor) |
+| Cesar Lino | [@Conan942](https://github.com/Conan942) |
+| Germain García | [@Germain2907](https://github.com/Germain2907) |
 
 - **Arte, sonido y música:** 100 % originales, sin recursos de terceros. Los sprites se generaron por código a
   partir del prototipo y se guardaron como PNG editables; el sonido y la música se sintetizan en tiempo real.
